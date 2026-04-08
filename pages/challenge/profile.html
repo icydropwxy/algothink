@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 犀燃闯关</title>
+    <link rel="stylesheet" href="../../css/challenge/challenge.css">
+    <style>
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--level-purple), #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+        }
+        .profile-info {
+            flex: 1;
+        }
+        .profile-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .profile-title {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(251, 191, 36, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--xp-gold);
+            margin-bottom: 16px;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+        }
+        .profile-stat {
+            text-align: center;
+        }
+        .profile-stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        .profile-stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .settings-section {
+            margin-top: 24px;
+        }
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        .settings-label {
+            font-weight: 500;
+        }
+        .settings-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+        .export-data {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px dashed rgba(34, 197, 94, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+        .export-data textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-secondary);
+            font-family: monospace;
+            font-size: 12px;
+            resize: none;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏-->
+    <nav class="challenge-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">犀燃闯关</span>
+           </a>
+            <div class="nav-center">
+                <a href="index.html" class="nav-link">🎮 首页</a>
+                <a href="level-map.html" class="nav-link">🗺️ 关卡地图</a>
+                <a href="problems.html" class="nav-link">📋 题库</a>
+                <a href="leaderboard.html" class="nav-link">🏆 排行</a>
+                <a href="daily.html" class="nav-link">📅 日常</a>
+           </div>
+            <div class="nav-stats">
+                <div class="stat-item xp">
+                    <span>💎</span>
+                    <span class="nav-xp">0</span>
+               </div>
+                <div class="stat-item streak">
+                    <span>🔥</span>
+                    <span class="nav-streak">0</span>
+               </div>
+                <div class="user-avatar" onclick="location.href='profile.html'">
+                    <span id="navAvatar">👤</span>
+               </div>
+           </div>
+       </div>
+    </nav>
+    <!-- 主内容区 -->
+    <div class="challenge-container">
+        <!-- 个人信息卡片 -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <div class="profile-info">
+                <div class="profile-name" id="profileName">算法新星</div>
+                <div class="profile-title" id="profileTitle">编程小白</div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statLevel">1</div>
+                        <div class="profile-stat-label">当前等级</div>
+                   </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statXP">0</div>
+                        <div class="profile-stat-label">总XP</div>
+                   </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statSolved">0</div>
+                        <div class="profile-stat-label">解题数</div>
+                   </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statStreak">0</div>
+                        <div class="profile-stat-label">连续打卡</div>
+                   </div>
+               </div>
+           </div>
+       </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <!-- 等级进度 -->
+            <div class="card">
+                <div class="card-title">📈 等级进度</div>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600;">Lv.<span id="levelDisplay">1</span> <span id="titleDisplay">编程小白</span></span>
+                        <span style="color: var(--text-secondary);">Lv.<span id="nextLevelDisplay">2</span></span>
+                   </div>
+                    <div class="progress-bar" style="height: 16px;">
+                        <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                   </div>
+                    <div style="text-align: center; margin-top: 12px; color: var(--text-secondary);">
+                        <span id="xpCurrent">0</span> / <span id="xpTarget">1000</span> XP
+                   </div>
+               </div>
+                <!-- 等级历程 -->
+                <div style="margin-top: 24px;">
+                    <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">等级历程</div>
+                    <div id="levelHistory" style="max-height: 200px; overflow-y: auto;">
+                        <!-- 动态生成-->
+                   </div>
+               </div>
+           </div>
+            <!-- 设置 -->
+            <div class="card">
+                <div class="card-title">⚙️ 设置</div>
+                <div class="settings-section">
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">修改用户名</div>
+                            <div class="settings-desc">更改你在平台上显示的名称</div>
+                       </div>
+                        <button class="btn btn-outline" onclick="editUsername()">修改</button>
+                   </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">导出数据</div>
+                            <div class="settings-desc">导出你的学习数据备份</div>
+                       </div>
+                        <button class="btn btn-outline" onclick="exportData()">导出</button>
+                   </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">导入数据</div>
+                            <div class="settings-desc">从备份文件恢复数据</div>
+                       </div>
+                        <button class="btn btn-outline" onclick="importData()">导入</button>
+                   </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">清除所有数据</div>
+                            <div class="settings-desc">重置所有进度（不可恢复）</div>
+                       </div>
+                        <button class="btn btn-danger" onclick="clearAllData()">清除</button>
+                   </div>
+                    <div class="settings-item">
+                        <div>
+                            <div class="settings-label">退出登录</div>
+                            <div class="settings-desc">退出当前账号</div>
+                       </div>
+                        <button class="btn btn-outline" onclick="logout()">退出</button>
+                   </div>
+               </div>
+           </div>
+       </div>
+        <!-- 数据导入导出区-->
+        <div class="card" id="dataSection" style="display: none;">
+            <div class="card-title" id="dataSectionTitle">数据操作</div>
+            <div class="export-data">
+                <textarea id="dataTextarea" placeholder="数据将显示在这里..."></textarea>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" id="dataActionBtn" onclick="executeDataAction()">执行</button>
+                    <button class="btn btn-outline" onclick="closeDataSection()">取消</button>
+               </div>
+           </div>
+       </div>
+        <!-- 最近解题记录-->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📝 最近解题</div>
+                <a href="problems.html" style="color: var(--xp-gold); text-decoration: none; font-size: 14px;">查看全部 →</a>
+           </div>
+            <div id="recentSolves">
+                <!-- 动态生成-->
+           </div>
+       </div>
+   </div>
+    <script src="../../js/challenge/user-system.js"></script>
+    <script src="../../data/problems.js"></script>
+    <script>
+        let currentDataAction = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟执行以确保POJ数据加载完成
+            setTimeout(() => {
+                initProfilePage();
+            }, 200);
+        });
+
+        function initProfilePage() {
+            const user = userSystem.getUser();
+            const levelInfo = userSystem.getCurrentLevelInfo();
+            // 更新个人信息
+            document.getElementById('profileName').textContent = user.username;
+            document.getElementById('profileTitle').textContent = user.title || '编程小白';
+            document.getElementById('profileAvatar').textContent = user.username.charAt(0).toUpperCase();
+            // 更新统计
+            document.getElementById('statLevel').textContent = user.level || 1;
+            document.getElementById('statXP').textContent = user.xp;
+            document.getElementById('statSolved').textContent = user.totalSolved;
+            document.getElementById('statStreak').textContent = user.streakDays + '天';
+            // 更新等级进度
+            document.getElementById('levelDisplay').textContent = user.level || 1;
+            document.getElementById('titleDisplay').textContent = levelInfo.current.title;
+            document.getElementById('nextLevelDisplay').textContent = (user.level || 1) + 1;
+            document.getElementById('levelProgress').style.width = levelInfo.progress + '%';
+            document.getElementById('xpCurrent').textContent = user.xp;
+            document.getElementById('xpTarget').textContent = levelInfo.next ? levelInfo.next.min : user.xp;
+            // 生成等级历程
+            generateLevelHistory(user);
+            // 生成最近解题记录
+            generateRecentSolves(user);
+            // 更新导航显示
+            userSystem.updateNavDisplay();
+        }
+
+        function generateLevelHistory(user) {
+            const history = user.loginHistory || [];
+            const container = document.getElementById('levelHistory');
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">暂无记录</p>';
+                return;
+            }
+            // 显示最近7天的登录记录
+            const recentLogins = history.slice(-7).reverse();
+            container.innerHTML = recentLogins.map(date => `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color);">
+                    <span style="font-size: 16px;">✓</span>
+                    <span style="flex: 1;">${date}</span>
+                    <span style="color: var(--success-green); font-size: 13px;">已打✓</span>
+               </div>
+            `).join('');
+        }
+
+        function generateRecentSolves(user) {
+            const solvedIds = user.solvedProblems || [];
+            const container = document.getElementById('recentSolves');
+            if (solvedIds.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 40px;">还没有解题记录，快去挑战第一题吧！</p>';
+                return;
+            }
+            // 显示最近解决的5题
+            const recentSolves = solvedIds.slice(-5).reverse();
+            container.innerHTML = recentSolves.map(id => {
+                const problem = getProblemById(id);
+                if (!problem) return '';
+                return `
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 8px;">
+                        <span style="font-size: 24px; color: var(--success-green);">✓</span>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">${problem.title}</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">${problem.chapterTitle}</div>
+                       </div>
+                        <span class="difficulty ${problem.difficulty}" style="font-size: 12px;">${getDifficultyText(problem.difficulty)}</span>
+                   </div>
+                `;
+            }).join('');
+        }
+
+        function getDifficultyText(difficulty) {
+            const map = {
+                'easy': '简单',
+                'medium': '中等',
+                'hard': '困难',
+                'expert': '专家'
+            };
+            return map[difficulty] || difficulty;
+        }
+
+        // 修改用户名
+        function editUsername() {
+            const newName = prompt('请输入新的用户名（3-20个字符）：', userSystem.getUser().username);
+            if (newName && newName.length >= 3 && newName.length <= 20) {
+                userSystem.getUser().username = newName;
+                userSystem.save();
+                initProfilePage();
+                alert('用户名修改成功！');
+            } else if (newName) {
+                alert('用户名长度不符合要求');
+            }
+        }
+
+        // 导出数据
+        function exportData() {
+            currentDataAction = 'export';
+            document.getElementById('dataSection').style.display = 'block';
+            document.getElementById('dataSectionTitle').textContent = '📤 导出数据';
+            document.getElementById('dataTextarea').value = userSystem.exportData();
+            document.getElementById('dataTextarea').readOnly = true;
+            document.getElementById('dataActionBtn').textContent = '复制到剪贴板';
+            document.getElementById('dataTextarea').select();
+        }
+
+        // 导入数据
+        function importData() {
+            currentDataAction = 'import';
+            document.getElementById('dataSection').style.display = 'block';
+            document.getElementById('dataSectionTitle').textContent = '📥 导入数据';
+            document.getElementById('dataTextarea').value = '';
+            document.getElementById('dataTextarea').readOnly = false;
+            document.getElementById('dataTextarea').placeholder = '请粘贴之前导出的数据...';
+            document.getElementById('dataActionBtn').textContent = '导入';
+        }
+
+        // 执行数据操作
+        function executeDataAction() {
+            if (currentDataAction === 'export') {
+                const textarea = document.getElementById('dataTextarea');
+                textarea.select();
+                document.execCommand('copy');
+                alert('数据已复制到剪贴板');
+            } else if (currentDataAction === 'import') {
+                const data = document.getElementById('dataTextarea').value;
+                if (!data) {
+                    alert('请输入数据');
+                    return;
+                }
+                const result = userSystem.importData(data);
+                if (result.success) {
+                    alert('数据导入成功！');
+                    closeDataSection();
+                    initProfilePage();
+                } else {
+                    alert('导入失败：' + result.message);
+                }
+            }
+        }
+
+        // 关闭数据操作区
+        function closeDataSection() {
+            document.getElementById('dataSection').style.display = 'none';
+            currentDataAction = '';
+        }
+
+        // 清除所有数据
+        function clearAllData() {
+            if (confirm('⚠️ 确定要清除所有数据吗？此操作不可恢复！')) {
+                if (confirm('再次确认：你真的要重置所有进度吗？')) {
+                    localStorage.removeItem('犀燃_user');
+                    localStorage.removeItem('犀燃_users');
+                    alert('数据已清除，页面将刷新');
+                    location.reload();
+                }
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                userSystem.logout();
+            }
+        }
+    </script>
+</body>
+</html>

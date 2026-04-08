@@ -1,0 +1,1028 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>AVL树| 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .avl-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 24px;
+
+ min-height: 500px;
+
+ }
+
+ .tree-canvas-container {
+
+ height: 350px;
+
+ background: rgba(0,0,0,0.3);
+
+ border-radius: 12px;
+
+ position: relative;
+
+ overflow: hidden;
+
+ margin-bottom: 20px;
+
+ }
+
+ #treeCanvas {
+
+ width: 100%;
+
+ height: 100%;
+
+ }
+
+ .balance-info {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+
+ gap: 12px;
+
+ margin: 16px 0;
+
+ }
+
+ .balance-card {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 10px;
+
+ padding: 16px;
+
+ text-align: center;
+
+ }
+
+ .balance-label {
+
+ font-size: 12px;
+
+ color: var(--gray-400);
+
+ margin-bottom: 8px;
+
+ }
+
+ .balance-value {
+
+ font-size: 20px;
+
+ font-weight: bold;
+
+ }
+
+ .balance-value.balanced { color: #22c55e; }
+
+ .balance-value.unbalanced { color: #ef4444; }
+
+ .balance-value.warning { color: #f59e0b; }
+
+ .rotation-demo {
+
+ display: grid;
+
+ grid-template-columns: 1fr 1fr;
+
+ gap: 16px;
+
+ margin: 20px 0;
+
+ }
+
+ .rotation-card {
+
+ background: rgba(59, 130, 246, 0.1);
+
+ border: 1px solid rgba(59, 130, 246, 0.3);
+
+ border-radius: 12px;
+
+ padding: 16px;
+
+ text-align: center;
+
+ }
+
+ .rotation-card h4 {
+
+ color: #60a5fa;
+
+ margin-bottom: 12px;
+
+ }
+
+ .rotation-formula {
+
+ font-family: 'Courier New', monospace;
+
+ font-size: 14px;
+
+ color: #d1d5db;
+
+ background: rgba(0,0,0,0.3);
+
+ padding: 12px;
+
+ border-radius: 8px;
+
+ }
+
+ .property-list {
+
+ list-style: none;
+
+ padding: 0;
+
+ }
+
+ .property-list li {
+
+ padding: 12px 16px;
+
+ margin: 8px 0;
+
+ background: rgba(34, 197, 94, 0.1);
+
+ border-left: 4px solid #22c55e;
+
+ border-radius: 0 8px 8px 0;
+
+ color: #d1d5db;
+
+ }
+
+ .property-list li::before {
+
+ content: ';
+
+ color: #22c55e;
+
+ margin-right: 12px;
+
+ font-weight: bold;
+
+ }
+
+ .comparison-table {
+
+ width: 100%;
+
+ border-collapse: collapse;
+
+ margin: 20px 0;
+
+ }
+
+ .comparison-table th,
+
+ .comparison-table td {
+
+ padding: 14px 16px;
+
+ text-align: left;
+
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+
+ }
+
+ .comparison-table th {
+
+ background: rgba(59, 130, 246, 0.2);
+
+ color: #60a5fa;
+
+ font-weight: 600;
+
+ }
+
+ .comparison-table td {
+
+ color: #d1d5db;
+
+ }
+
+ .complexity-good {
+
+ color: #22c55e;
+
+ font-weight: bold;
+
+ }
+
+ .complexity-medium {
+
+ color: #f59e0b;
+
+ }
+
+ .complexity-bad {
+
+ color: #ef4444;
+
+ }
+
+ .step-info {
+
+ background: rgba(245, 158, 11, 0.1);
+
+ border-left: 4px solid #f59e0b;
+
+ padding: 16px 20px;
+
+ border-radius: 0 8px 8px 0;
+
+ color: #fbbf24;
+
+ margin: 16px 0;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="data-structures.html">数据结构</a>
+ <span>/</span>
+ <span>AVL树</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">数据结构</div>
+ <a href="data-structures.html" class="algo-item">数据结构概览</a>
+ <a href="bst.html" class="algo-item">二叉搜搜索树</a>
+ <a href="avl-tree.html" class="algo-item active">AVL树</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">AVL树</h1>
+ <p class="algo-subtitle">自平衡二搜索树 - 第一个被明的平衡树</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">索: O(log n)</span>
+ <span class="badge badge-space">输入: O(log n)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ AVL树是1962年由Adelson-Velsky和Landis明的自平衡二搜索树，
+
+ 是早被明的自平衡二搜索树。AVL树中，任节点的两个子树的高度差（平衡子）
+
+ 多为1。如输入或删除操破了这一性质，树会通过转操重新平衡树
+
+ 比普通BST情况退化为O(n)链表的性能，AVL树了O(log n)的搜搜索树
+
+ 输入和删除时时间复杂度，适合找密应用？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">AVL树转演</h2>
+</div>
+ <div class="avl-container">
+ <div class="tree-canvas-container">
+ <canvas id="treeCanvas"></canvas>
+</div>
+ <div class="input-section">
+ <div class="input-row" style="justify-content: center; gap: 12px;">
+ <input type="number" class="text-input" id="insertValue" placeholder="输输入数字">
+ <button class="btn btn-primary" id="btnInsert">输入</button>
+ <button class="btn btn-danger" id="btnDelete">删除</button>
+ <button class="btn btn-secondary" id="btnClear">清空</button>
+</div>
+</div>
+ <div class="balance-info" id="balanceInfo">
+ <div class="balance-card">
+ <div class="balance-label">树的高度</div>
+ <div class="balance-value" id="treeHeight">0</div>
+</div>
+ <div class="balance-card">
+ <div class="balance-label">节点数</div>
+ <div class="balance-value" id="nodeCount">0</div>
+</div>
+ <div class="balance-card">
+ <div class="balance-label">近操</div>
+ <div class="balance-value balanced" id="lastOperation">就绪</div>
+</div>
+ <div class="balance-card">
+ <div class="balance-label">转次数</div>
+ <div class="balance-value warning" id="rotationCount">0</div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">
+
+ AVL树通过转平衡：平衡树= 左子树高？- 子树高度，必须[-1, 1]范？
+</div>
+</div>
+</div>
+ <!-- 转类 -->
+ <div class="card">
+ <h2 class="card-title">种转操</h2>
+ <div class="rotation-demo">
+ <div class="rotation-card">
+ <h4>单？(LL)</h4>
+ <div class="rotation-formula">
+
+ 左子树过高，br>
+
+ 输入点左子树的左子？br><br>
+
+ 对不平衡节点
+</div>
+</div>
+ <div class="rotation-card">
+ <h4>单左？(RR)</h4>
+ <div class="rotation-formula">
+
+ 子树过高，br>
+
+ 输入点子树的子？br><br>
+
+ 对不平衡节点左
+</div>
+</div>
+ <div class="rotation-card">
+ <h4>先左后 (LR)</h4>
+ <div class="rotation-formula">
+
+ 左子树过高，br>
+
+ 输入点左子树的子？br><br>
+
+ 先对左子节点左？br>再对不平衡节点？
+</div>
+</div>
+ <div class="rotation-card">
+ <h4>先后左 (RL)</h4>
+ <div class="rotation-formula">
+
+ 子树过高，br>
+
+ 输入点子树的左子？br><br>
+
+ 先对子节点？br>再对不平衡节点左？
+</div>
+</div>
+</div>
+</div>
+ <!-- AVL树性质 -->
+ <div class="card">
+ <h2 class="card-title">AVL树核心性质</h2>
+ <ul class="property-list">
+ <li>任节点的平衡子的对值不超过1</li>
+ <li>平衡子 = 左子树高？- 子树高</li>
+ <li>空树的高度定义为-1，节点高度？</li>
+ <li>n个节点的AVL树高度多为1.44 logn+2) - 0.328</li>
+ <li>找输入删除的时时间复杂度都是O(log n)</li>
+ </ul>
+</div>
+ <!-- 对比其他树结结构-->
+ <div class="card">
+ <h2 class="card-title">与其他平衡树对比</h2>
+ <table class="comparison-table">
+ <thead>
+ <tr>
+ <th>特</th>
+ <th>普通BST</th>
+ <th>AVL树</th>
+ <th>红黑</th>
+</tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>索时间</td>
+ <td class="complexity-bad">O(n)</td>
+ <td class="complexity-good">O(log n)</td>
+ <td class="complexity-good">O(log n)</td>
+</tr>
+ <tr>
+ <td>输入时间</td>
+ <td class="complexity-bad">O(n)</td>
+ <td class="complexity-good">O(log n)</td>
+ <td class="complexity-good">O(log n)</td>
+</tr>
+ <tr>
+ <td>删除时间</td>
+ <td class="complexity-bad">O(n)</td>
+ <td class="complexity-good">O(log n)</td>
+ <td class="complexity-good">O(log n)</td>
+</tr>
+ <tr>
+ <td>平衡子</td>
+ <td></td>
+ <td>高度差≤1（严格）</td>
+ <td>黑高同（较宽</td>
+</tr>
+ <tr>
+ <td>转次数</td>
+ <td>0</td>
+ <td>较多（严格平衡）</td>
+ <td>较少（宽平衡）</td>
+</tr>
+ <tr>
+ <td>适用景</td>
+ <td>数据</td>
+ <td>找密</td>
+ <td>输入/删除频</td>
+</tr>
+ </tbody>
+ </table>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">AVLNode</span>:</div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, key):</div>
+ <div class="code-line">self.key = key</div>
+ <div class="code-line">self.left = <span class="code-keyword">None</span></div>
+ <div class="code-line">self.right = <span class="code-keyword">None</span></div>
+ <div class="code-line">self.height = <span class="code-number">1</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">AVLTree</span>:</div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">get_height</span>(self, node):</div>
+ <div class="code-line"><span class="code-keyword">return</span> node.height <span class="code-keyword">if</span> node <span class="code-keyword">else</span> <span class="code-number">0</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">get_balance</span>(self, node):</div>
+ <div class="code-line"><span class="code-keyword">return</span> self.get_height(node.left) - self.get_height(node.right) <span class="code-keyword">if</span> node <span class="code-keyword">else</span> <span class="code-number">0</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">right_rotate</span>(self, y):</div>
+ <div class="code-line">x = y.left</div>
+ <div class="code-line">T2 = x.right</div>
+ <div class="code-line">x.right = y</div>
+ <div class="code-line">y.left = T2</div>
+ <div class="code-line">y.height = <span class="code-number">1</span> + <span class="code-function">max</span>(self.get_height(y.left), self.get_height(y.right))</div>
+ <div class="code-line">x.height = <span class="code-number">1</span> + <span class="code-function">max</span>(self.get_height(x.left), self.get_height(x.right))</div>
+ <div class="code-line"><span class="code-keyword">return</span> x</div>
+</div>
+</div>
+ <!-- 应用景 -->
+ <div class="card">
+ <h2 class="card-title">应用景</h2>
+ <ul>
+ <li><strong>数据库索引：</strong>快找且数据动不频的景</li>
+ <li><strong>内存数据结构</strong>C++ STL中的map和set（通常用红黑树，但AVL是候选）</li>
+ <li><strong>找密应用：</strong>读多写少的景，AVL树的严格平衡带快的</li>
+ <li><strong>时系</strong>情况时时间复杂度的</li>
+ </ul>
+</div>
+ </main>
+</div>
+ <script>
+
+ // AVL树节？
+
+ class AVLNode {
+
+ constructor(key) {
+
+ this.key = key;
+
+ this.left = null;
+
+ this.right = null;
+
+ this.height = 1;
+
+ this.x = 0;
+
+ this.y = 0;
+
+ }
+
+ }
+
+ // AVL树可视化？
+
+ class AVLVisualizer {
+
+ constructor() {
+
+ this.root = null;
+
+ this.rotationCount = 0;
+
+ this.canvas = document.getElementById('treeCanvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.nodeRadius = 22;
+
+ this.levelHeight = 60;
+
+ this.resizeCanvas();
+
+ window.addEventListener('resize', () => this.resizeCanvas());
+
+ this.bindEvents();
+
+ this.updateInfo();
+
+ }
+
+ resizeCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth;
+
+ this.canvas.height = container.clientHeight;
+
+ this.draw();
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnInsert').addEventListener('click', () => {
+
+ const value = parseInt(document.getElementById('insertValue').value);
+
+ if (!isNaN(value)) {
+
+ this.insert(value);
+
+ document.getElementById('insertValue').value = '';
+
+ }
+
+ });
+
+ document.getElementById('btnDelete').addEventListener('click', () => {
+
+ const value = parseInt(document.getElementById('insertValue').value);
+
+ if (!isNaN(value)) {
+
+ this.delete(value);
+
+ document.getElementById('insertValue').value = '';
+
+ }
+
+ });
+
+ document.getElementById('btnClear').addEventListener('click', () => {
+
+ this.root = null;
+
+ this.rotationCount = 0;
+
+ this.updateInfo('树已清空');
+
+ this.draw();
+
+ });
+
+ document.getElementById('insertValue').addEventListener('keypress', (e) => {
+
+ if (e.key === 'Enter') {
+
+ document.getElementById('btnInsert').click();
+
+ }
+
+ });
+
+ }
+
+ getHeight(node) {
+
+ return node node.height : 0;
+
+ }
+
+ getBalance(node) {
+
+ return node this.getHeight(node.left) - this.getHeight(node.right) : 0;
+
+ }
+
+ rightRotate(y) {
+
+ const x = y.left;
+
+ const T2 = x.right;
+
+ x.right = y;
+
+ y.left = T2;
+
+ y.height = 1 + Math.max(this.getHeight(y.left), this.getHeight(y.right));
+
+ x.height = 1 + Math.max(this.getHeight(x.left), this.getHeight(x.right));
+
+ this.rotationCount++;
+
+ return x;
+
+ }
+
+ leftRotate(x) {
+
+ const y = x.right;
+
+ const T2 = y.left;
+
+ y.left = x;
+
+ x.right = T2;
+
+ x.height = 1 + Math.max(this.getHeight(x.left), this.getHeight(x.right));
+
+ y.height = 1 + Math.max(this.getHeight(y.left), this.getHeight(y.right));
+
+ this.rotationCount++;
+
+ return y;
+
+ }
+
+ insert(key) {
+
+ this.root = this._insert(this.root, key);
+
+ this.updateInfo(`输入 ${key}`);
+
+ this.draw();
+
+ }
+
+ _insert(node, key) {
+
+ if (!node) return new AVLNode(key);
+
+ if (key < node.key)
+
+ node.left = this._insert(node.left, key);
+
+ else if (key > node.key)
+
+ node.right = this._insert(node.right, key);
+
+ else
+
+ return node;
+
+ node.height = 1 + Math.max(this.getHeight(node.left), this.getHeight(node.right));
+
+ const balance = this.getBalance(node);
+
+ // Left Left Case
+
+ if (balance > 1 && key < node.left.key)
+
+ return this.rightRotate(node);
+
+ // Right Right Case
+
+ if (balance < -1 && key > node.right.key)
+
+ return this.leftRotate(node);
+
+ // Left Right Case
+
+ if (balance > 1 && key > node.left.key) {
+
+ node.left = this.leftRotate(node.left);
+
+ return this.rightRotate(node);
+
+ }
+
+ // Right Left Case
+
+ if (balance < -1 && key < node.right.key) {
+
+ node.right = this.rightRotate(node.right);
+
+ return this.leftRotate(node);
+
+ }
+
+ return node;
+
+ }
+
+ delete(key) {
+
+ this.root = this._delete(this.root, key);
+
+ this.updateInfo(`删除 ${key}`);
+
+ this.draw();
+
+ }
+
+ _delete(node, key) {
+
+ if (!node) return node;
+
+ if (key < node.key)
+
+ node.left = this._delete(node.left, key);
+
+ else if (key > node.key)
+
+ node.right = this._delete(node.right, key);
+
+ else {
+
+ if (!node.left || !node.right) {
+
+ let temp = node.left node.left : node.right;
+
+ if (!temp) {
+
+ temp = node;
+
+ node = null;
+
+ } else
+
+ node = temp;
+
+ } else {
+
+ const temp = this.minValueNode(node.right);
+
+ node.key = temp.key;
+
+ node.right = this._delete(node.right, temp.key);
+
+ }
+
+ }
+
+ if (!node) return node;
+
+ node.height = 1 + Math.max(this.getHeight(node.left), this.getHeight(node.right));
+
+ const balance = this.getBalance(node);
+
+ if (balance > 1 && this.getBalance(node.left) >= 0)
+
+ return this.rightRotate(node);
+
+ if (balance > 1 && this.getBalance(node.left) < 0) {
+
+ node.left = this.leftRotate(node.left);
+
+ return this.rightRotate(node);
+
+ }
+
+ if (balance < -1 && this.getBalance(node.right) <= 0)
+
+ return this.leftRotate(node);
+
+ if (balance < -1 && this.getBalance(node.right) > 0) {
+
+ node.right = this.rightRotate(node.right);
+
+ return this.leftRotate(node);
+
+ }
+
+ return node;
+
+ }
+
+ minValueNode(node) {
+
+ let current = node;
+
+ while (current.left)
+
+ current = current.left;
+
+ return current;
+
+ }
+
+ countNodes(node) {
+
+ if (!node) return 0;
+
+ return 1 + this.countNodes(node.left) + this.countNodes(node.right);
+
+ }
+
+ getTreeHeight(node) {
+
+ return node node.height : 0;
+
+ }
+
+ updateInfo(operation) {
+
+ document.getElementById('treeHeight').textContent = this.getTreeHeight(this.root);
+
+ document.getElementById('nodeCount').textContent = this.countNodes(this.root);
+
+ document.getElementById('rotationCount').textContent = this.rotationCount;
+
+ if (operation) {
+
+ document.getElementById('lastOperation').textContent = operation;
+
+ }
+
+ }
+
+ calculatePositions(node, x, y, width) {
+
+ if (!node) return;
+
+ node.x = x;
+
+ node.y = y;
+
+ const nextY = y + this.levelHeight;
+
+ const halfWidth = width / 2;
+
+ if (node.left) {
+
+ this.calculatePositions(node.left, x - halfWidth, nextY, halfWidth);
+
+ }
+
+ if (node.right) {
+
+ this.calculatePositions(node.right, x + halfWidth, nextY, halfWidth);
+
+ }
+
+ }
+
+ draw() {
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ if (!this.root) return;
+
+ this.calculatePositions(this.root, this.canvas.width / 2, 50, this.canvas.width / 3);
+
+ this.drawNode(this.root);
+
+ }
+
+ drawNode(node) {
+
+ if (!node) return;
+
+ // 画边
+
+ if (node.left) {
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(node.x, node.y);
+
+ this.ctx.lineTo(node.left.x, node.left.y);
+
+ this.ctx.strokeStyle = '#6b7280';
+
+ this.ctx.lineWidth = 2;
+
+ this.ctx.stroke();
+
+ this.drawNode(node.left);
+
+ }
+
+ if (node.right) {
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(node.x, node.y);
+
+ this.ctx.lineTo(node.right.x, node.right.y);
+
+ this.ctx.strokeStyle = '#6b7280';
+
+ this.ctx.lineWidth = 2;
+
+ this.ctx.stroke();
+
+ this.drawNode(node.right);
+
+ }
+
+ // 画节？
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(node.x, node.y, this.nodeRadius, 0, Math.PI * 2);
+
+ const balance = this.getBalance(node);
+
+ if (Math.abs(balance) > 1) {
+
+ this.ctx.fillStyle = '#ef4444'; // 不平？- 红色
+
+ } else if (Math.abs(balance) === 1) {
+
+ this.ctx.fillStyle = '#f59e0b'; // 警告 - 橙色
+
+ } else {
+
+ this.ctx.fillStyle = '#22c55e'; // 平衡 - 绿色
+
+ }
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 2;
+
+ this.ctx.stroke();
+
+ // 画数？
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = 'bold 14px Arial';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(node.key, node.x, node.y);
+
+ // 画高？
+
+ this.ctx.fillStyle = '#9ca3af';
+
+ this.ctx.font = '10px Arial';
+
+ this.ctx.fillText(`h:${node.height}`, node.x, node.y + this.nodeRadius + 12);
+
+ // 画平衡树
+
+ const bf = this.getBalance(node);
+
+ this.ctx.fillStyle = Math.abs(bf) > 1 '#ef4444' : '#60a5fa';
+
+ this.ctx.fillText(`b:${bf > 0 '+' : ''}${bf}`, node.x, node.y - this.nodeRadius - 8);
+
+ }
+
+ }
+
+ const visualizer = new AVLVisualizer();
+ </script>
+</body>
+</html>
+

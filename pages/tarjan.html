@@ -1,0 +1,658 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Tarjan算法 - 强连通分量 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .tarjan-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 20px;
+ min-height: 450px;
+ position: relative;
+ }
+ #tarjanCanvas {
+ display: block;
+ margin: 0 auto;
+ }
+ .tarjan-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ align-items: center;
+ margin-top: 16px;
+ justify-content: center;
+ }
+ .legend-tarjan {
+ display: flex;
+ gap: 16px;
+ font-size: 12px;
+ flex-wrap: wrap;
+ margin-bottom: 16px;
+ justify-content: center;
+ }
+ .legend-item {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+ .legend-circle {
+ width: 16px;
+ height: 16px;
+ border-radius: 50%;
+ border: 2px solid white;
+ }
+ .node-unvisited { background: #6b7280; }
+ .node-visiting { background: #f59e0b; }
+ .node-in-stack { background: #3b82f6; }
+ .node-scc { background: #22c55e; }
+ .edge-tree { stroke: #3b82f6; }
+ .edge-back { stroke: #ef4444; stroke-dasharray: 5,5; }
+ .stats-panel {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 12px;
+ margin-top: 16px;
+ }
+ .stat-box {
+ background: rgba(255,255,255,0.05);
+ border-radius: 8px;
+ padding: 12px;
+ text-align: center;
+ }
+ .stat-label {
+ font-size: 10px;
+ color: var(--gray-500);
+ margin-bottom: 4px;
+ }
+ .stat-value {
+ font-size: 16px;
+ font-weight: bold;
+ color: white;
+ }
+ .algorithm-info {
+ background: rgba(59, 130, 246, 0.1);
+ border: 1px solid rgba(59, 130, 246, 0.3);
+ border-radius: 8px;
+ padding: 12px;
+ margin-top: 12px;
+ font-size: 13px;
+ color: var(--gray-600);
+ }
+ .algorithm-info h4 {
+ color: #3b82f6;
+ margin-bottom: 8px;
+ }
+ .scc-colors {
+ display: flex;
+ gap: 8px;
+ flex-wrap: wrap;
+ margin-top: 8px;
+ }
+ .scc-badge {
+ padding: 4px 12px;
+ border-radius: 20px;
+ font-size: 12px;
+ font-weight: 600;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>Tarjan算法</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">图论算法</div>
+ <a href="bfs.html" class="algo-item">BFS广度优先</a>
+ <a href="dfs.html" class="algo-item">DFS深度优先</a>
+ <a href="dijkstra.html" class="algo-item">Dijkstra最短路径</a>
+ <a href="topological-sort.html" class="algo-item">拓扑排序</a>
+ <a href="tarjan.html" class="algo-item active">Tarjan强连通分量</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">Tarjan算法 - 强连通分量 (Strongly Connected Components)</h1>
+ <p class="algo-subtitle">基于DFS的线性时间算法，找出有向图中的所有强连通分量</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(V + E)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ Tarjan算法用于在有向图中找出所有的强连通分量（SCC）。强连通分量是指图中任意两个顶点都可以互相到达的最大子图。
+ 该算法基于深度优先搜索（DFS），通过维护每个节点的发现时间和能回溯到的最早节点，来识别强连通分量。
+ Tarjan算法只需一次DFS遍历，时间复杂度为 O(V+E)，是解决SCC问题的高效算法，广泛应用于编译器优化、社交网络分析等领域。
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ <div class="legend-tarjan">
+ <div class="legend-item">
+ <div class="legend-circle node-unvisited"></div>
+ <span>未访问</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-circle node-visiting"></div>
+ <span>正在访问</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-circle node-in-stack"></div>
+ <span>在栈中</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-circle node-scc"></div>
+ <span>已确定SCC</span>
+ </div>
+ </div>
+ </div>
+ <div class="tarjan-container">
+ <canvas id="tarjanCanvas" width="800" height="400"></canvas>
+ </div>
+ <div class="stats-panel">
+ <div class="stat-box">
+ <div class="stat-label">当前节点</div>
+ <div class="stat-value" id="currentNode">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">发现时间</div>
+ <div class="stat-value" id="discoveryTime">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">Low值</div>
+ <div class="stat-value" id="lowValue">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">SCC数量</div>
+ <div class="stat-value" id="sccCount">0</div>
+ </div>
+ </div>
+ <div class="step-info" id="stepInfo">点击开始按钮运行Tarjan算法</div>
+ <div class="tarjan-controls">
+ <button class="btn btn-primary" id="btnStart">开始算法</button>
+ <button class="btn btn-secondary" id="btnStep">单步执行</button>
+ <button class="btn btn-secondary" id="btnReset">重置</button>
+ <button class="btn btn-secondary" id="btnNewGraph">生成新图</button>
+ </div>
+ <div class="algorithm-info">
+ <h4>强连通分量 (SCC)</h4>
+ <p>有向图中，如果两个顶点 u 和 v 可以互相到达（存在从 u 到 v 和从 v 到 u 的路径），则称它们强连通。</p>
+ <p style="margin-top: 8px;"><strong>核心思想：</strong></p>
+ <ol style="margin-left: 16px; line-height: 1.8;">
+ <li>dfn[u]：节点 u 的发现时间（DFS序）</li>
+ <li>low[u]：从 u 出发能到达的最早发现时间</li>
+ <li>如果 low[u] == dfn[u]，则 u 是一个SCC的根节点</li>
+ </ol>
+ <div class="scc-colors" id="sccColors"></div>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">TarjanSCC</span>:</div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, n):</div>
+ <div class="code-line"> self.n = n</div>
+ <div class="code-line"> self.graph = [[] <span class="code-keyword">for</span> _ <span class="code-keyword">in</span> range(n)]</div>
+ <div class="code-line"> self.dfn = [-1] * n  <span class="code-comment"># 发现时间</span></div>
+ <div class="code-line"> self.low = [-1] * n  <span class="code-comment"># 能回溯到的最早时间</span></div>
+ <div class="code-line"> self.stack = []</div>
+ <div class="code-line"> self.in_stack = [<span class="code-keyword">False</span>] * n</div>
+ <div class="code-line"> self.time = 0</div>
+ <div class="code-line"> self.scc_count = 0</div>
+ <div class="code-line"> self.scc_id = [-1] * n  <span class="code-comment"># 每个节点所属SCC</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">add_edge</span>(self, u, v):</div>
+ <div class="code-line"> self.graph[u].append(v)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">tarjan</span>(self, u):</div>
+ <div class="code-line"> self.dfn[u] = self.low[u] = self.time</div>
+ <div class="code-line"> self.time += 1</div>
+ <div class="code-line"> self.stack.append(u)</div>
+ <div class="code-line"> self.in_stack[u] = <span class="code-keyword">True</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">for</span> v <span class="code-keyword">in</span> self.graph[u]:</div>
+ <div class="code-line"> <span class="code-keyword">if</span> self.dfn[v] == -1:  <span class="code-comment"># 未访问</span></div>
+ <div class="code-line"> self.tarjan(v)</div>
+ <div class="code-line"> self.low[u] = min(self.low[u], self.low[v])</div>
+ <div class="code-line"> <span class="code-keyword">elif</span> self.in_stack[v]:  <span class="code-comment"># 在栈中，回边</span></div>
+ <div class="code-line"> self.low[u] = min(self.low[u], self.dfn[v])</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-comment"># u是SCC的根节点</span></div>
+ <div class="code-line"> <span class="code-keyword">if</span> self.dfn[u] == self.low[u]:</div>
+ <div class="code-line"> <span class="code-keyword">while</span> <span class="code-keyword">True</span>:</div>
+ <div class="code-line"> v = self.stack.pop()</div>
+ <div class="code-line"> self.in_stack[v] = <span class="code-keyword">False</span></div>
+ <div class="code-line"> self.scc_id[v] = self.scc_count</div>
+ <div class="code-line"> <span class="code-keyword">if</span> v == u:</div>
+ <div class="code-line"> <span class="code-keyword">break</span></div>
+ <div class="code-line"> self.scc_count += 1</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">find_all_scc</span>(self):</div>
+ <div class="code-line"> <span class="code-keyword">for</span> i <span class="code-keyword">in</span> range(self.n):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> self.dfn[i] == -1:</div>
+ <div class="code-line"> self.tarjan(i)</div>
+ <div class="code-line"> <span class="code-keyword">return</span> self.scc_count, self.scc_id</div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>什么是强连通分量？</h3>
+ <p>在有向图中，强连通分量（Strongly Connected Component，SCC）是指最大的顶点子集，其中任意两个顶点都可以互相到达。</p>
+ <p>例如：在一个社交网络的图中，如果一个群体中的每个人都可以直接或间接地影响群体中的其他人，这个群体就构成一个强连通分量。</p>
+ 
+ <h3>Tarjan算法核心思想</h3>
+ <ol class="step-list">
+ <li><strong>dfn[u]</strong>：节点 u 在DFS中的发现时间戳</li>
+ <li><strong>low[u]</strong>：从 u 出发，通过树边和回边能到达的最早发现时间</li>
+ <li>使用<strong>栈</strong>维护当前DFS路径上的节点</li>
+ <li>当 <code>dfn[u] == low[u]</code> 时，u 是一个SCC的根节点，栈中从 u 往上的所有节点构成一个SCC</li>
+ </ol>
+ 
+ <h3>边的分类</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>边类型</th>
+ <th>特征</th>
+ <th>对 low 值的影响</th>
+ </tr>
+ <tr>
+ <td>树边</td>
+ <td>DFS遍历到的未访问节点</td>
+ <td>递归后更新 low[u] = min(low[u], low[v])</td>
+ </tr>
+ <tr>
+ <td>回边</td>
+ <td>指向祖先节点的边（节点在栈中）</td>
+ <td>更新 low[u] = min(low[u], dfn[v])</td>
+ </tr>
+ <tr>
+ <td>横叉边/前向边</td>
+ <td>指向已访问且不在栈中的节点</td>
+ <td>忽略</td>
+ </tr>
+ </table>
+ 
+ <h3>缩点与应用</h3>
+ <p>将所有SCC缩成一个点后，得到的新图是一个<strong>有向无环图（DAG）</strong>，这个性质非常重要：</p>
+ <table class="complexity-table">
+ <tr>
+ <th>应用</th>
+ <th>说明</th>
+ </tr>
+ <tr>
+ <td>编译器优化</td>
+ <td>控制流分析，识别循环结构</td>
+ </tr>
+ <tr>
+ <td>社交网络</td>
+ <td>发现紧密的社区结构</td>
+ </tr>
+ <tr>
+ <td>2-SAT问题</td>
+ <td>判断布尔公式是否可满足</td>
+ </tr>
+ <tr>
+ <td>缩点DP</td>
+ <td>在DAG上进行动态规划</td>
+ </tr>
+ </table>
+ 
+ <h3>Tarjan vs Kosaraju</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>特性</th>
+ <th>Tarjan</th>
+ <th>Kosaraju</th>
+ </tr>
+ <tr>
+ <td>遍历次数</td>
+ <td>1次DFS</td>
+ <td>2次DFS</td>
+ </tr>
+ <tr>
+ <td>需要反向图</td>
+ <td>不需要</td>
+ <td>需要</td>
+ </tr>
+ <tr>
+ <td>常数因子</td>
+ <td>较小</td>
+ <td>较大</td>
+ </tr>
+ <tr>
+ <td>代码复杂度</td>
+ <td>略复杂</td>
+ <td>较简单</td>
+ </tr>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // Tarjan算法可视化类
+ class TarjanVisualizer {
+ constructor() {
+ this.canvas = document.getElementById('tarjanCanvas');
+ this.ctx = this.canvas.getContext('2d');
+ this.nodes = [];
+ this.edges = [];
+ this.n = 6;
+ this.dfn = [];
+ this.low = [];
+ this.inStack = [];
+ this.stack = [];
+ this.time = 0;
+ this.sccCount = 0;
+ this.sccId = [];
+ this.visited = [];
+ this.currentNode = null;
+ this.isRunning = false;
+ this.stepMode = false;
+ this.sccColors = ['#22c55e', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899'];
+ this.stepInfo = document.getElementById('stepInfo');
+ this.init();
+ }
+ init() {
+ this.bindEvents();
+ this.generateGraph();
+ }
+ bindEvents() {
+ document.getElementById('btnStart').addEventListener('click', () => this.start());
+ document.getElementById('btnStep').addEventListener('click', () => this.step());
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+ document.getElementById('btnNewGraph').addEventListener('click', () => this.generateGraph());
+ }
+ generateGraph() {
+ // 生成示例图，包含2-3个SCC
+ this.n = 6;
+ this.nodes = [];
+ this.edges = [];
+ // 节点位置
+ const positions = [
+ {x: 200, y: 100}, {x: 350, y: 80}, {x: 500, y: 100},
+ {x: 200, y: 250}, {x: 400, y: 280}, {x: 600, y: 250}
+ ];
+ for (let i = 0; i < this.n; i++) {
+ this.nodes.push({
+ id: i,
+ x: positions[i].x,
+ y: positions[i].y,
+ label: String.fromCharCode(65 + i)
+ });
+ }
+ // 边：形成两个SCC: {A,B,C} 和 {D,E}，F单独
+ this.edges = [
+ {from: 0, to: 1}, {from: 1, to: 2}, {from: 2, to: 0}, // SCC1: A->B->C->A
+ {from: 1, to: 0}, {from: 0, to: 2}, // SCC1内部边
+ {from: 2, to: 3}, // 连接边 C->D
+ {from: 3, to: 4}, {from: 4, to: 3}, // SCC2: D<->E
+ {from: 3, to: 5}, {from: 5, to: 5}  // D->F, F自环
+ ];
+ this.reset();
+ }
+ reset() {
+ this.dfn = new Array(this.n).fill(-1);
+ this.low = new Array(this.n).fill(-1);
+ this.inStack = new Array(this.n).fill(false);
+ this.stack = [];
+ this.time = 0;
+ this.sccCount = 0;
+ this.sccId = new Array(this.n).fill(-1);
+ this.visited = new Array(this.n).fill(false);
+ this.currentNode = null;
+ this.isRunning = false;
+ this.stepMode = false;
+ this.updateStats();
+ this.updateSCCColors();
+ this.stepInfo.textContent = '准备就绪，点击开始运行Tarjan算法';
+ this.draw();
+ }
+ updateStats() {
+ document.getElementById('currentNode').textContent = this.currentNode !== null ? 
+ this.nodes[this.currentNode].label : '-';
+ document.getElementById('discoveryTime').textContent = this.currentNode !== null ? 
+ this.dfn[this.currentNode] : '-';
+ document.getElementById('lowValue').textContent = this.currentNode !== null ? 
+ this.low[this.currentNode] : '-';
+ document.getElementById('sccCount').textContent = this.sccCount;
+ }
+ updateSCCColors() {
+ const container = document.getElementById('sccColors');
+ container.innerHTML = '';
+ for (let i = 0; i < this.sccCount; i++) {
+ const badge = document.createElement('span');
+ badge.className = 'scc-badge';
+ badge.style.background = this.sccColors[i % this.sccColors.length];
+ badge.style.color = 'white';
+ badge.textContent = `SCC ${i + 1}`;
+ container.appendChild(badge);
+ }
+ }
+ async start() {
+ if (this.isRunning) return;
+ this.isRunning = true;
+ this.stepMode = false;
+ for (let i = 0; i < this.n; i++) {
+ if (this.dfn[i] === -1) {
+ await this.tarjan(i);
+ }
+ }
+ this.isRunning = false;
+ this.currentNode = null;
+ this.stepInfo.textContent = `算法完成，找到 ${this.sccCount} 个强连通分量`;
+ this.updateStats();
+ this.draw();
+ }
+ async step() {
+ if (this.isRunning && !this.stepMode) return;
+ this.stepMode = true;
+ this.isRunning = true;
+ // 简化的单步执行
+ if (!this.stepIndex) this.stepIndex = 0;
+ const order = [0, 1, 2, 3, 4, 5];
+ if (this.stepIndex < order.length) {
+ const u = order[this.stepIndex];
+ if (this.dfn[u] === -1) {
+ await this.tarjan(u);
+ }
+ this.stepIndex++;
+ } else {
+ this.isRunning = false;
+ this.stepInfo.textContent = '算法完成';
+ }
+ }
+ async tarjan(u) {
+ this.currentNode = u;
+ this.dfn[u] = this.low[u] = this.time++;
+ this.stack.push(u);
+ this.inStack[u] = true;
+ this.stepInfo.textContent = `访问节点 ${this.nodes[u].label}，dfn=${this.dfn[u]}，low=${this.low[u]}`;
+ this.updateStats();
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 800);
+ for (const edge of this.edges) {
+ if (edge.from === u) {
+ const v = edge.to;
+ if (this.dfn[v] === -1) {
+ this.stepInfo.textContent = `从 ${this.nodes[u].label} 访问未访问节点 ${this.nodes[v].label}`;
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 500);
+ await this.tarjan(v);
+ this.currentNode = u;
+ this.low[u] = Math.min(this.low[u], this.low[v]);
+ this.stepInfo.textContent = `回溯到 ${this.nodes[u].label}，更新 low=${this.low[u]}`;
+ this.updateStats();
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 600);
+ } else if (this.inStack[v]) {
+ this.low[u] = Math.min(this.low[u], this.dfn[v]);
+ this.stepInfo.textContent = `发现回边 ${this.nodes[u].label}->${this.nodes[v].label}，更新 low=${this.low[u]}`;
+ this.updateStats();
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 600);
+ }
+ }
+ }
+ if (this.dfn[u] === this.low[u]) {
+ this.stepInfo.textContent = `dfn[${this.nodes[u].label}] == low[${this.nodes[u].label}]，找到SCC根节点`;
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 800);
+ const sccNodes = [];
+ while (true) {
+ const v = this.stack.pop();
+ this.inStack[v] = false;
+ this.sccId[v] = this.sccCount;
+ sccNodes.push(this.nodes[v].label);
+ if (v === u) break;
+ }
+ this.sccCount++;
+ this.updateSCCColors();
+ this.stepInfo.textContent = `SCC ${this.sccCount} 包含节点: ${sccNodes.join(', ')}`;
+ this.draw();
+ await this.sleep(this.stepMode ? 100 : 800);
+ }
+ }
+ draw() {
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+ // 绘制边
+ this.edges.forEach(edge => {
+ const from = this.nodes[edge.from];
+ const to = this.nodes[edge.to];
+ this.ctx.beginPath();
+ this.ctx.moveTo(from.x, from.y);
+ // 曲线处理自环
+ if (edge.from === edge.to) {
+ this.ctx.arc(from.x, from.y - 30, 20, 0, Math.PI * 2);
+ } else {
+ this.ctx.lineTo(to.x, to.y);
+ }
+ // 边的颜色
+ if (this.dfn[edge.from] !== -1 && this.dfn[edge.to] !== -1) {
+ if (this.inStack[edge.to] && this.dfn[edge.to] < this.dfn[edge.from]) {
+ this.ctx.strokeStyle = '#ef4444'; // 回边
+ this.ctx.setLineDash([5, 5]);
+ } else {
+ this.ctx.strokeStyle = '#3b82f6'; // 树边
+ this.ctx.setLineDash([]);
+ }
+ } else {
+ this.ctx.strokeStyle = '#4b5563';
+ this.ctx.setLineDash([]);
+ }
+ this.ctx.lineWidth = 2;
+ this.ctx.stroke();
+ this.ctx.setLineDash([]);
+ // 箭头
+ if (edge.from !== edge.to) {
+ this.drawArrow(from.x, from.y, to.x, to.y);
+ }
+ });
+ // 绘制节点
+ this.nodes.forEach(node => {
+ const x = node.x;
+ const y = node.y;
+ // 节点圆圈
+ this.ctx.beginPath();
+ this.ctx.arc(x, y, 25, 0, Math.PI * 2);
+ // 颜色
+ if (this.sccId[node.id] !== -1) {
+ this.ctx.fillStyle = this.sccColors[this.sccId[node.id] % this.sccColors.length];
+ } else if (this.currentNode === node.id) {
+ this.ctx.fillStyle = '#f59e0b';
+ } else if (this.inStack[node.id]) {
+ this.ctx.fillStyle = '#3b82f6';
+ } else if (this.dfn[node.id] !== -1) {
+ this.ctx.fillStyle = '#22c55e';
+ } else {
+ this.ctx.fillStyle = '#6b7280';
+ }
+ this.ctx.fill();
+ this.ctx.strokeStyle = '#ffffff';
+ this.ctx.lineWidth = 3;
+ this.ctx.stroke();
+ // 标签
+ this.ctx.fillStyle = '#ffffff';
+ this.ctx.font = 'bold 16px sans-serif';
+ this.ctx.textAlign = 'center';
+ this.ctx.textBaseline = 'middle';
+ this.ctx.fillText(node.label, x, y);
+ // dfn/low 值
+ if (this.dfn[node.id] !== -1) {
+ this.ctx.fillStyle = '#9ca3af';
+ this.ctx.font = '10px sans-serif';
+ this.ctx.fillText(`${this.dfn[node.id]}/${this.low[node.id]}`, x, y + 35);
+ }
+ });
+ }
+ drawArrow(fromX, fromY, toX, toY) {
+ const angle = Math.atan2(toY - fromY, toX - fromX);
+ const headLen = 10;
+ const endX = toX - 25 * Math.cos(angle);
+ const endY = toY - 25 * Math.sin(angle);
+ this.ctx.beginPath();
+ this.ctx.moveTo(endX, endY);
+ this.ctx.lineTo(endX - headLen * Math.cos(angle - Math.PI / 6), endY - headLen * Math.sin(angle - Math.PI / 6));
+ this.ctx.moveTo(endX, endY);
+ this.ctx.lineTo(endX - headLen * Math.cos(angle + Math.PI / 6), endY - headLen * Math.sin(angle + Math.PI / 6));
+ this.ctx.strokeStyle = this.ctx.strokeStyle || '#4b5563';
+ this.ctx.lineWidth = 2;
+ this.ctx.stroke();
+ }
+ sleep(ms) {
+ return new Promise(resolve => setTimeout(resolve, ms));
+ }
+ }
+ // 初始化
+ const visualizer = new TarjanVisualizer();
+ </script>
+</body>
+</html>

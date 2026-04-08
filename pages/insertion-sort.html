@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>插入排序 - 互动演示 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.visualizer-container { background: var(--gray-900); border-radius: 12px; padding: 20px; min-height: 350px; }
+#visualizer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 320px; padding: 20px; }
+.bar { background: #3b82f6; border-radius: 4px 4px 0 0; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5px; min-width: 20px; }
+.bar-value { color: white; font-size: 12px; font-weight: bold; }
+.bar-index { color: rgba(255,255,255,0.7); font-size: 10px; margin-top: 2px; }
+.bar-default { background: #3b82f6; }
+.bar-comparing { background: #f59e0b; }
+.bar-swapping { background: #ef4444; }
+.bar-sorted { background: #22c55e; }
+.bar-pivot { background: #8b5cf6; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+.input-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-label { font-size: 13px; color: var(--gray-600); }
+.text-input { padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; min-width: 200px; }
+.size-slider { width: 120px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../index.html#algorithms">经典算法讲解</a><span>/</span>
+<a href="../index.html#sorting">排序算法</a><span>/</span>
+<span>插入排序</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">排序算法</div>
+<a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+<a href="selection-sort.html" class="algo-item">选择排序</a>
+<a href="insertion-sort.html" class="algo-item active">插入排序</a>
+<a href="quick-sort.html" class="algo-item">快速排序</a>
+<a href="merge-sort.html" class="algo-item">归并排序</a>
+<a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">插入排序 (Insertion Sort)</h1>
+<p class="algo-subtitle">将每个元素插入到已排序序列的适当位置</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n²)</span>
+<span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+<p class="algo-description">
+插入排序的工作原理是通过构建有序序列，对于未排序数据，在已排序序列中从后向前扫描，找到相应位置并插入。
+插入排序在实现上，通常采用in-place排序，只需用到O(1)的额外空间的排序。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">互动可视化演示</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color bar-default"></div><span>未排序</span></div>
+<div class="legend-item"><div class="legend-color bar-comparing"></div><span>比较中</span></div>
+<div class="legend-item"><div class="legend-color bar-pivot"></div><span>当前元素</span></div>
+<div class="legend-item"><div class="legend-color bar-swapping"></div><span>移动中</span></div>
+<div class="legend-item"><div class="legend-color bar-sorted"></div><span>已排序</span></div>
+</div>
+</div>
+
+<div class="visualizer-container">
+<div id="visualizer"></div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始演示插入排序过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<div class="input-row">
+<div class="input-group" style="flex: 2;">
+<label class="input-label">自定义数组（用逗号分隔数字）</label>
+<input type="text" class="text-input" id="arrayInput" placeholder="例如: 12, 11, 13, 5, 6">
+</div>
+<div class="input-group">
+<label class="input-label">数组大小: <span id="sizeValue">10</span></label>
+<input type="range" class="size-slider" id="sizeSlider" min="5" max="30" value="10">
+</div>
+</div>
+<div class="input-row" style="margin-top: 12px;">
+<button class="btn btn-secondary" id="btnExample">加载示例</button>
+<button class="btn btn-secondary" id="btnRandom">随机生成</button>
+<button class="btn btn-primary" id="btnGenerate">生成演示</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
+</pre>
+</div>
+</main>
+</div>
+
+<script src="../js/visualizer-core.js"></script>
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr`;
+        } else {
+            block.textContent = `function insertionSort(arr) {
+    for (let i = 1; i < arr.length; i++) {
+        let key = arr[i];
+        let j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+    return arr;
+}`;
+        }
+    });
+});
+
+class InsertionSortVisualizer extends SortVisualizer {
+    constructor() {
+        super({ algorithmType: 'insertion' });
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const arr = [...this.array];
+        const n = arr.length;
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: [0],
+            description: '初始状态：第一个元素视为已排序'
+        });
+
+        for (let i = 1; i < n; i++) {
+            const key = arr[i];
+            let j = i - 1;
+
+            this.steps.push({
+                array: [...arr],
+                comparing: [],
+                pivot: [i],
+                sorted: Array.from({length: i}, (_, k) => k),
+                description: '取出元素 arr[' + i + ']=' + key + '，准备插入到已排序部分'
+            });
+
+            while (j >= 0 && arr[j] > key) {
+                this.steps.push({
+                    array: [...arr],
+                    comparing: [j],
+                    pivot: [j + 1],
+                    sorted: Array.from({length: i}, (_, k) => k),
+                    description: '比较 arr[' + j + ']=' + arr[j] + ' > ' + key + '，需要后移'
+                });
+
+                arr[j + 1] = arr[j];
+                this.steps.push({
+                    array: [...arr],
+                    swapping: [j, j + 1],
+                    pivot: [j],
+                    sorted: Array.from({length: i}, (_, k) => k),
+                    description: 'arr[' + j + '] 后移到位置 ' + (j + 1)
+                });
+
+                j--;
+            }
+
+            arr[j + 1] = key;
+            this.steps.push({
+                array: [...arr],
+                comparing: [],
+                pivot: [j + 1],
+                sorted: Array.from({length: i + 1}, (_, k) => k),
+                description: key + ' 插入到位置 ' + (j + 1) + '，前 ' + (i + 1) + ' 个元素已排序'
+            });
+        }
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: Array.from({length: n}, (_, k) => k),
+            description: '排序完成'
+        });
+    }
+
+    render() {
+        if (!this.steps || this.steps.length === 0) return;
+        const step = this.steps[this.currentStep];
+        if (!step) return;
+
+        this.visualizer.innerHTML = '';
+        const maxValue = Math.max(...step.array) || 1;
+        const barWidth = Math.max(20, Math.min(60, 800 / step.array.length));
+
+        const swapping = step.swapping || [];
+        const comparing = step.comparing || [];
+        const sorted = step.sorted || [];
+        const pivot = step.pivot || [];
+
+        step.array.forEach((value, index) => {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = ((value / maxValue) * this.config.barHeight) + 'px';
+            bar.style.width = barWidth + 'px';
+            bar.style.minWidth = '20px';
+
+            if (swapping.includes(index)) {
+                bar.classList.add('bar-swapping');
+            } else if (pivot.includes(index)) {
+                bar.classList.add('bar-pivot');
+            } else if (comparing.includes(index)) {
+                bar.classList.add('bar-comparing');
+            } else if (sorted.includes(index)) {
+                bar.classList.add('bar-sorted');
+            } else {
+                bar.classList.add('bar-default');
+            }
+
+            bar.innerHTML = '<span class="bar-value">' + value + '</span><span class="bar-index">' + index + '</span>';
+            this.visualizer.appendChild(bar);
+        });
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description || '';
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+}
+
+const visualizer = new InsertionSortVisualizer();
+</script>
+</body>
+</html>

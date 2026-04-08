@@ -1,0 +1,702 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>凸包算法 - 计算几何基础 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .ch-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 450px;
+
+ }
+
+ #canvas {
+
+ width: 100%;
+
+ height: 400px;
+
+ border-radius: 8px;
+
+ background: #1f2937;
+
+ }
+
+ .control-panel {
+
+ display: flex;
+
+ gap: 12px;
+
+ margin: 20px 0;
+
+ flex-wrap: wrap;
+
+ justify-content: center;
+
+ }
+
+ .stats-row {
+
+ display: grid;
+
+ grid-template-columns: repeat(3, 1fr);
+
+ gap: 16px;
+
+ margin: 20px 0;
+
+ }
+
+ .stat-box {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 12px;
+
+ padding: 16px;
+
+ text-align: center;
+
+ }
+
+ .stat-label {
+
+ font-size: 12px;
+
+ color: var(--gray-500);
+
+ margin-bottom: 8px;
+
+ }
+
+ .stat-value {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: white;
+
+ }
+
+ .algo-selector {
+
+ display: flex;
+
+ gap: 12px;
+
+ margin-bottom: 20px;
+
+ }
+
+ .algo-btn {
+
+ padding: 10px 20px;
+
+ border-radius: 8px;
+
+ border: 2px solid #374151;
+
+ background: transparent;
+
+ color: white;
+
+ cursor: pointer;
+
+ transition: all 0.2s;
+
+ }
+
+ .algo-btn:hover {
+
+ border-color: #3b82f6;
+
+ }
+
+ .algo-btn.active {
+
+ background: #3b82f6;
+
+ border-color: #3b82f6;
+
+ }
+
+ .app-grid {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .app-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .app-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .app-desc {
+
+ font-size: 13px;
+
+ color: var(--gray-600);
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="domain.html">问题领域</a>
+ <span>/</span>
+ <span>凸包算法</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">问题领域</div>
+ <a href="domain.html" class="algo-item">问题领域概览</a>
+ <a href="convex-hull.html" class="algo-item active">计算几何</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">凸包算法 (Convex Hull)</h1>
+ <p class="algo-subtitle">计算几何中础且重的问题一</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(n log n)</span>
+ <span class="badge badge-space">空间: O(n)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 凸包是包含给定点中所点的凸多边形形形。想象用橡皮包一组钉子，
+
+ 橡皮形成的形状就是凸包。Graham扫算法是解决凸包问题的典方法？
+
+ 首先找到左角的点为起点，然后按照角排其他点，
+
+ 后使用栈维护凸包上的点，通过积判断转向剔除凹陷点？
+
+ 广应用于碰检处理GIS理信系等领？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">Graham扫算法演示</h2>
+</div>
+ <div class="ch-container">
+ <canvas id="canvas"></canvas>
+ <div class="stats-row">
+ <div class="stat-box">
+ <div class="stat-label">总点</div>
+ <div class="stat-value" id="pointCount">0</div>
+</div>
+ <div class="stat-box">
+ <div class="stat-label">凸包点数</div>
+ <div class="stat-value" id="hullCount">0</div>
+</div>
+ <div class="stat-box">
+ <div class="stat-label">当前步骤</div>
+ <div class="stat-value" id="currentStep">-</div>
+</div>
+</div>
+ <div class="control-panel">
+ <button class="btn btn-secondary" id="btnRandom">点</button>
+ <button class="btn btn-secondary" id="btnClear">清空</button>
+ <button class="btn btn-primary" id="btnStart">▶ 开始计算</button>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">
+
+ 点击画布添加点，或成点，然后点击"开始计算Graham扫算法执行过
+</div>
+</div>
+ <!-- 际应用 -->
+ <div class="card">
+ <h2 class="card-title">际应用景</h2>
+ <div class="app-grid">
+ <div class="app-card">
+ <div class="app-title">碰检</div>
+ <div class="app-desc">
+
+ 游中用凸包近似复物体的形状，快判断物体是否碰，
+
+ 比精确碰检效率高？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">GIS理信</div>
+ <div class="app-desc">
+
+ 确定理计算市边界规划覆区等空间分任务？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">路径规划</div>
+ <div class="app-desc">
+
+ 器人路径规划，用凸包表示碍物范，简化路径索空间？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">数据视</div>
+ <div class="app-desc">
+
+ 散点的外轮廓类分中的簇边界异常点检等？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现 (Graham扫)</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">convex_hull</span>(points):</div>
+ <div class="code-line"><span class="code-comment"># 找到左角的</span></div>
+ <div class="code-line">start = <span class="code-function">min</span>(points, key=<span class="code-keyword">lambda</span> p: (p[<span class="code-number">1</span>], p[<span class="code-number">0</span>]))</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 按角排</span></div>
+ <div class="code-line">points.sort(key=<span class="code-keyword">lambda</span> p: math.atan2(p[<span class="code-number">1</span>]-start[<span class="code-number">1</span>], p[<span class="code-number">0</span>]-start[<span class="code-number">0</span>]))</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># Graham扫</span></div>
+ <div class="code-line">hull = [points[<span class="code-number">0</span>], points[<span class="code-number">1</span>]]</div>
+ <div class="code-line"><span class="code-keyword">for</span> p <span class="code-keyword">in</span> points[<span class="code-number">2</span>:]:</div>
+ <div class="code-line"><span class="code-keyword">while</span> <span class="code-function">len</span>(hull) >= <span class="code-number">2</span> <span class="code-keyword">and</span> cross(hull[-<span class="code-number">2</span>], hull[-<span class="code-number">1</span>], p) <= <span class="code-number">0</span>:</div>
+ <div class="code-line">hull.pop()</div>
+ <div class="code-line">hull.append(p)</div>
+ <div class="code-line"><span class="code-keyword">return</span> hull</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>Graham扫算法步骤</h3>
+ <ol class="step-list">
+ <li><strong>找起点：</strong>找到y标（y同则x）的点为点</li>
+ <li><strong>角排</strong>以起点为中心，按角对其他点排</li>
+ <li><strong>化栈</strong>将前两个点输入</li>
+ <li><strong>扫</strong>对后续个点，检是否形成左转（积>0
+ <ul>
+ <li>如是转（积？），弹输出栈顶</li>
+ <li>重复到形成左转，然后将当前点输入</li>
+ </ul>
+</li>
+ <li><strong>完成</strong>栈中的点即为凸包顶点</li>
+ </ol>
+ <h3>积的</h3>
+ <p>积 cross(o, a, b) = (a.x-o.x)*(b.y-o.y) - (a.y-o.y)*(b.x-o.x)</p>
+ <ul>
+ <li>结 > 0：boa的左侧（左转</li>
+ <li>结 < 0：boa的侧（转</li>
+ <li>结 = 0：三点共</li>
+ </ul>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ // 凸包可视化器
+
+ class ConvexHullVisualizer {
+
+ constructor() {
+
+ this.canvas = document.getElementById('canvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.points = [];
+
+ this.hull = [];
+
+ this.currentStep = 0;
+
+ this.isAnimating = false;
+
+ this.initCanvas();
+
+ this.bindEvents();
+
+ this.draw();
+
+ }
+
+ initCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth - 60;
+
+ this.canvas.height = 400;
+
+ }
+
+ bindEvents() {
+
+ // 点击添加？
+
+ this.canvas.addEventListener('click', (e) => {
+
+ if (this.isAnimating) return;
+
+ const rect = this.canvas.getBoundingClientRect();
+
+ const x = e.clientX - rect.left;
+
+ const y = e.clientY - rect.top;
+
+ this.points.push({x, y});
+
+ this.updateStats();
+
+ this.draw();
+
+ });
+
+ // 点
+
+ document.getElementById('btnRandom').addEventListener('click', () => {
+
+ if (this.isAnimating) return;
+
+ this.points = [];
+
+ for (let i = 0; i < 15; i++) {
+
+ this.points.push({
+
+ x: 50 + Math.random() * (this.canvas.width - 100),
+
+ y: 50 + Math.random() * (this.canvas.height - 100)
+
+ });
+
+ }
+
+ this.hull = [];
+
+ this.updateStats();
+
+ this.draw();
+
+ });
+
+ // 清空
+
+ document.getElementById('btnClear').addEventListener('click', () => {
+
+ this.points = [];
+
+ this.hull = [];
+
+ this.updateStats();
+
+ this.draw();
+
+ });
+
+ // 开始计算
+
+ document.getElementById('btnStart').addEventListener('click', () => {
+
+ if (this.points.length < 3) {
+
+ document.getElementById('stepInfo').textContent = '请至少添？个点';
+
+ return;
+
+ }
+
+ this.computeConvexHull();
+
+ });
+
+ window.addEventListener('resize', () => {
+
+ this.initCanvas();
+
+ this.draw();
+
+ });
+
+ }
+
+ draw() {
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ // 绘制凸包
+
+ if (this.hull.length > 2) {
+
+ this.ctx.strokeStyle = '#22c55e';
+
+ this.ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+
+ this.ctx.lineWidth = 3;
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(this.hull[0].x, this.hull[0].y);
+
+ for (let i = 1; i < this.hull.length; i++) {
+
+ this.ctx.lineTo(this.hull[i].x, this.hull[i].y);
+
+ }
+
+ this.ctx.closePath();
+
+ this.ctx.fill();
+
+ this.ctx.stroke();
+
+ }
+
+ // 绘制？
+
+ this.points.forEach((p, i) => {
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+
+ this.ctx.fillStyle = '#3b82f6';
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 2;
+
+ this.ctx.stroke();
+
+ // 点编码
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = '12px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(i.toString(), p.x, p.y);
+
+ });
+
+ }
+
+ cross(o, a, b) {
+
+ return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+ }
+
+ async computeConvexHull() {
+
+ this.isAnimating = true;
+
+ this.hull = [];
+
+ // 找起点（左角的点）
+
+ let start = this.points[0];
+
+ let startIdx = 0;
+
+ for (let i = 1; i < this.points.length; i++) {
+
+ if (this.points[i].y < start.y || 
+
+ (this.points[i].y === start.y && this.points[i].x < start.x)) {
+
+ start = this.points[i];
+
+ startIdx = i;
+
+ }
+
+ }
+
+ document.getElementById('stepInfo').textContent = 
+
+ `找到起点：点${startIdx} (${Math.round(start.x)}, ${Math.round(start.y)})`;
+
+ await this.sleep(800);
+
+ // 按角度排序
+
+ const sortedPoints = this.points.map((p, i) => ({
+
+ ...p, idx: i,
+
+ angle: Math.atan2(p.y - start.y, p.x - start.x)
+
+ })).sort((a, b) => a.angle - b.angle);
+
+ document.getElementById('stepInfo').textContent = '按角排完？;
+
+ await this.sleep(500);
+
+ // Graham扫
+
+ this.hull = [sortedPoints[0], sortedPoints[1]];
+
+ this.draw();
+
+ for (let i = 2; i < sortedPoints.length; i++) {
+
+ const p = sortedPoints[i];
+
+ document.getElementById('stepInfo').textContent = 
+
+ `处理？{p.idx}，检是否形成左转`;
+
+ while (this.hull.length >= 2) {
+
+ const cross = this.cross(
+
+ this.hull[this.hull.length - 2],
+
+ this.hull[this.hull.length - 1],
+
+ p
+
+ );
+
+ if (cross <= 0) {
+
+ const removed = this.hull.pop();
+
+ document.getElementById('stepInfo').textContent = 
+
+ `{removed.idx}不凸包上，弹输出`;
+
+ this.draw();
+
+ await this.sleep(400);
+
+ } else {
+
+ break;
+
+ }
+
+ }
+
+ this.hull.push(p);
+
+ this.draw();
+
+ await this.sleep(400);
+
+ }
+
+ // 闭合凸包
+
+ this.hull.push(this.hull[0]);
+
+ this.draw();
+
+ document.getElementById('stepInfo').textContent = 
+
+ `凸包计算完成包？${this.hull.length - 1} 个点`;
+
+ this.updateStats();
+
+ this.isAnimating = false;
+
+ }
+
+ updateStats() {
+
+ document.getElementById('pointCount').textContent = this.points.length;
+
+ document.getElementById('hullCount').textContent = 
+
+ this.hull.length > 0 this.hull.length - 1 : 0;
+
+ }
+
+ sleep(ms) {
+
+ return new Promise(resolve => setTimeout(resolve, ms));
+
+ }
+
+ }
+
+ const visualizer = new ConvexHullVisualizer();
+ </script>
+</body>
+</html>
+

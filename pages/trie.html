@@ -1,0 +1,991 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Trie树（前缀树）| 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .trie-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 450px;
+
+ }
+
+ .trie-display {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ min-height: 300px;
+
+ padding: 20px;
+
+ }
+
+ .trie-node {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ position: relative;
+
+ }
+
+ .node-content {
+
+ width: 44px;
+
+ height: 44px;
+
+ border-radius: 50%;
+
+ background: #3b82f6;
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 16px;
+
+ font-weight: bold;
+
+ border: 3px solid #60a5fa;
+
+ transition: all 0.3s;
+
+ position: relative;
+
+ }
+
+ .node-content.root {
+
+ background: #f59e0b;
+
+ border-color: #fbbf24;
+
+ width: 50px;
+
+ height: 50px;
+
+ }
+
+ .node-content.end {
+
+ background: #22c55e;
+
+ border-color: #4ade80;
+
+ box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+
+ }
+
+ .node-content.active {
+
+ background: #ef4444;
+
+ border-color: #f87171;
+
+ transform: scale(1.2);
+
+ }
+
+ .node-children {
+
+ display: flex;
+
+ gap: 20px;
+
+ margin-top: 40px;
+
+ position: relative;
+
+ }
+
+ .child-wrapper {
+
+ position: relative;
+
+ }
+
+ .child-wrapper::before {
+
+ content: '';
+
+ position: absolute;
+
+ top: -40px;
+
+ left: 50%;
+
+ width: 2px;
+
+ height: 40px;
+
+ background: #6b7280;
+
+ transform: translateX(-50%);
+
+ }
+
+ .node-label {
+
+ position: absolute;
+
+ top: -25px;
+
+ left: 50%;
+
+ transform: translateX(-50%);
+
+ font-size: 11px;
+
+ color: #f59e0b;
+
+ font-weight: bold;
+
+ }
+
+ .operations-panel {
+
+ display: flex;
+
+ gap: 12px;
+
+ justify-content: center;
+
+ margin: 24px 0;
+
+ flex-wrap: wrap;
+
+ }
+
+ .word-input {
+
+ display: flex;
+
+ gap: 8px;
+
+ align-items: center;
+
+ }
+
+ .word-list {
+
+ display: flex;
+
+ flex-wrap: wrap;
+
+ gap: 8px;
+
+ justify-content: center;
+
+ margin: 20px 0;
+
+ }
+
+ .word-tag {
+
+ padding: 8px 16px;
+
+ background: rgba(255,255,255,0.1);
+
+ border-radius: 20px;
+
+ font-size: 14px;
+
+ color: white;
+
+ cursor: pointer;
+
+ transition: all 0.2s;
+
+ }
+
+ .word-tag:hover {
+
+ background: #3b82f6;
+
+ }
+
+ .word-tag.inserted {
+
+ background: #22c55e;
+
+ }
+
+ .autocomplete-demo {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin-top: 24px;
+
+ }
+
+ .autocomplete-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 16px;
+
+ }
+
+ .search-box {
+
+ width: 100%;
+
+ padding: 12px 16px;
+
+ background: #1f2937;
+
+ border: 2px solid #374151;
+
+ border-radius: 8px;
+
+ color: white;
+
+ font-size: 16px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .search-box:focus {
+
+ outline: none;
+
+ border-color: #3b82f6;
+
+ }
+
+ .suggestions {
+
+ display: flex;
+
+ flex-direction: column;
+
+ gap: 4px;
+
+ }
+
+ .suggestion-item {
+
+ padding: 10px 16px;
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 6px;
+
+ color: #d1d5db;
+
+ cursor: pointer;
+
+ transition: all 0.2s;
+
+ }
+
+ .suggestion-item:hover {
+
+ background: #3b82f6;
+
+ color: white;
+
+ }
+
+ .suggestion-item .match {
+
+ color: #f59e0b;
+
+ font-weight: bold;
+
+ }
+
+ .app-grid {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .app-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .app-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .app-desc {
+
+ font-size: 13px;
+
+ color: var(--gray-600);
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>Trie</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">数据结构</div>
+ <a href="structure.html" class="algo-item">数据结构概览</a>
+ <a href="bst.html" class="algo-item">二叉搜搜索树</a>
+ <a href="union-find.html" class="algo-item">并查集</a>
+ <a href="trie.html" class="algo-item active">Trie</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">Trie树（前缀树）</h1>
+ <p class="algo-subtitle">高效处理字符串检索和前缀匹配的树形数据结构</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">输入: O(m)</span>
+ <span class="badge badge-time">询: O(m)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ Trie树，称前缀树或字典树，是一种专门用于处理字符串的多树形数据结构？
+
+ 它的核心优势于利用字符串的公共前缀少询时间，大限度少无谓的字符串比较？
+
+ 广应用于索引擎的自动补全写检IP路由找DNA序列分等景？
+
+ 与哈希表比，Trie树不仅支精确匹配，还能高效处理前缀匹配问题。
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">Trie树建与询</h2>
+</div>
+ <div class="trie-container">
+ <div class="word-list" id="wordList">
+ <span class="word-tag" data-word="cat">cat</span>
+ <span class="word-tag" data-word="car">car</span>
+ <span class="word-tag" data-word="card">card</span>
+ <span class="word-tag" data-word="dog">dog</span>
+ <span class="word-tag" data-word="deer">deer</span>
+ <span class="word-tag" data-word="deal">deal</span>
+</div>
+ <div class="operations-panel">
+ <div class="word-input">
+ <input type="text" class="text-input" id="wordInput" placeholder="输输入单词..." style="width: 150px;">
+ <button class="btn btn-primary" id="btnInsert">输入</button>
+ <button class="btn btn-secondary" id="btnSearch">索</button>
+</div>
+</div>
+ <div class="trie-display" id="trieDisplay"></div>
+ <div class="autocomplete-demo">
+ <div class="autocomplete-title">自动补全演示（输输入前缀建议</div>
+ <input type="text" class="search-box" id="autoCompleteInput" placeholder="输输入前缀码'ca'...">
+ <div class="suggestions" id="suggestions"></div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击单词标签或输输入单词建Trie</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnClear" title="清空">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="3 6 5 6 21 6"></polyline>
+ <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+ </svg>
+</button>
+</div>
+</div>
+</div>
+ <!-- 际应用 -->
+ <div class="card">
+ <h2 class="card-title">际应用景</h2>
+ <div class="app-grid">
+ <div class="app-card">
+ <div class="app-title">索引擎自动补全</div>
+ <div class="app-desc">
+
+ Google百度等索引擎用户输输入时时显示索建议？
+
+ Trie树以毫秒级响应前缀匹配请求？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">写检与纠错</div>
+ <div class="app-desc">
+
+ Word输输入法通过Trie树快判断单词是否存，
+
+ 并似的写建议？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">IP路由查找</div>
+ <div class="app-desc">
+
+ 路由器使用缩Trie（数树）行长前缀匹配？
+
+ 快确定数据包的一跳？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">DNA序列分</div>
+ <div class="app-desc">
+
+ 生物信息学中使用Trie树存储和检索DNA序列？
+
+ 行匹配和列比对？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">通讯录</div>
+ <div class="app-desc">
+
+ 通讯录支按姓名或首字母快找系人？
+
+ 背后使用Trie树优化？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">游单词验</div>
+ <div class="app-desc">
+
+ ScrabbleWordle等单词游使用Trie树快验？
+
+ 玩家输输入是否为效单词？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">TrieNode</span>:</div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self):</div>
+ <div class="code-line">self.children = {} <span class="code-comment"># 子节点字</span></div>
+ <div class="code-line">self.is_end = <span class="code-keyword">False</span> <span class="code-comment"># 是否为单词结</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">Trie</span>:</div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self):</div>
+ <div class="code-line">self.root = TrieNode()</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">insert</span>(self, word):</div>
+ <div class="code-line">node = self.root</div>
+ <div class="code-line"><span class="code-keyword">for</span> char <span class="code-keyword">in</span> word:</div>
+ <div class="code-line"><span class="code-keyword">if</span> char <span class="code-keyword">not</span> <span class="code-keyword">in</span> node.children:</div>
+ <div class="code-line">node.children[char] = TrieNode()</div>
+ <div class="code-line">node = node.children[char]</div>
+ <div class="code-line">node.is_end = <span class="code-keyword">True</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">search</span>(self, word):</div>
+ <div class="code-line">node = self.root</div>
+ <div class="code-line"><span class="code-keyword">for</span> char <span class="code-keyword">in</span> word:</div>
+ <div class="code-line"><span class="code-keyword">if</span> char <span class="code-keyword">not</span> <span class="code-keyword">in</span> node.children:</div>
+ <div class="code-line"><span class="code-keyword">return</span> <span class="code-keyword">False</span></div>
+ <div class="code-line">node = node.children[char]</div>
+ <div class="code-line"><span class="code-keyword">return</span> node.is_end</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>核心想</h3>
+ <p>Trie树利用字符串的公共前缀建树形结，从根节点到一节点的路径上的字符接起就是该节点对应的字符串</p>
+ <h3>空间优化：缩Trie</h3>
+ <p>对于稀的Trie树，以使用缩优化：将单个子节点的链缩成一个节点，
+
+ 存储整个子串。这种结称为数树（Radix Tree）或缩前缀树</p>
+ <h3>与其他数据结构对</h3>
+ <table class="comparison-table" style="margin: 16px 0;">
+ <tr>
+ <th>操</th>
+ <th>哈希</th>
+ <th>平衡</th>
+ <th>Trie</th>
+</tr>
+ <tr>
+ <td>精确查找</td>
+ <td>O(1)</td>
+ <td>O(log n)</td>
+ <td>O(m)</td>
+</tr>
+ <tr>
+ <td>前缀匹配</td>
+ <td>O(n)</td>
+ <td>O(log n)</td>
+ <td>O(m)</td>
+</tr>
+ <tr>
+ <td>空间效率</td>
+ <td></td>
+ <td></td>
+ <td>较高</td>
+</tr>
+ </table>
+ <p>其中m为字符串长度，n为单词数</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">class</span> <span class="code-function">TrieNode</span>:</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self):</div>
+<div class="code-line">self.children = {}</div>
+<div class="code-line">self.is_end = <span class="code-keyword">False</span></div>
+<div class="code-line"><span class="code-keyword">class</span> <span class="code-function">Trie</span>:</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">insert</span>(self, word):</div>
+<div class="code-line">node = self.root</div>
+<div class="code-line"><span class="code-keyword">for</span> c <span class="code-keyword">in</span> word:</div>
+<div class="code-line"><span class="code-keyword">if</span> c <span class="code-keyword">not</span> <span class="code-keyword">in</span> node.children:</div>
+<div class="code-line">node.children[c] = TrieNode()</div>
+<div class="code-line">node = node.children[c]</div>
+<div class="code-line">node.is_end = <span class="code-keyword">True</span></div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">class</span> TrieNode {</div>
+<div class="code-line"><span class="code-function">constructor</span>() {</div>
+<div class="code-line"><span class="code-keyword">this</span>.children = {};</div>
+<div class="code-line"><span class="code-keyword">this</span>.isEnd = <span class="code-keyword">false</span>;</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">class</span> Trie {</div>
+<div class="code-line"><span class="code-function">insert</span>(word) {</div>
+<div class="code-line"><span class="code-keyword">let</span> node = <span class="code-keyword">this</span>.root;</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> c <span class="code-keyword">of</span> word) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!node.children[c]) node.children[c] = <span class="code-keyword">new</span> TrieNode();</div>
+<div class="code-line">node = node.children[c];</div>
+<div class="code-line">}</div>
+<div class="code-line">node.isEnd = <span class="code-keyword">true</span>;</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // Trie树可视化？
+
+ class TrieVisualizer {
+
+ constructor() {
+
+ this.root = { children: {}, isEnd: false, char: ' };
+
+ this.words = new Set();
+
+ this.init();
+
+ this.bindEvents();
+
+ }
+
+ init() {
+
+ this.render();
+
+ }
+
+ insert(word) {
+
+ if (this.words.has(word)) return false;
+
+ let node = this.root;
+
+ for (let char of word) {
+
+ if (!node.children[char]) {
+
+ node.children[char] = { children: {}, isEnd: false, char };
+
+ }
+
+ node = node.children[char];
+
+ }
+
+ node.isEnd = true;
+
+ node.word = word;
+
+ this.words.add(word);
+
+ return true;
+
+ }
+
+ search(word) {
+
+ let node = this.root;
+
+ for (let char of word) {
+
+ if (!node.children[char]) return false;
+
+ node = node.children[char];
+
+ }
+
+ return node.isEnd;
+
+ }
+
+ startsWith(prefix) {
+
+ let node = this.root;
+
+ for (let char of prefix) {
+
+ if (!node.children[char]) return [];
+
+ node = node.children[char];
+
+ }
+
+ return this.collectWords(node, prefix);
+
+ }
+
+ collectWords(node, prefix) {
+
+ const results = [];
+
+ if (node.isEnd) results.push(prefix);
+
+ for (let [char, child] of Object.entries(node.children)) {
+
+ results.push(...this.collectWords(child, prefix + char));
+
+ }
+
+ return results;
+
+ }
+
+ render() {
+
+ const container = document.getElementById('trieDisplay');
+
+ container.innerHTML = '';
+
+ this.renderNode(this.root, container);
+
+ }
+
+ renderNode(node, container) {
+
+ const nodeEl = document.createElement('div');
+
+ nodeEl.className = 'trie-node';
+
+ const contentEl = document.createElement('div');
+
+ contentEl.className = `node-content ${node === this.root 'root' : ''} ${node.isEnd 'end' : ''}`;
+
+ contentEl.textContent = node.char;
+
+ if (node.word) {
+
+ const label = document.createElement('div');
+
+ label.className = 'node-label';
+
+ label.textContent = node.word;
+
+ contentEl.appendChild(label);
+
+ }
+
+ nodeEl.appendChild(contentEl);
+
+ if (Object.keys(node.children).length > 0) {
+
+ const childrenEl = document.createElement('div');
+
+ childrenEl.className = 'node-children';
+
+ for (let [char, child] of Object.entries(node.children)) {
+
+ const wrapper = document.createElement('div');
+
+ wrapper.className = 'child-wrapper';
+
+ this.renderNode(child, wrapper);
+
+ childrenEl.appendChild(wrapper);
+
+ }
+
+ nodeEl.appendChild(childrenEl);
+
+ }
+
+ container.appendChild(nodeEl);
+
+ }
+
+ updateSuggestions(prefix) {
+
+ const suggestions = document.getElementById('suggestions');
+
+ suggestions.innerHTML = '';
+
+ if (!prefix) return;
+
+ const matches = this.startsWith(prefix);
+
+ if (matches.length === 0) {
+
+ suggestions.innerHTML = '<div style="color: #6b7280; padding: 10px;">无匹配结</div>';
+
+ return;
+
+ }
+
+ matches.slice(0, 5).forEach(word => {
+
+ const item = document.createElement('div');
+
+ item.className = 'suggestion-item';
+
+ const highlighted = word.replace(
+
+ new RegExp(prefix, 'i'),
+
+ match => `<span class="match">${match}</span>`
+
+ );
+
+ item.innerHTML = highlighted;
+
+ suggestions.appendChild(item);
+
+ });
+
+ }
+
+ bindEvents() {
+
+ // 单词标签点击
+
+ document.querySelectorAll('.word-tag').forEach(tag => {
+
+ tag.addEventListener('click', () => {
+
+ const word = tag.dataset.word;
+
+ if (this.insert(word)) {
+
+ tag.classList.add('inserted');
+
+ this.render();
+
+ document.getElementById('stepInfo').textContent = `输入单词 "${word}"`;
+
+ } else {
+
+ document.getElementById('stepInfo').textContent = `"${word}" 已存`;
+
+ }
+
+ });
+
+ });
+
+ // 输入按钮
+
+ document.getElementById('btnInsert').addEventListener('click', () => {
+
+ const input = document.getElementById('wordInput');
+
+ const word = input.value.trim().toLowerCase();
+
+ if (word && /^[a-z]+$/.test(word)) {
+
+ if (this.insert(word)) {
+
+ this.render();
+
+ input.value = '';
+
+ document.getElementById('stepInfo').textContent = `输入单词 "${word}"`;
+
+ } else {
+
+ document.getElementById('stepInfo').textContent = `"${word}" 已存`;
+
+ }
+
+ } else {
+
+ document.getElementById('stepInfo').textContent = '请输输入效的文单词';
+
+ }
+
+ });
+
+ // 索按钮
+
+ document.getElementById('btnSearch').addEventListener('click', () => {
+
+ const input = document.getElementById('wordInput');
+
+ const word = input.value.trim().toLowerCase();
+
+ if (word) {
+
+ const found = this.search(word);
+
+ document.getElementById('stepInfo').textContent = 
+
+ found `找到单词 "${word}"` : `查找"${word}"`;
+
+ }
+
+ });
+
+ // 自动补全
+
+ document.getElementById('autoCompleteInput').addEventListener('input', (e) => {
+
+ this.updateSuggestions(e.target.value.toLowerCase());
+
+ });
+
+ // 重置
+
+ document.getElementById('btnReset').addEventListener('click', () => {
+
+ this.root = { children: {}, isEnd: false, char: ' };
+
+ this.words.clear();
+
+ document.querySelectorAll('.word-tag').forEach(t => t.classList.remove('inserted'));
+
+ this.render();
+
+ document.getElementById('stepInfo').textContent = '已重？;
+
+ });
+
+ // 清空建议
+
+ document.getElementById('btnClear').addEventListener('click', () => {
+
+ document.getElementById('autoCompleteInput').value = '';
+
+ document.getElementById('suggestions').innerHTML = '';
+
+ });
+
+ }
+
+ }
+
+ const visualizer = new TrieVisualizer();
+ </script>
+</body>
+</html>
+

@@ -1,0 +1,676 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>问题领域 - 应用算法 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .domain-section {
+
+ margin-bottom: 48px;
+
+ }
+
+ .domain-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin-bottom: 24px;
+
+ padding-bottom: 16px;
+
+ border-bottom: 2px solid var(--gray-200);
+
+ }
+
+ .domain-icon {
+
+ width: 48px;
+
+ height: 48px;
+
+ border-radius: 12px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 24px;
+
+ }
+
+ .domain-icon.sort { background: #dbeafe; }
+
+ .domain-icon.string { background: #f3e8ff; }
+
+ .domain-icon.geometry { background: #dcfce7; }
+
+ .domain-icon.number { background: #fee2e2; }
+
+ .domain-title {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: var(--gray-900);
+
+ }
+
+ .domain-desc {
+
+ color: var(--gray-600);
+
+ margin-top: 4px;
+
+ }
+
+ .algorithm-list {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+
+ gap: 16px;
+
+ }
+
+ .algorithm-item {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .algorithm-item:hover {
+
+ border-color: var(--primary);
+
+ box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+
+ }
+
+ .algorithm-name {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ display: flex;
+
+ justify-content: space-between;
+
+ align-items: center;
+
+ }
+
+ .complexity-badge {
+
+ font-size: 12px;
+
+ padding: 4px 8px;
+
+ border-radius: 4px;
+
+ background: var(--gray-200);
+
+ color: var(--gray-700);
+
+ font-family: monospace;
+
+ }
+
+ .algorithm-desc {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ line-height: 1.5;
+
+ }
+
+ .algorithm-tags {
+
+ display: flex;
+
+ gap: 8px;
+
+ margin-top: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .tag {
+
+ font-size: 12px;
+
+ padding: 4px 10px;
+
+ border-radius: 20px;
+
+ font-weight: 500;
+
+ }
+
+ .tag-available {
+
+ background: #dcfce7;
+
+ color: #166534;
+
+ }
+
+ .tag-coming {
+
+ background: var(--gray-200);
+
+ color: var(--gray-500);
+
+ }
+
+ .category-nav {
+
+ display: flex;
+
+ gap: 12px;
+
+ margin-bottom: 32px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .category-nav-item {
+
+ padding: 10px 20px;
+
+ border-radius: 8px;
+
+ background: white;
+
+ color: var(--gray-700);
+
+ text-decoration: none;
+
+ font-weight: 500;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .category-nav-item:hover,
+
+ .category-nav-item.active {
+
+ background: var(--primary);
+
+ color: white;
+
+ border-color: var(--primary);
+
+ }
+
+ .application-card {
+
+ background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin-top: 16px;
+
+ border: 1px solid #bae6fd;
+
+ }
+
+ .application-title {
+
+ font-weight: 600;
+
+ color: #0369a1;
+
+ margin-bottom: 8px;
+
+ }
+
+ .application-list {
+
+ list-style: none;
+
+ padding: 0;
+
+ }
+
+ .application-list li {
+
+ padding: 4px 0;
+
+ color: #0c4a6e;
+
+ font-size: 14px;
+
+ }
+
+ .application-list li::before {
+
+ content: "";
+
+ color: #0284c7;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <span>问题领域</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法分类</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">数据结构驱动</div>
+ <a href="structure.html" class="algo-item">数据结构概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">问题领域</div>
+ <a href="domain.html" class="algo-item active">问题领域概览</a>
+ <a href="#sort" class="algo-item">排序与搜索</a>
+ <a href="#string" class="algo-item">字符串算法</a>
+ <a href="#geometry" class="algo-item">计算几何</a>
+ <a href="#number" class="algo-item">数论与组合</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">高级体系</div>
+ <a href="advanced.html" class="algo-item">高级体系概览</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 概述 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">问题领域算法</h1>
+ <p class="algo-subtitle">针对特定应用领域的高效算法</p>
+</div>
+</div>
+ <p class="algo-description">
+
+ 不同的问题领域专门设计的算法。排序与搜索是基础，字符串算法处理文本数据。
+
+ 计算几何解决空间问题，数论算法在密码学中有重要应用。掌握这些领域的经典算法，
+
+ 能有效解决实际应用中的复杂问题。
+</p>
+ <div class="category-nav">
+ <a href="#sort" class="category-nav-item">排序与搜索</a>
+ <a href="#string" class="category-nav-item">字符串算法</a>
+ <a href="#geometry" class="category-nav-item">计算几何</a>
+ <a href="#number" class="category-nav-item">数论与组合</a>
+</div>
+</div>
+ <!-- 排序与搜索 -->
+ <div class="domain-section" id="sort">
+ <div class="domain-header">
+ <div class="domain-icon sort"></div>
+ <div>
+ <div class="domain-title">排序与搜索</div>
+ <div class="domain-desc">基础且常用的算法类别</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <a href="bubble-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 冒泡排序
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">简单直观的交换排序算法</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="selection-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 选择排序
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">每次选择最小元素放到正确位置</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="insertion-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 插插输入排序
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">将元素输入到已排列的适当位置</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="quick-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 快速排序
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">分治法典应用，常用的高效排</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="merge-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 归并排序
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">稳定排序，时间复杂度始终为 O(n log n)</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 堆排序
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">利用堆数据结构行排，空时间复杂度O(1)</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 计数排序 / 数排 / 桶排序
+ <span class="complexity-badge">O(n+k)</span>
+</div>
+ <div class="algorithm-desc">线性时间排，适用于特定数据分</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <a href="binary-search.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 二分找 / 值？/ 指数查找
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">数组中快定位元</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="linear-search.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 线性搜索
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">础索算法，逐个元素顺查找</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+</div>
+ <div class="application-card">
+ <div class="application-title">典型应用场景</div>
+ <ul class="application-list">
+ <li>数据库索引与查询优化</li>
+ <li>搜索引擎结果排序</li>
+ <li>数据去重与计数分析</li>
+ <li>机器学习数据预处理</li>
+ </ul>
+</div>
+</div>
+ <!-- 字符串算法 -->
+ <div class="domain-section" id="string">
+ <div class="domain-header">
+ <div class="domain-icon string"></div>
+ <div>
+ <div class="domain-title">字符串算法</div>
+ <div class="domain-desc">文本处理与模式匹配的高效算法</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <a href="kmp.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ KMP模式匹配
+ <span class="complexity-badge">O(m+n)</span>
+</div>
+ <div class="algorithm-desc">利用部分匹配表避免不必要的比较，线性时间复杂度</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Boyer-Moore启发式
+ <span class="complexity-badge">O(mn)</span>
+</div>
+ <div class="algorithm-desc">从右向左比较，使用坏字符和好后缀规则跳过</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 后缀数组与后缀树
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">高效处理字符串子串查询和最长公共子串问题</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Manacher回文算法
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">线性时间找出字符串的所有回文子串</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+</div>
+ <div class="application-card">
+ <div class="application-title">典型应用场景</div>
+ <ul class="application-list">
+ <li>搜索引擎关键字匹配</li>
+ <li>DNA序列比对（生物信息学）</li>
+ <li>文本编辑器查找</li>
+ <li>拼写检查与自动补全</li>
+ </ul>
+</div>
+</div>
+ <!-- 计算几何 -->
+ <div class="domain-section" id="geometry">
+ <div class="domain-header">
+ <div class="domain-icon geometry"></div>
+ <div>
+ <div class="domain-title">计算几何</div>
+ <div class="domain-desc">解决空间问题的几何算法</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 凸包 Graham扫描
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">找出包含所有点的凸多边形</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 线段交点扫描
+ <span class="complexity-badge">O((n+k)log n)</span>
+</div>
+ <div class="algorithm-desc">使用扫描线算法检测所有线段交点</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 最近点对分治
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">找出平面上距离最近的两个点</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+</div>
+ <div class="application-card">
+ <div class="application-title">典型应用场景</div>
+ <ul class="application-list">
+ <li>计算图形学与游戏碰撞检测</li>
+ <li>GIS地理信息系统</li>
+ <li>机器人路径规划</li>
+ <li>CAD计算辅助设计</li>
+ </ul>
+</div>
+</div>
+ <!-- 数论与组合-->
+ <div class="domain-section" id="number">
+ <div class="domain-header">
+ <div class="domain-icon number"></div>
+ <div>
+ <div class="domain-title">数论与组合</div>
+ <div class="domain-desc">数学算法在计算科学中的应用</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <a href="gcd.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 欧几里得算法 GCD
+ <span class="complexity-badge">O(log min(a,b))</span>
+</div>
+ <div class="algorithm-desc">高效计算两个数的最大公约数</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Miller-Rabin素性测试
+ <span class="complexity-badge">O(k logn)</span>
+</div>
+ <div class="algorithm-desc">概率性判断大数是否为素数，用于密码学</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 快速模幂运算
+ <span class="complexity-badge">O(log e)</span>
+</div>
+ <div class="algorithm-desc">使用平方求幂法快速计算 (base^exp) % mod</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 中国剩余定理
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">求解同余方程组，在密码学中有重要应用</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+</div>
+ <div class="application-card">
+ <div class="application-title">典型应用场景</div>
+ <ul class="application-list">
+ <li>RSA加密算法（公钥密码体系）</li>
+ <li>哈希函数设计</li>
+ <li>随机数生成器</li>
+ <li>错误检测与纠正</li>
+ </ul>
+</div>
+</div>
+ </main>
+</div>
+ <footer style="background: var(--gray-900); color: var(--gray-400); padding: 40px 20px; text-align: center; margin-top: 60px;">
+ <p>&copy; 2026 犀燃. 让算法学习更简单</p>
+ </footer>
+</body>
+</html>
+

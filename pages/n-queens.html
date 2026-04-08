@@ -1,0 +1,511 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N皇后问题 - 回溯算法可视化 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.chessboard-container { background: var(--gray-900); border-radius: 12px; padding: 40px; display: flex; flex-direction: column; align-items: center; min-height: 500px; }
+.chessboard { display: grid; gap: 2px; background: #4a3b2a; padding: 8px; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.cell { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 28px; transition: all 0.3s ease; position: relative; }
+.cell.light { background: #f0d9b5; }
+.cell.dark { background: #b58863; }
+.cell.queen { background: #4ade80 !important; box-shadow: 0 0 20px rgba(74, 222, 128, 0.6); z-index: 10; }
+.cell.attacking { background: #ef4444 !important; opacity: 0.7; }
+.cell.trying { background: #f59e0b !important; animation: pulse 1s infinite; }
+.cell.safe { background: #3b82f6 !important; opacity: 0.5; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.queen-icon { font-size: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+.controls-row { display: flex; gap: 16px; align-items: center; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.size-selector { display: flex; align-items: center; gap: 12px; }
+.size-selector label { font-size: 14px; color: var(--gray-600); }
+.size-selector select { padding: 8px 16px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; }
+.solution-counter { font-size: 14px; color: var(--gray-600); background: var(--gray-100); padding: 8px 16px; border-radius: 8px; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.solution-info { background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; margin-top: 16px; text-align: center; }
+.solution-count { font-size: 24px; font-weight: bold; color: #22c55e; }
+.solution-label { font-size: 14px; color: #9ca3af; margin-top: 4px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="paradigm.html">设计范式</a><span>/</span>
+<a href="paradigm.html#backtrack">回溯法</a><span>/</span>
+<span>N皇后问题</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item active">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">N皇后问题 (N-Queens)</h1>
+<p class="algo-subtitle">经典的回溯算法问题，在棋盘上放置N个皇后使其互不攻击</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n!)</span>
+<span class="badge badge-space">O(n)</span>
+</div>
+</div>
+<p class="algo-description">
+N皇后问题是将N个皇后放置在N×N的棋盘上，使得任何两个皇后都不能互相攻击（即不在同一行、同一列或同一对角线上）。
+回溯算法通过逐行尝试放置皇后，并在冲突时回退，最终找到所有可行解。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">回溯算法可视化</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>尝试放置</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #4ade80;"></div><span>成功放置</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #ef4444;"></div><span>攻击范围</span></div>
+</div>
+</div>
+
+<div class="chessboard-container">
+<div class="size-selector">
+<label>棋盘大小:</label>
+<select id="boardSize">
+<option value="4">4×4</option>
+<option value="5">5×5</option>
+<option value="6">6×6</option>
+<option value="8" selected>8×8</option>
+</select>
+</div>
+<div class="chessboard" id="chessboard"></div>
+<div class="controls-row">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="solution-counter" id="solutionCounter">解决方案: 0</div>
+</div>
+<div class="solution-info">
+<div class="solution-count" id="solutionCount">0</div>
+<div class="solution-label">找到的方案数</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def solve_n_queens(n):
+    def is_safe(board, row, col):
+        # 检查列
+        for i in range(row):
+            if board[i] == col:
+                return False
+        # 检查对角线
+        for i in range(row):
+            if abs(board[i] - col) == abs(i - row):
+                return False
+        return True
+    
+    def backtrack(row):
+        if row == n:
+            solutions.append(board[:])
+            return
+        for col in range(n):
+            if is_safe(board, row, col):
+                board[row] = col
+                backtrack(row + 1)
+                board[row] = -1
+    
+    board = [-1] * n
+    solutions = []
+    backtrack(0)
+    return solutions
+</pre>
+</div>
+
+<div class="card">
+<h2 class="card-title">算法详解</h2>
+<div class="explanation-content">
+<h3>回溯算法思想</h3>
+<p>通过逐行尝试放置皇后，如果当前位置安全则继续下一行，如果遇到冲突则回退（回溯）并尝试其他位置。</p>
+<h3>算法步骤</h3>
+<ol class="step-list">
+<li>从第一行开始，尝试在当前行的每一列放置皇后</li>
+<li>检查放置位置是否安全（不与其他皇后冲突）</li>
+<li>如果安全，递归处理下一行</li>
+<li>如果所有列都冲突，回退到上一行尝试其他位置</li>
+<li>当成功放置N个皇后时，记录一个解</li>
+</ol>
+<h3>复杂度分析</h3>
+<p>时间复杂度：O(n!) - 需要探索所有可能的排列</p>
+<p>空间复杂度：O(n) - 递归深度为n</p>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def solve_n_queens(n):
+    def is_safe(board, row, col):
+        for i in range(row):
+            if board[i] == col:
+                return False
+            if abs(board[i] - col) == abs(i - row):
+                return False
+        return True
+    
+    def backtrack(row):
+        if row == n:
+            solutions.append(board[:])
+            return
+        for col in range(n):
+            if is_safe(board, row, col):
+                board[row] = col
+                backtrack(row + 1)
+                board[row] = -1
+    
+    board = [-1] * n
+    solutions = []
+    backtrack(0)
+    return solutions`;
+        } else {
+            block.textContent = `function solveNQueens(n) {
+    const board = new Array(n).fill(-1);
+    const solutions = [];
+    
+    function isSafe(row, col) {
+        for (let i = 0; i < row; i++) {
+            if (board[i] === col) return false;
+            if (Math.abs(board[i] - col) === Math.abs(i - row)) return false;
+        }
+        return true;
+    }
+    
+    function backtrack(row) {
+        if (row === n) {
+            solutions.push([...board]);
+            return;
+        }
+        for (let col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+                board[row] = col;
+                backtrack(row + 1);
+                board[row] = -1;
+            }
+        }
+    }
+    
+    backtrack(0);
+    return solutions;
+}`;
+        }
+    });
+});
+
+class NQueensVisualizer {
+    constructor() {
+        this.n = 8;
+        this.board = [];
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 400;
+        this.timer = null;
+        this.solutions = [];
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.chessboard = document.getElementById('chessboard');
+        this.stepCounter = document.getElementById('solutionCounter');
+        this.solutionCount = document.getElementById('solutionCount');
+        this.playIcon = document.getElementById('playIcon');
+        this.sizeSelect = document.getElementById('boardSize');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        
+        this.sizeSelect.addEventListener('change', (e) => {
+            this.n = parseInt(e.target.value);
+            this.reset();
+        });
+    }
+
+    initialize() {
+        this.generateSteps();
+        this.renderBoard();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        this.board = new Array(this.n).fill(-1);
+        this.solutions = [];
+        
+        const backtrack = (row) => {
+            if (row === this.n) {
+                this.solutions.push([...this.board]);
+                this.steps.push({
+                    board: [...this.board],
+                    currentRow: row,
+                    currentCol: -1,
+                    action: 'solution',
+                    solutionCount: this.solutions.length,
+                    description: `找到第${this.solutions.length}个解决方案！`
+                });
+                return;
+            }
+            
+            for (let col = 0; col < this.n; col++) {
+                this.steps.push({
+                    board: [...this.board],
+                    currentRow: row,
+                    currentCol: col,
+                    action: 'try',
+                    solutionCount: this.solutions.length,
+                    description: `尝试在第${row+1}行第${col+1}列放置皇后`
+                });
+                
+                if (this.isSafe(row, col)) {
+                    this.board[row] = col;
+                    this.steps.push({
+                        board: [...this.board],
+                        currentRow: row,
+                        currentCol: col,
+                        action: 'place',
+                        solutionCount: this.solutions.length,
+                        description: `安全！在第${row+1}行第${col+1}列放置皇后`
+                    });
+                    
+                    backtrack(row + 1);
+                    
+                    this.board[row] = -1;
+                    this.steps.push({
+                        board: [...this.board],
+                        currentRow: row,
+                        currentCol: col,
+                        action: 'remove',
+                        solutionCount: this.solutions.length,
+                        description: `回溯：移除第${row+1}行的皇后`
+                    });
+                } else {
+                    this.steps.push({
+                        board: [...this.board],
+                        currentRow: row,
+                        currentCol: col,
+                        action: 'conflict',
+                        solutionCount: this.solutions.length,
+                        description: `冲突！不能在第${row+1}行第${col+1}列放置皇后`
+                    });
+                }
+            }
+        };
+        
+        backtrack(0);
+        
+        if (this.steps.length === 0) {
+            this.steps.push({
+                board: new Array(this.n).fill(-1),
+                currentRow: 0,
+                currentCol: -1,
+                action: 'none',
+                solutionCount: 0,
+                description: '开始求解N皇后问题'
+            });
+        }
+    }
+
+    isSafe(row, col) {
+        for (let i = 0; i < row; i++) {
+            if (this.board[i] === col) return false;
+            if (Math.abs(this.board[i] - col) === Math.abs(i - row)) return false;
+        }
+        return true;
+    }
+
+    renderBoard() {
+        this.chessboard.innerHTML = '';
+        this.chessboard.style.gridTemplateColumns = `repeat(${this.n}, 50px)`;
+        
+        for (let row = 0; row < this.n; row++) {
+            for (let col = 0; col < this.n; col++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell ' + ((row + col) % 2 === 0 ? 'light' : 'dark');
+                cell.dataset.row = row;
+                cell.dataset.col = col;
+                this.chessboard.appendChild(cell);
+            }
+        }
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        // 清除所有状态
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.classList.remove('queen', 'attacking', 'trying');
+            cell.innerHTML = '';
+        });
+        
+        // 放置已确定的皇后
+        for (let row = 0; row < this.n; row++) {
+            if (step.board[row] !== -1) {
+                const cell = this.chessboard.children[row * this.n + step.board[row]];
+                cell.classList.add('queen');
+                cell.innerHTML = '<span class="queen-icon">♛</span>';
+            }
+        }
+        
+        // 高亮当前操作
+        if (step.action === 'try' || step.action === 'conflict') {
+            const cell = this.chessboard.children[step.currentRow * this.n + step.currentCol];
+            if (step.action === 'try') {
+                cell.classList.add('trying');
+            } else {
+                cell.classList.add('attacking');
+            }
+        }
+        
+        // 更新信息
+        if (this.stepCounter) {
+            this.stepCounter.textContent = `解决方案: ${step.solutionCount}`;
+        }
+        if (this.solutionCount) {
+            this.solutionCount.textContent = step.solutionCount;
+        }
+        
+        // 更新步骤说明
+        const stepInfo = document.getElementById('stepInfo');
+        if (stepInfo) {
+            stepInfo.textContent = step.description;
+        }
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.generateSteps();
+        this.renderBoard();
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new NQueensVisualizer();
+</script>
+</body>
+</html>

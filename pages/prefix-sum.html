@@ -1,0 +1,580 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>前缀和与差分数组 - 数组预处理技巧 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .ps-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 30px;
+ min-height: 350px;
+ }
+ .type-tabs {
+ display: flex;
+ gap: 12px;
+ margin-bottom: 24px;
+ }
+ .type-tab {
+ padding: 12px 24px;
+ background: rgba(255,255,255,0.05);
+ border: 2px solid transparent;
+ border-radius: 10px;
+ color: #d1d5db;
+ cursor: pointer;
+ transition: all 0.2s;
+ font-size: 14px;
+ }
+ .type-tab:hover {
+ background: rgba(255,255,255,0.1);
+ }
+ .type-tab.active {
+ background: #3b82f6;
+ color: white;
+ border-color: #60a5fa;
+ }
+ .array-display {
+ display: flex;
+ gap: 6px;
+ justify-content: center;
+ margin: 20px 0;
+ flex-wrap: wrap;
+ }
+ .array-item {
+ width: 50px;
+ height: 60px;
+ background: #1f2937;
+ border: 2px solid #374151;
+ border-radius: 8px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ transition: all 0.3s;
+ }
+ .array-value {
+ font-size: 16px;
+ font-weight: bold;
+ color: white;
+ }
+ .array-index {
+ font-size: 9px;
+ color: #6b7280;
+ margin-top: 2px;
+ }
+ .array-item.highlight {
+ background: #3b82f6;
+ border-color: #60a5fa;
+ transform: scale(1.1);
+ box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+ }
+ .array-item.range-start {
+ border-left: 4px solid #22c55e;
+ border-color: #22c55e;
+ }
+ .array-item.range-end {
+ border-right: 4px solid #ef4444;
+ border-color: #ef4444;
+ }
+ .array-item.in-range {
+ background: rgba(59, 130, 246, 0.3);
+ }
+ .array-label {
+ text-align: center;
+ color: #9ca3af;
+ font-size: 12px;
+ margin-bottom: 8px;
+ }
+ .query-panel {
+ background: rgba(255,255,255,0.05);
+ border-radius: 12px;
+ padding: 20px;
+ margin-top: 20px;
+ }
+ .query-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: center;
+ margin-bottom: 16px;
+ }
+ .query-input {
+ width: 80px;
+ padding: 10px 14px;
+ border: 1px solid var(--gray-300);
+ border-radius: 8px;
+ font-size: 14px;
+ text-align: center;
+ }
+ .query-result {
+ background: rgba(34, 197, 94, 0.1);
+ border: 1px solid rgba(34, 197, 94, 0.3);
+ border-radius: 8px;
+ padding: 16px;
+ text-align: center;
+ margin-top: 16px;
+ }
+ .query-result-value {
+ font-size: 28px;
+ font-weight: bold;
+ color: #22c55e;
+ }
+ .formula-box {
+ background: rgba(0,0,0,0.3);
+ border-radius: 8px;
+ padding: 16px;
+ margin: 16px 0;
+ font-family: 'Courier New', monospace;
+ font-size: 14px;
+ color: #e5e7eb;
+ text-align: center;
+ }
+ .formula-highlight {
+ color: #f59e0b;
+ font-weight: bold;
+ }
+ .stats-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 16px;
+ margin-top: 20px;
+ }
+ .stat-box {
+ background: rgba(255,255,255,0.05);
+ border-radius: 8px;
+ padding: 12px;
+ text-align: center;
+ }
+ .stat-label {
+ font-size: 11px;
+ color: var(--gray-500);
+ margin-bottom: 4px;
+ }
+ .stat-value {
+ font-size: 18px;
+ font-weight: bold;
+ color: white;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>前缀和与差分数组</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">算法技巧</div>
+ <a href="sliding-window.html" class="algo-item">滑动窗口</a>
+ <a href="two-pointers.html" class="algo-item">双指针技巧</a>
+ <a href="prefix-sum.html" class="algo-item active">前缀和与差分</a>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">前缀和与差分数组 (Prefix Sum & Difference Array)</h1>
+ <p class="algo-subtitle">数组预处理技巧，将区间查询优化到 O(1)，区间修改优化到 O(1)</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">预处理: O(n)</span>
+ <span class="badge badge-time">查询: O(1)</span>
+ <span class="badge badge-time">修改: O(1)</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ 前缀和与差分数组是处理数组区间问题的两大利器。前缀和通过预处理将区间求和查询从 O(n) 优化到 O(1)，
+ 适用于频繁查询数组子区间和的场景。差分数组则支持对区间的批量加减操作，将多次区间修改优化到 O(1)，
+ 最后通过一次前缀和还原原数组。这两种技巧经常组合使用，是解决区间问题的核心算法。
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ </div>
+ <div class="type-tabs">
+ <button class="type-tab active" data-type="prefix">前缀和</button>
+ <button class="type-tab" data-type="diff">差分数组</button>
+ <button class="type-tab" data-type="combined">前缀和 + 差分</button>
+ </div>
+ <div class="ps-container">
+ <div class="array-label">原数组 nums</div>
+ <div class="array-display" id="originalArray"></div>
+ <div class="array-label" id="secondLabel" style="display: none;">差分数组 diff</div>
+ <div class="array-display" id="diffArray" style="display: none;"></div>
+ <div class="array-label">前缀和数组 prefix</div>
+ <div class="array-display" id="prefixArray"></div>
+ <div class="formula-box" id="formulaBox">
+ <span class="formula-highlight">sum(i, j) = prefix[j+1] - prefix[i]</span>
+ </div>
+ </div>
+ <div class="query-panel">
+ <div class="query-controls">
+ <span style="color: #9ca3af;">查询区间:</span>
+ <input type="number" class="query-input" id="startIdx" placeholder="起始" min="0" value="1">
+ <span style="color: #9ca3af;">到</span>
+ <input type="number" class="query-input" id="endIdx" placeholder="结束" min="0" value="4">
+ <button class="btn btn-primary" id="btnQuery">查询</button>
+ </div>
+ <div id="diffControls" style="display: none;">
+ <div class="query-controls" style="margin-top: 12px;">
+ <span style="color: #9ca3af;">区间修改:</span>
+ <input type="number" class="query-input" id="rangeStart" placeholder="起始" min="0" value="1">
+ <span style="color: #9ca3af;">到</span>
+ <input type="number" class="query-input" id="rangeEnd" placeholder="结束" min="0" value="4">
+ <span style="color: #9ca3af;">加</span>
+ <input type="number" class="query-input" id="addValue" placeholder="值" value="5">
+ <button class="btn btn-secondary" id="btnModify">执行修改</button>
+ </div>
+ </div>
+ <div class="query-result" id="queryResult" style="display: none;">
+ <div class="query-result-value" id="resultValue">-</div>
+ </div>
+ </div>
+ <div class="step-info" id="stepInfo">输入数组值或点击生成随机数组开始演示</div>
+ <div class="tp-controls" style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+ <input type="text" class="tp-input" id="arrayInput" placeholder="数组值（逗号分隔）" value="1,2,3,4,5,6,7,8" style="width: 200px;">
+ <button class="btn btn-primary" id="btnGenerate">生成数组</button>
+ <button class="btn btn-secondary" id="btnRandom">随机数组</button>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-comment"># 前缀和数组构建</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_prefix_sum</span>(nums):</div>
+ <div class="code-line"> n = len(nums)</div>
+ <div class="code-line"> prefix = [0] * (n + 1)  <span class="code-comment"># prefix[0] = 0</span></div>
+ <div class="code-line"> <span class="code-keyword">for</span> i <span class="code-keyword">in</span> range(n):</div>
+ <div class="code-line"> prefix[i + 1] = prefix[i] + nums[i]</div>
+ <div class="code-line"> <span class="code-keyword">return</span> prefix</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 区间和查询 O(1)</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">range_sum</span>(prefix, left, right):</div>
+ <div class="code-line"> <span class="code-keyword">return</span> prefix[right + 1] - prefix[left]</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 差分数组构建</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_diff</span>(nums):</div>
+ <div class="code-line"> n = len(nums)</div>
+ <div class="code-line"> diff = [0] * n</div>
+ <div class="code-line"> diff[0] = nums[0]</div>
+ <div class="code-line"> <span class="code-keyword">for</span> i <span class="code-keyword">in</span> range(1, n):</div>
+ <div class="code-line"> diff[i] = nums[i] - nums[i - 1]</div>
+ <div class="code-line"> <span class="code-keyword">return</span> diff</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 区间修改 O(1)</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">range_add</span>(diff, left, right, val):</div>
+ <div class="code-line"> diff[left] += val</div>
+ <div class="code-line"> <span class="code-keyword">if</span> right + 1 < len(diff):</div>
+ <div class="code-line"> diff[right + 1] -= val</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 还原原数组</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">restore</span>(diff):</div>
+ <div class="code-line"> n = len(diff)</div>
+ <div class="code-line"> res = [0] * n</div>
+ <div class="code-line"> res[0] = diff[0]</div>
+ <div class="code-line"> <span class="code-keyword">for</span> i <span class="code-keyword">in</span> range(1, n):</div>
+ <div class="code-line"> res[i] = res[i - 1] + diff[i]</div>
+ <div class="code-line"> <span class="code-keyword">return</span> res</div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>前缀和应用场景</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>问题类型</th>
+ <th>描述</th>
+ <th>示例</th>
+ </tr>
+ <tr>
+ <td>区间求和</td>
+ <td>频繁查询子数组的和</td>
+ <td>求数组下标 [i,j] 的元素和</td>
+ </tr>
+ <tr>
+ <td>子数组和等于k</td>
+ <td>寻找和为k的连续子数组个数</td>
+ <td>前缀和 + 哈希表</td>
+ </tr>
+ <tr>
+ <td>矩阵区域和</td>
+ <td>二维前缀和</td>
+ <td>求矩阵子区域的元素和</td>
+ </tr>
+ <tr>
+ <td>平均值计算</td>
+ <td>滑动窗口平均值</td>
+ <td>流数据实时统计</td>
+ </tr>
+ </table>
+ 
+ <h3>差分数组应用场景</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>问题类型</th>
+ <th>描述</th>
+ <th>示例</th>
+ </tr>
+ <tr>
+ <td>区间加减</td>
+ <td>对数组的某区间统一加减值</td>
+ <td>给 [l,r] 每个元素 +k</td>
+ </tr>
+ <tr>
+ <td>航班预订统计</td>
+ <td>记录每个航班的预订数</td>
+ <td>LeetCode 1109</td>
+ </tr>
+ <tr>
+ <td>拼车问题</td>
+ <td>判断能否完成所有行程</td>
+ <td>LeetCode 1094</td>
+ </tr>
+ <tr>
+ <td>会议室占用</td>
+ <td>统计每个时间点的会议室数量</td>
+ <td>区间合并与统计</td>
+ </tr>
+ </table>
+ 
+ <h3>核心公式</h3>
+ <div style="background: rgba(59, 130, 246, 0.1); border-radius: 8px; padding: 16px; margin: 16px 0; font-family: monospace;">
+ <p><strong>前缀和：</strong></p>
+ <p style="color: #3b82f6;">prefix[i] = nums[0] + nums[1] + ... + nums[i-1]</p>
+ <p style="color: #22c55e;">sum(i, j) = prefix[j+1] - prefix[i]</p>
+ <br>
+ <p><strong>差分数组：</strong></p>
+ <p style="color: #3b82f6;">diff[i] = nums[i] - nums[i-1] (i > 0), diff[0] = nums[0]</p>
+ <p style="color: #f59e0b;">对 [l,r] 区间加 val：diff[l] += val, diff[r+1] -= val</p>
+ </div>
+ 
+ <h3>组合使用技巧</h3>
+ <p>当问题同时涉及<strong>区间修改</strong>和<strong>区间查询</strong>时，可以组合使用差分数组和前缀和：</p>
+ <ol class="step-list">
+ <li>使用差分数组记录所有区间修改操作（O(1) 每次）</li>
+ <li>通过前缀和将差分数组还原为修改后的原数组（O(n) 一次）</li>
+ <li>构建新数组的前缀和数组（O(n)）</li>
+ <li>使用前缀和进行区间查询（O(1) 每次）</li>
+ </ol>
+ <p>这种方法在多次修改后一次性查询的场景非常高效。</p>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // 前缀和与差分数组可视化类
+ class PrefixSumVisualizer {
+ constructor() {
+ this.nums = [1, 2, 3, 4, 5, 6, 7, 8];
+ this.prefix = [];
+ this.diff = [];
+ this.currentType = 'prefix';
+ this.stepInfo = document.getElementById('stepInfo');
+ this.init();
+ }
+ init() {
+ this.bindEvents();
+ this.calculatePrefix();
+ this.calculateDiff();
+ this.render();
+ }
+ bindEvents() {
+ document.querySelectorAll('.type-tab').forEach(tab => {
+ tab.addEventListener('click', () => {
+ document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+ tab.classList.add('active');
+ this.currentType = tab.dataset.type;
+ this.updateUI();
+ });
+ });
+ document.getElementById('btnGenerate').addEventListener('click', () => this.generateArray());
+ document.getElementById('btnRandom').addEventListener('click', () => this.randomArray());
+ document.getElementById('btnQuery').addEventListener('click', () => this.query());
+ document.getElementById('btnModify').addEventListener('click', () => this.modify());
+ }
+ updateUI() {
+ const diffArray = document.getElementById('diffArray');
+ const secondLabel = document.getElementById('secondLabel');
+ const diffControls = document.getElementById('diffControls');
+ const formulaBox = document.getElementById('formulaBox');
+ if (this.currentType === 'prefix') {
+ diffArray.style.display = 'none';
+ secondLabel.style.display = 'none';
+ diffControls.style.display = 'none';
+ formulaBox.innerHTML = '<span class="formula-highlight">sum(i, j) = prefix[j+1] - prefix[i]</span>';
+ } else if (this.currentType === 'diff') {
+ diffArray.style.display = 'flex';
+ secondLabel.style.display = 'block';
+ diffControls.style.display = 'block';
+ formulaBox.innerHTML = '<span class="formula-highlight">对 [l,r] 加 val：diff[l] += val, diff[r+1] -= val</span>';
+ } else {
+ diffArray.style.display = 'flex';
+ secondLabel.style.display = 'block';
+ diffControls.style.display = 'block';
+ formulaBox.innerHTML = '<span class="formula-highlight">差分记录修改，前缀和还原结果</span>';
+ }
+ this.render();
+ }
+ calculatePrefix() {
+ this.prefix = [0];
+ for (let i = 0; i < this.nums.length; i++) {
+ this.prefix.push(this.prefix[i] + this.nums[i]);
+ }
+ }
+ calculateDiff() {
+ this.diff = [];
+ for (let i = 0; i < this.nums.length; i++) {
+ if (i === 0) {
+ this.diff.push(this.nums[i]);
+ } else {
+ this.diff.push(this.nums[i] - this.nums[i - 1]);
+ }
+ }
+ }
+ generateArray() {
+ const input = document.getElementById('arrayInput').value;
+ this.nums = input.split(',').map(s => parseInt(s.trim()) || 0).slice(0, 12);
+ this.calculatePrefix();
+ this.calculateDiff();
+ this.render();
+ this.stepInfo.textContent = '数组已生成';
+ document.getElementById('queryResult').style.display = 'none';
+ }
+ randomArray() {
+ this.nums = [];
+ for (let i = 0; i < 8; i++) {
+ this.nums.push(Math.floor(Math.random() * 20) + 1);
+ }
+ document.getElementById('arrayInput').value = this.nums.join(',');
+ this.calculatePrefix();
+ this.calculateDiff();
+ this.render();
+ this.stepInfo.textContent = '随机数组已生成';
+ document.getElementById('queryResult').style.display = 'none';
+ }
+ async query() {
+ const start = parseInt(document.getElementById('startIdx').value) || 0;
+ const end = parseInt(document.getElementById('endIdx').value) || 0;
+ if (start < 0 || end >= this.nums.length || start > end) {
+ this.stepInfo.textContent = '请输入有效的区间范围';
+ return;
+ }
+ // 高亮显示区间
+ this.render(start, end);
+ const sum = this.prefix[end + 1] - this.prefix[start];
+ document.getElementById('resultValue').textContent = sum;
+ document.getElementById('queryResult').style.display = 'block';
+ this.stepInfo.textContent = `区间 [${start}, ${end}] 的和 = prefix[${end+1}] - prefix[${start}] = ${this.prefix[end+1]} - ${this.prefix[start]} = ${sum}`;
+ }
+ async modify() {
+ const start = parseInt(document.getElementById('rangeStart').value) || 0;
+ const end = parseInt(document.getElementById('rangeEnd').value) || 0;
+ const val = parseInt(document.getElementById('addValue').value) || 0;
+ if (start < 0 || end >= this.nums.length || start > end) {
+ this.stepInfo.textContent = '请输入有效的区间范围';
+ return;
+ }
+ // 执行差分修改
+ this.diff[start] += val;
+ if (end + 1 < this.diff.length) {
+ this.diff[end + 1] -= val;
+ }
+ // 还原原数组
+ this.nums[0] = this.diff[0];
+ for (let i = 1; i < this.diff.length; i++) {
+ this.nums[i] = this.nums[i - 1] + this.diff[i];
+ }
+ this.calculatePrefix();
+ this.render();
+ document.getElementById('resultValue').textContent = `对 [${start},${end}] 加 ${val}`;
+ document.getElementById('queryResult').style.display = 'block';
+ this.stepInfo.textContent = `执行区间修改：对 [${start}, ${end}] 每个元素加 ${val}`;
+ }
+ render(highlightStart = -1, highlightEnd = -1) {
+ // 原数组
+ const originalContainer = document.getElementById('originalArray');
+ originalContainer.innerHTML = '';
+ this.nums.forEach((val, i) => {
+ const item = document.createElement('div');
+ item.className = 'array-item';
+ if (i >= highlightStart && i <= highlightEnd) {
+ item.classList.add('in-range');
+ if (i === highlightStart) item.classList.add('range-start');
+ if (i === highlightEnd) item.classList.add('range-end');
+ }
+ item.innerHTML = `<span class="array-value">${val}</span><span class="array-index">${i}</span>`;
+ originalContainer.appendChild(item);
+ });
+ // 差分数组
+ const diffContainer = document.getElementById('diffArray');
+ diffContainer.innerHTML = '';
+ this.diff.forEach((val, i) => {
+ const item = document.createElement('div');
+ item.className = 'array-item';
+ item.innerHTML = `<span class="array-value">${val}</span><span class="array-index">${i}</span>`;
+ diffContainer.appendChild(item);
+ });
+ // 前缀和数组
+ const prefixContainer = document.getElementById('prefixArray');
+ prefixContainer.innerHTML = '';
+ this.prefix.forEach((val, i) => {
+ const item = document.createElement('div');
+ item.className = 'array-item';
+ if (i === highlightStart) item.classList.add('highlight');
+ if (i === highlightEnd + 1) item.classList.add('highlight');
+ item.innerHTML = `<span class="array-value">${val}</span><span class="array-index">${i}</span>`;
+ prefixContainer.appendChild(item);
+ });
+ }
+ }
+ // 初始化
+ const visualizer = new PrefixSumVisualizer();
+ </script>
+</body>
+</html>

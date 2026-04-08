@@ -1,0 +1,605 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>B树与B+树 - 多路搜索树 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .btree-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 20px;
+ min-height: 450px;
+ position: relative;
+ overflow: auto;
+ }
+ #btreeCanvas {
+ display: block;
+ margin: 0 auto;
+ }
+ .btree-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ align-items: center;
+ margin-top: 16px;
+ }
+ .btree-input {
+ width: 100px;
+ padding: 10px 14px;
+ border: 1px solid var(--gray-300);
+ border-radius: 8px;
+ font-size: 14px;
+ }
+ .legend-btree {
+ display: flex;
+ gap: 16px;
+ font-size: 12px;
+ flex-wrap: wrap;
+ }
+ .legend-item {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+ .legend-box {
+ width: 24px;
+ height: 16px;
+ border-radius: 4px;
+ border: 2px solid white;
+ }
+ .type-tabs {
+ display: flex;
+ gap: 8px;
+ margin-bottom: 16px;
+ }
+ .type-tab {
+ padding: 10px 20px;
+ background: rgba(255,255,255,0.05);
+ border: 2px solid transparent;
+ border-radius: 8px;
+ color: #d1d5db;
+ cursor: pointer;
+ transition: all 0.2s;
+ font-size: 14px;
+ }
+ .type-tab:hover {
+ background: rgba(255,255,255,0.1);
+ }
+ .type-tab.active {
+ background: #3b82f6;
+ color: white;
+ border-color: #60a5fa;
+ }
+ .property-box {
+ background: rgba(59, 130, 246, 0.1);
+ border: 1px solid rgba(59, 130, 246, 0.3);
+ border-radius: 8px;
+ padding: 12px;
+ margin-top: 12px;
+ font-size: 13px;
+ color: var(--gray-600);
+ }
+ .property-box h4 {
+ color: #3b82f6;
+ margin-bottom: 8px;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>B树与B+树</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">数据结构</div>
+ <a href="bst.html" class="algo-item">二叉搜索树</a>
+ <a href="avl-tree.html" class="algo-item">AVL树</a>
+ <a href="red-black-tree.html" class="algo-item">红黑树</a>
+ <a href="heap.html" class="algo-item">堆/优先队列</a>
+ <a href="b-tree.html" class="algo-item active">B树/B+树</a>
+ <a href="trie.html" class="algo-item">Trie前缀树</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">B树与B+树 (B-Tree & B+ Tree)</h1>
+ <p class="algo-subtitle">多路平衡搜索树，专为磁盘存储设计的高效数据结构</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">查找: O(log n)</span>
+ <span class="badge badge-time">插入: O(log n)</span>
+ <span class="badge badge-time">删除: O(log n)</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ B树是一种自平衡的多路搜索树，设计用于高效处理磁盘I/O操作。每个节点可以包含多个键和子节点，
+ 通过减少树的高度来最小化磁盘访问次数。B+树是B树的变种，所有数据都存储在叶子节点，
+ 非叶子节点只存储键作为索引，且叶子节点之间通过指针连接，支持高效的范围查询。
+ B树/B+树广泛应用于数据库索引（如MySQL的InnoDB引擎）、文件系统（如NTFS、HFS+）等领域。
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ <div class="legend-btree">
+ <div class="legend-item">
+ <div class="legend-box" style="background: #3b82f6;"></div>
+ <span>普通节点</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box" style="background: #f59e0b;"></div>
+ <span>当前操作</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box" style="background: #22c55e;"></div>
+ <span>找到</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box" style="background: #8b5cf6;"></div>
+ <span>叶子节点</span>
+ </div>
+ </div>
+ </div>
+ <div class="type-tabs">
+ <button class="type-tab active" data-type="btree">B树</button>
+ <button class="type-tab" data-type="bplustree">B+树</button>
+ </div>
+ <div class="btree-container">
+ <canvas id="btreeCanvas" width="850" height="400"></canvas>
+ </div>
+ <div class="step-info" id="stepInfo">输入值并点击操作按钮开始演示</div>
+ <div class="btree-controls">
+ <input type="number" class="btree-input" id="nodeValue" placeholder="数值" min="1" max="999">
+ <button class="btn btn-primary" id="btnInsert">插入</button>
+ <button class="btn btn-secondary" id="btnFind">查找</button>
+ <button class="btn btn-secondary" id="btnClear">清空</button>
+ </div>
+ <div class="property-box">
+ <h4>B树性质（阶数为 m）</h4>
+ <ol style="margin-left: 16px; line-height: 1.8;">
+ <li>每个节点最多有 m 个子节点</li>
+ <li>除根节点外，每个非叶子节点至少有 ⌈m/2⌉ 个子节点</li>
+ <li>根节点至少有 2 个子节点（如果不是叶子节点）</li>
+ <li>所有叶子节点在同一层</li>
+ <li>有 k 个子节点的非叶子节点包含 k-1 个键</li>
+ </ol>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">BTreeNode</span>:</div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, leaf=<span class="code-keyword">False</span>):</div>
+ <div class="code-line"> self.keys = []  <span class="code-comment"># 存储键</span></div>
+ <div class="code-line"> self.children = []  <span class="code-comment"># 存储子节点</span></div>
+ <div class="code-line"> self.leaf = leaf  <span class="code-comment"># 是否为叶子节点</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">BTree</span>:</div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, t):</div>
+ <div class="code-line"> self.root = BTreeNode(<span class="code-keyword">True</span>)</div>
+ <div class="code-line"> self.t = t  <span class="code-comment"># 最小度数</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">search</span>(self, k, node=<span class="code-keyword">None</span>):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> node <span class="code-keyword">is</span> <span class="code-keyword">None</span>:</div>
+ <div class="code-line"> node = self.root</div>
+ <div class="code-line"> i = 0</div>
+ <div class="code-line"> <span class="code-keyword">while</span> i < len(node.keys) <span class="code-keyword">and</span> k > node.keys[i]:</div>
+ <div class="code-line"> i += 1</div>
+ <div class="code-line"> <span class="code-keyword">if</span> i < len(node.keys) <span class="code-keyword">and</span> k == node.keys[i]:</div>
+ <div class="code-line"> <span class="code-keyword">return</span> (node, i)</div>
+ <div class="code-line"> <span class="code-keyword">if</span> node.leaf:</div>
+ <div class="code-line"> <span class="code-keyword">return</span> <span class="code-keyword">None</span></div>
+ <div class="code-line"> <span class="code-keyword">return</span> self.search(k, node.children[i])</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">insert</span>(self, k):</div>
+ <div class="code-line"> root = self.root</div>
+ <div class="code-line"> <span class="code-keyword">if</span> len(root.keys) == (2 * self.t) - 1:</div>
+ <div class="code-line"> temp = BTreeNode()</div>
+ <div class="code-line"> self.root = temp</div>
+ <div class="code-line"> temp.children.insert(0, root)</div>
+ <div class="code-line"> self._split_child(temp, 0)</div>
+ <div class="code-line"> self._insert_non_full(temp, k)</div>
+ <div class="code-line"> <span class="code-keyword">else</span>:</div>
+ <div class="code-line"> self._insert_non_full(root, k)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">_insert_non_full</span>(self, node, k):</div>
+ <div class="code-line"> i = len(node.keys) - 1</div>
+ <div class="code-line"> <span class="code-keyword">if</span> node.leaf:</div>
+ <div class="code-line"> node.keys.append(<span class="code-keyword">None</span>)</div>
+ <div class="code-line"> <span class="code-keyword">while</span> i >= 0 <span class="code-keyword">and</span> k < node.keys[i]:</div>
+ <div class="code-line"> node.keys[i + 1] = node.keys[i]</div>
+ <div class="code-line"> i -= 1</div>
+ <div class="code-line"> node.keys[i + 1] = k</div>
+ <div class="code-line"> <span class="code-keyword">else</span>:</div>
+ <div class="code-line"> <span class="code-keyword">while</span> i >= 0 <span class="code-keyword">and</span> k < node.keys[i]:</div>
+ <div class="code-line"> i -= 1</div>
+ <div class="code-line"> i += 1</div>
+ <div class="code-line"> <span class="code-keyword">if</span> len(node.children[i].keys) == (2 * self.t) - 1:</div>
+ <div class="code-line"> self._split_child(node, i)</div>
+ <div class="code-line"> <span class="code-keyword">if</span> k > node.keys[i]:</div>
+ <div class="code-line"> i += 1</div>
+ <div class="code-line"> self._insert_non_full(node.children[i], k)</div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>B树 vs B+树</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>特性</th>
+ <th>B树</th>
+ <th>B+树</th>
+ </tr>
+ <tr>
+ <td>数据存储</td>
+ <td>键和数据存储在所有节点</td>
+ <td>数据只存储在叶子节点</td>
+ </tr>
+ <tr>
+ <td>非叶子节点</td>
+ <td>存储键和数据</td>
+ <td>只存储键（作为索引）</td>
+ </tr>
+ <tr>
+ <td>叶子节点</td>
+ <td>无特殊连接</td>
+ <td>通过指针链接成有序链表</td>
+ </tr>
+ <tr>
+ <td>范围查询</td>
+ <td>需要中序遍历</td>
+ <td>只需遍历叶子节点链表</td>
+ </tr>
+ <tr>
+ <td>查找稳定性</td>
+ <td>可能在非叶子节点找到</td>
+ <td>必须查找到叶子节点</td>
+ </tr>
+ </table>
+ 
+ <h3>为什么使用B树？</h3>
+ <ol class="step-list">
+ <li><strong>减少磁盘I/O：</strong>磁盘读写以页（通常4KB）为单位，B树节点大小与页对齐，一次读取可获得多个键</li>
+ <li><strong>低树高：</strong>m阶B树的高度约为 logₘ(n)，远小于二叉树的 log₂(n)</li>
+ <li><strong>顺序访问友好：</strong>B+树的叶子节点链表支持高效的范围查询和顺序访问</li>
+ </ol>
+ 
+ <h3>核心操作</h3>
+ <p><strong>查找：</strong>从根节点开始，在节点内二分查找确定目标键或应进入的子节点，直到找到或到达叶子节点。</p>
+ <p><strong>插入：</strong>找到合适的叶子节点插入；若节点满（有2t-1个键），则分裂为两个t-1键的节点，中间键提升到父节点。</p>
+ <p><strong>删除：</strong>相对复杂，可能需要从兄弟节点借键或与兄弟节点合并，确保节点键数不少于t-1。</p>
+ 
+ <h3>实际应用</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>系统</th>
+ <th>应用</th>
+ </tr>
+ <tr>
+ <td>MySQL InnoDB</td>
+ <td>使用B+树作为索引结构</td>
+ </tr>
+ <tr>
+ <td>MongoDB</td>
+ <td>使用B树作为索引结构</td>
+ </tr>
+ <tr>
+ <td>PostgreSQL</td>
+ <td>使用B+树作为默认索引</td>
+ </tr>
+ <tr>
+ <td>NTFS</td>
+ <td>使用B+树管理文件索引</td>
+ </tr>
+ <tr>
+ <td>HFS+</td>
+ <td>使用B树管理目录结构</td>
+ </tr>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // B树可视化类
+ class BTreeVisualizer {
+ constructor() {
+ this.canvas = document.getElementById('btreeCanvas');
+ this.ctx = this.canvas.getContext('2d');
+ this.root = null;
+ this.stepInfo = document.getElementById('stepInfo');
+ this.isAnimating = false;
+ this.isBPlusTree = false;
+ this.t = 2; // 最小度数，节点最多有 2t-1 = 3 个键
+ this.nodeHeight = 40;
+ this.keyWidth = 40;
+ this.gapX = 20;
+ this.gapY = 70;
+ this.highlightedNode = null;
+ this.foundKey = null;
+ this.init();
+ }
+ init() {
+ this.bindEvents();
+ this.draw();
+ }
+ bindEvents() {
+ document.getElementById('btnInsert').addEventListener('click', () => this.handleInsert());
+ document.getElementById('btnFind').addEventListener('click', () => this.handleFind());
+ document.getElementById('btnClear').addEventListener('click', () => this.handleClear());
+ document.getElementById('nodeValue').addEventListener('keypress', (e) => {
+ if (e.key === 'Enter') this.handleInsert();
+ });
+ document.querySelectorAll('.type-tab').forEach(tab => {
+ tab.addEventListener('click', () => {
+ document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+ tab.classList.add('active');
+ this.isBPlusTree = tab.dataset.type === 'bplustree';
+ this.stepInfo.textContent = `切换到${this.isBPlusTree ? 'B+树' : 'B树'}`;
+ this.root = null;
+ this.highlightedNode = null;
+ this.foundKey = null;
+ this.draw();
+ });
+ });
+ }
+ getValue() {
+ const input = document.getElementById('nodeValue');
+ const val = parseInt(input.value);
+ if (isNaN(val) || val < 1 || val > 999) {
+ alert('请输入 1-999 之间的数字');
+ return null;
+ }
+ return val;
+ }
+ async handleInsert() {
+ if (this.isAnimating) return;
+ const val = this.getValue();
+ if (val === null) return;
+ this.isAnimating = true;
+ await this.insert(val);
+ this.isAnimating = false;
+ document.getElementById('nodeValue').value = '';
+ }
+ async insert(val) {
+ if (!this.root) {
+ this.root = { keys: [val], children: [], leaf: true, x: 425, y: 40 };
+ this.stepInfo.textContent = `创建根节点，插入 ${val}`;
+ this.draw();
+ return;
+ }
+ if (this.root.keys.length === 2 * this.t - 1) {
+ this.stepInfo.textContent = '根节点已满，需要分裂';
+ const newRoot = { keys: [], children: [this.root], leaf: false, x: 425, y: 40 };
+ this.root = newRoot;
+ this.draw();
+ await this.sleep(800);
+ await this.splitChild(newRoot, 0);
+ await this.insertNonFull(newRoot, val);
+ } else {
+ await this.insertNonFull(this.root, val);
+ }
+ this.calculatePositions();
+ this.draw();
+ this.stepInfo.textContent = `插入 ${val} 完成`;
+ }
+ async insertNonFull(node, val) {
+ this.highlightedNode = node;
+ this.draw();
+ await this.sleep(500);
+ let i = node.keys.length - 1;
+ if (node.leaf) {
+ this.stepInfo.textContent = `在叶子节点插入 ${val}`;
+ node.keys.push(val);
+ node.keys.sort((a, b) => a - b);
+ this.draw();
+ await this.sleep(500);
+ } else {
+ while (i >= 0 && val < node.keys[i]) i--;
+ i++;
+ this.stepInfo.textContent = `进入子节点 ${i}`;
+ if (node.children[i].keys.length === 2 * this.t - 1) {
+ await this.splitChild(node, i);
+ if (val > node.keys[i]) i++;
+ }
+ await this.insertNonFull(node.children[i], val);
+ }
+ }
+ async splitChild(parent, i) {
+ const fullChild = parent.children[i];
+ const newChild = { 
+ keys: fullChild.keys.slice(this.t), 
+ children: fullChild.leaf ? [] : fullChild.children.slice(this.t),
+ leaf: fullChild.leaf,
+ x: 0, y: 0 
+ };
+ const medianKey = fullChild.keys[this.t - 1];
+ fullChild.keys = fullChild.keys.slice(0, this.t - 1);
+ if (!fullChild.leaf) {
+ fullChild.children = fullChild.children.slice(0, this.t);
+ }
+ parent.keys.splice(i, 0, medianKey);
+ parent.children.splice(i + 1, 0, newChild);
+ this.stepInfo.textContent = `节点分裂，中位数 ${medianKey} 提升到父节点`;
+ this.calculatePositions();
+ this.draw();
+ await this.sleep(800);
+ }
+ async handleFind() {
+ if (this.isAnimating || !this.root) return;
+ const val = this.getValue();
+ if (val === null) return;
+ this.isAnimating = true;
+ this.foundKey = null;
+ const found = await this.search(this.root, val);
+ if (found) {
+ this.stepInfo.textContent = `找到 ${val}!`;
+ } else {
+ this.stepInfo.textContent = `未找到 ${val}`;
+ }
+ this.draw();
+ await this.sleep(1000);
+ this.highlightedNode = null;
+ this.foundKey = null;
+ this.draw();
+ this.isAnimating = false;
+ document.getElementById('nodeValue').value = '';
+ }
+ async search(node, val) {
+ this.highlightedNode = node;
+ this.draw();
+ await this.sleep(600);
+ let i = 0;
+ while (i < node.keys.length && val > node.keys[i]) i++;
+ if (i < node.keys.length && val === node.keys[i]) {
+ this.foundKey = { node, index: i };
+ return true;
+ }
+ if (node.leaf) return false;
+ return await this.search(node.children[i], val);
+ }
+ calculatePositions() {
+ if (!this.root) return;
+ this.assignPositions(this.root, 425, 40, 350);
+ }
+ assignPositions(node, x, y, width) {
+ if (!node) return;
+ node.x = x;
+ node.y = y;
+ if (node.children.length > 0) {
+ const childWidth = width / node.children.length;
+ node.children.forEach((child, i) => {
+ this.assignPositions(child, x - width/2 + childWidth/2 + i * childWidth, y + this.gapY, childWidth * 0.8);
+ });
+ }
+ }
+ handleClear() {
+ if (this.isAnimating) return;
+ this.root = null;
+ this.highlightedNode = null;
+ this.foundKey = null;
+ this.stepInfo.textContent = '树已清空';
+ this.draw();
+ }
+ draw() {
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+ if (this.root) {
+ this.drawNode(this.root);
+ }
+ }
+ drawNode(node) {
+ if (!node) return;
+ // 绘制子节点连接线
+ this.ctx.strokeStyle = '#4b5563';
+ this.ctx.lineWidth = 2;
+ node.children.forEach(child => {
+ this.ctx.beginPath();
+ this.ctx.moveTo(node.x, node.y + this.nodeHeight/2);
+ this.ctx.lineTo(child.x, child.y - this.nodeHeight/2);
+ this.ctx.stroke();
+ this.drawNode(child);
+ });
+ // 绘制节点
+ const nodeWidth = Math.max(60, node.keys.length * this.keyWidth + 20);
+ const startX = node.x - nodeWidth / 2;
+ // 节点背景
+ this.ctx.fillStyle = node.leaf ? '#8b5cf6' : '#3b82f6';
+ if (this.highlightedNode === node) {
+ this.ctx.fillStyle = '#f59e0b';
+ }
+ this.roundRect(startX, node.y - this.nodeHeight/2, nodeWidth, this.nodeHeight, 8);
+ this.ctx.fill();
+ this.ctx.strokeStyle = '#ffffff';
+ this.ctx.lineWidth = 2;
+ this.ctx.stroke();
+ // 绘制键之间的分隔线和键值
+ this.ctx.fillStyle = '#ffffff';
+ this.ctx.font = 'bold 14px sans-serif';
+ this.ctx.textAlign = 'center';
+ this.ctx.textBaseline = 'middle';
+ node.keys.forEach((key, i) => {
+ const keyX = startX + 10 + this.keyWidth/2 + i * this.keyWidth;
+ // 高亮找到的键
+ if (this.foundKey && this.foundKey.node === node && this.foundKey.index === i) {
+ this.ctx.fillStyle = '#22c55e';
+ this.ctx.fillRect(keyX - this.keyWidth/2, node.y - this.nodeHeight/2 + 5, this.keyWidth, this.nodeHeight - 10);
+ this.ctx.fillStyle = '#ffffff';
+ }
+ this.ctx.fillText(key, keyX, node.y);
+ // 绘制分隔线
+ if (i < node.keys.length - 1) {
+ this.ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+ this.ctx.beginPath();
+ this.ctx.moveTo(keyX + this.keyWidth/2, node.y - this.nodeHeight/2 + 5);
+ this.ctx.lineTo(keyX + this.keyWidth/2, node.y + this.nodeHeight/2 - 5);
+ this.ctx.stroke();
+ }
+ });
+ }
+ roundRect(x, y, width, height, radius) {
+ this.ctx.beginPath();
+ this.ctx.moveTo(x + radius, y);
+ this.ctx.lineTo(x + width - radius, y);
+ this.ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+ this.ctx.lineTo(x + width, y + height - radius);
+ this.ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+ this.ctx.lineTo(x + radius, y + height);
+ this.ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+ this.ctx.lineTo(x, y + radius);
+ this.ctx.quadraticCurveTo(x, y, x + radius, y);
+ this.ctx.closePath();
+ }
+ sleep(ms) {
+ return new Promise(resolve => setTimeout(resolve, ms));
+ }
+ }
+ // 初始化
+ const visualizer = new BTreeVisualizer();
+ </script>
+</body>
+</html>

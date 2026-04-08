@@ -1,0 +1,483 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>堆排序 - 互动演示 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.heap-container { background: var(--gray-900); border-radius: 12px; padding: 20px; min-height: 400px; }
+.heap-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .heap-layout { grid-template-columns: 1fr; } }
+.heap-section { background: rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 16px; }
+.heap-section h3 { color: #e5e7eb; font-size: 14px; margin-bottom: 12px; text-align: center; }
+#heapCanvas { display: block; margin: 0 auto; }
+.array-view { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 20px; }
+.array-cell { width: 50px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.3s; }
+.array-cell .index { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+.heap-default { background: #3b82f6; color: white; }
+.heap-comparing { background: #f59e0b; color: white; }
+.heap-swapping { background: #ef4444; color: white; }
+.heap-sorted { background: #22c55e; color: white; }
+.heap-heapify { background: #8b5cf6; color: white; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+.input-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-label { font-size: 13px; color: var(--gray-600); }
+.text-input { padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; min-width: 200px; }
+.size-slider { width: 120px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../index.html#algorithms">经典算法讲解</a><span>/</span>
+<a href="../index.html#sorting">排序算法</a><span>/</span>
+<span>堆排序</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">排序算法</div>
+<a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+<a href="selection-sort.html" class="algo-item">选择排序</a>
+<a href="insertion-sort.html" class="algo-item">插入排序</a>
+<a href="quick-sort.html" class="algo-item">快速排序</a>
+<a href="merge-sort.html" class="algo-item">归并排序</a>
+<a href="heap-sort.html" class="algo-item active">堆排序</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">堆排序 (Heap Sort)</h1>
+<p class="algo-subtitle">利用堆数据结构实现的比较排序算法</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n log n)</span>
+<span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+<p class="algo-description">
+堆排序是一种基于二叉堆数据结构的比较排序算法。它将数组视为一个完全二叉树，利用堆的性质（父节点的值总是大于或等于其子节点）进行排序。
+堆排序分为两个主要阶段：首先建立大根堆，然后反复将堆顶元素与末尾元素交换，并重新调整堆，直到整个数组有序。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">互动可视化演示</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color heap-default"></div><span>未排序</span></div>
+<div class="legend-item"><div class="legend-color heap-heapify"></div><span>建堆中</span></div>
+<div class="legend-item"><div class="legend-color heap-comparing"></div><span>比较中</span></div>
+<div class="legend-item"><div class="legend-color heap-swapping"></div><span>交换中</span></div>
+<div class="legend-item"><div class="legend-color heap-sorted"></div><span>已排序</span></div>
+</div>
+</div>
+
+<div class="heap-container">
+<div class="heap-layout">
+<div class="heap-section">
+<h3>堆结构视图（大根堆）</h3>
+<canvas id="heapCanvas" width="350" height="280"></canvas>
+</div>
+<div class="heap-section">
+<h3>数组视图</h3>
+<div id="arrayView" class="array-view"></div>
+</div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始演示堆排序过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<div class="input-row">
+<div class="input-group" style="flex: 2;">
+<label class="input-label">自定义数组（用逗号分隔数字）</label>
+<input type="text" class="text-input" id="arrayInput" placeholder="例如: 12, 11, 13, 5, 6, 7">
+</div>
+<div class="input-group">
+<label class="input-label">数组大小: <span id="sizeValue">7</span></label>
+<input type="range" class="size-slider" id="sizeSlider" min="5" max="15" value="7">
+</div>
+</div>
+<div class="input-row" style="margin-top: 12px;">
+<button class="btn btn-secondary" id="btnExample">加载示例</button>
+<button class="btn btn-secondary" id="btnRandom">随机生成</button>
+<button class="btn btn-primary" id="btnGenerate">生成演示</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def heap_sort(arr):
+    n = len(arr)
+    # 建立大根堆
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+    # 一个个输出元素
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]
+        heapify(arr, i, 0)
+    return arr
+</pre>
+</div>
+</main>
+</div>
+
+<script src="../js/visualizer-core.js"></script>
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def heap_sort(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]
+        heapify(arr, i, 0)
+    return arr`;
+        } else {
+            block.textContent = `function heapSort(arr) {
+    const n = arr.length;
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+        heapify(arr, n, i);
+    }
+    for (let i = n - 1; i > 0; i--) {
+        [arr[0], arr[i]] = [arr[i], arr[0]];
+        heapify(arr, i, 0);
+    }
+    return arr;
+}`;
+        }
+    });
+});
+
+class HeapSortVisualizer extends SortVisualizer {
+    constructor() {
+        super({ algorithmType: 'heap', barHeight: 280 });
+        this.canvas = document.getElementById('heapCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.arrayView = document.getElementById('arrayView');
+        this.nodeRadius = 22;
+        this.sortedIndices = new Set();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const arr = [...this.array];
+        const n = arr.length;
+        this.sortedIndices.clear();
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: [],
+            description: '初始化数组，准备开始堆排序',
+            phase: 'start'
+        });
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: [],
+            description: '开始建堆（建立大根堆）',
+            phase: 'build'
+        });
+
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+            this.heapifySteps(arr, n, i, 'build');
+        }
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: [],
+            description: '大根堆建立完成',
+            phase: 'build-done'
+        });
+
+        for (let i = n - 1; i > 0; i--) {
+            this.steps.push({
+                array: [...arr],
+                swapping: [0, i],
+                sorted: Array.from(this.sortedIndices),
+                description: '交换堆顶 ' + arr[0] + ' 和末尾 ' + arr[i],
+                phase: 'sort'
+            });
+
+            [arr[0], arr[i]] = [arr[i], arr[0]];
+            this.sortedIndices.add(i);
+
+            this.steps.push({
+                array: [...arr],
+                comparing: [],
+                swapping: [],
+                sorted: Array.from(this.sortedIndices),
+                description: arr[i] + ' 已放到正确位置',
+                phase: 'sort'
+            });
+
+            this.heapifySteps(arr, i, 0, 'sort');
+        }
+
+        this.sortedIndices.add(0);
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: Array.from(this.sortedIndices),
+            description: '排序完成',
+            phase: 'done'
+        });
+    }
+
+    heapifySteps(arr, n, i, phase) {
+        let largest = i;
+        const left = 2 * i + 1;
+        const right = 2 * i + 2;
+
+        this.steps.push({
+            array: [...arr],
+            heapify: [i],
+            comparing: [left, right].filter(x => x < n),
+            sorted: Array.from(this.sortedIndices),
+            description: 'Heapify 节点 ' + i + ' (值 ' + arr[i] + ')',
+            phase: phase
+        });
+
+        if (left < n) {
+            this.steps.push({
+                array: [...arr],
+                heapify: [i],
+                comparing: [left],
+                sorted: Array.from(this.sortedIndices),
+                description: '比较 ' + arr[i] + ' 和左子节点 ' + arr[left],
+                phase: phase
+            });
+            if (arr[left] > arr[largest]) {
+                largest = left;
+            }
+        }
+
+        if (right < n) {
+            this.steps.push({
+                array: [...arr],
+                heapify: [i],
+                comparing: [right],
+                sorted: Array.from(this.sortedIndices),
+                description: '比较 ' + arr[largest] + ' 和右子节点 ' + arr[right],
+                phase: phase
+            });
+            if (arr[right] > arr[largest]) {
+                largest = right;
+            }
+        }
+
+        if (largest !== i) {
+            this.steps.push({
+                array: [...arr],
+                swapping: [i, largest],
+                sorted: Array.from(this.sortedIndices),
+                description: '交换 ' + arr[i] + ' 和 ' + arr[largest],
+                phase: phase
+            });
+
+            [arr[i], arr[largest]] = [arr[largest], arr[i]];
+
+            this.steps.push({
+                array: [...arr],
+                comparing: [],
+                swapping: [],
+                sorted: Array.from(this.sortedIndices),
+                description: '继续 heapify 子节点 ' + largest,
+                phase: phase
+            });
+
+            this.heapifySteps(arr, n, largest, phase);
+        }
+    }
+
+    render() {
+        if (!this.steps || this.steps.length === 0) return;
+        const step = this.steps[this.currentStep];
+        if (!step) return;
+
+        this.drawHeap(step);
+        this.renderArrayView(step);
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description || '';
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    drawHeap(step) {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        const arr = step.array;
+        const n = arr.length;
+
+        const swapping = step.swapping || [];
+        const heapify = step.heapify || [];
+        const comparing = step.comparing || [];
+        const sorted = step.sorted || [];
+
+        this.drawNode(0, 175, 40, 80, arr, n, swapping, heapify, comparing, sorted, step.phase);
+    }
+
+    drawNode(index, x, y, offset, arr, n, swapping, heapify, comparing, sorted, phase) {
+        if (index >= n) return;
+        const leftChild = 2 * index + 1;
+        const rightChild = 2 * index + 2;
+
+        if (leftChild < n) {
+            this.ctx.beginPath();
+            this.ctx.moveTo(x, y);
+            this.ctx.lineTo(x - offset, y + 50);
+            this.ctx.strokeStyle = '#6b7280';
+            this.ctx.lineWidth = 2;
+            this.ctx.stroke();
+            this.drawNode(leftChild, x - offset, y + 50, offset / 2, arr, n, swapping, heapify, comparing, sorted, phase);
+        }
+
+        if (rightChild < n) {
+            this.ctx.beginPath();
+            this.ctx.moveTo(x, y);
+            this.ctx.lineTo(x + offset, y + 50);
+            this.ctx.strokeStyle = '#6b7280';
+            this.ctx.lineWidth = 2;
+            this.ctx.stroke();
+            this.drawNode(rightChild, x + offset, y + 50, offset / 2, arr, n, swapping, heapify, comparing, sorted, phase);
+        }
+
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, this.nodeRadius, 0, Math.PI * 2);
+
+        if (swapping.includes(index)) {
+            this.ctx.fillStyle = '#ef4444';
+        } else if (heapify.includes(index)) {
+            this.ctx.fillStyle = '#8b5cf6';
+        } else if (comparing.includes(index)) {
+            this.ctx.fillStyle = '#f59e0b';
+        } else if (sorted.includes(index) || (phase === 'done' && index === 0)) {
+            this.ctx.fillStyle = '#22c55e';
+        } else {
+            this.ctx.fillStyle = '#3b82f6';
+        }
+
+        this.ctx.fill();
+        this.ctx.strokeStyle = '#1f2937';
+        this.ctx.lineWidth = 2;
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = 'white';
+        this.ctx.font = 'bold 14px sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.fillText(arr[index], x, y);
+
+        this.ctx.fillStyle = '#9ca3af';
+        this.ctx.font = '10px sans-serif';
+        this.ctx.fillText(index, x, y + this.nodeRadius + 12);
+    }
+
+    renderArrayView(step) {
+        this.arrayView.innerHTML = '';
+
+        const swapping = step.swapping || [];
+        const heapify = step.heapify || [];
+        const comparing = step.comparing || [];
+        const sorted = step.sorted || [];
+
+        step.array.forEach((value, index) => {
+            const cell = document.createElement('div');
+            cell.className = 'array-cell';
+
+            if (swapping.includes(index)) {
+                cell.classList.add('heap-swapping');
+            } else if (heapify.includes(index)) {
+                cell.classList.add('heap-heapify');
+            } else if (comparing.includes(index)) {
+                cell.classList.add('heap-comparing');
+            } else if (sorted.includes(index)) {
+                cell.classList.add('heap-sorted');
+            } else {
+                cell.classList.add('heap-default');
+            }
+
+            cell.innerHTML = value + '<span class="index">[' + index + ']</span>';
+            this.arrayView.appendChild(cell);
+        });
+    }
+}
+
+const visualizer = new HeapSortVisualizer();
+</script>
+</body>
+</html>

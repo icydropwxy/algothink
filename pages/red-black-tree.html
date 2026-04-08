@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红黑树 - 自平衡二叉搜索树 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.rbt-container { background: var(--gray-900); border-radius: 12px; padding: 20px; min-height: 450px; }
+#rbtCanvas { display: block; margin: 0 auto; }
+.rbt-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.rbt-input { width: 100px; padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: 8px; }
+.legend-rbt { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-circle { width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; }
+.node-red { background: #ef4444; }
+.node-black { background: #1f2937; }
+.balance-info { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 12px; margin-top: 12px; }
+.balance-info h4 { color: #3b82f6; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<nav class="navbar"><div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div></nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="structure.html">数据结构</a><span>/</span>
+<span>红黑树</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">数据结构</div>
+<a href="bst.html" class="algo-item">二叉搜索树</a>
+<a href="avl-tree.html" class="algo-item">AVL树</a>
+<a href="red-black-tree.html" class="algo-item active">红黑树</a>
+<a href="heap.html" class="algo-item">堆/优先队列</a>
+<a href="b-tree.html" class="algo-item">B树/B+树</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">红黑树 (Red-Black Tree)</h1>
+<p class="algo-subtitle">自平衡的二叉搜索树</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">查找: O(log n)</span>
+<span class="badge badge-time">插入: O(log n)</span>
+<span class="badge badge-time">删除: O(log n)</span>
+</div>
+</div>
+<p class="algo-description">红黑树是一种自平衡二叉搜索树，通过颜色约束保证平衡</p>
+</div>
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">互动可视化演示</h2>
+<div class="legend-rbt">
+<div class="legend-item"><div class="legend-circle node-red"></div><span>红色节点</span></div>
+<div class="legend-item"><div class="legend-circle node-black"></div><span>黑色节点</span></div>
+</div>
+</div>
+<div class="rbt-container">
+<canvas id="rbtCanvas" width="850" height="400"></canvas>
+</div>
+<div class="step-info" id="stepInfo">输入值并点击操作按钮开始演示</div>
+<div class="rbt-controls">
+<input type="number" class="rbt-input" id="nodeValue" placeholder="数值" min="1" max="99">
+<button class="btn btn-primary" id="btnInsert">插入</button>
+<button class="btn btn-secondary" id="btnFind">查找</button>
+<button class="btn btn-secondary" id="btnClear">清空</button>
+</div>
+<div class="balance-info">
+<h4>红黑树性质</h4>
+<ol style="margin-left: 16px; line-height: 1.8;">
+<li>每个节点是红色或黑色</li>
+<li>根节点是黑色</li>
+<li>每个叶子节点（NIL）是黑色</li>
+<li>红色节点的子节点必须是黑色</li>
+<li>从任一节点到其每个叶子的所有路径包含相同数目的黑色节点</li>
+</ol>
+</div>
+</div>
+</main>
+</div>
+<script>
+class RBTreeVisualizer {
+constructor() {
+this.canvas = document.getElementById("rbtCanvas");
+this.ctx = this.canvas.getContext("2d");
+this.root = null;
+this.highlightedNode = null;
+this.stepInfo = document.getElementById("stepInfo");
+this.isAnimating = false;
+this.nodeRadius = 22;
+this.levelHeight = 60;
+this.init();
+}
+init() {
+this.bindEvents();
+this.draw();
+}
+bindEvents() {
+document.getElementById("btnInsert").addEventListener("click", () => this.handleInsert());
+document.getElementById("btnFind").addEventListener("click", () => this.handleFind());
+document.getElementById("btnClear").addEventListener("click", () => this.handleClear());
+}
+getValue() {
+const input = document.getElementById("nodeValue");
+const val = parseInt(input.value);
+if (isNaN(val) || val < 1 || val > 99) {
+alert("请输入 1-99 之间的数字");
+return null;
+}
+return val;
+}
+async handleInsert() {
+if (this.isAnimating) return;
+const val = this.getValue();
+if (val === null) return;
+this.isAnimating = true;
+await this.insert(val);
+this.isAnimating = false;
+document.getElementById("nodeValue").value = "";
+}
+async insert(val) {
+if (!this.root) {
+this.root = { val, left: null, right: null, color: "BLACK", x: 425, y: 40 };
+this.stepInfo.textContent = "插入根节点 " + val + ", 设为黑色";
+this.draw();
+return;
+}
+const newNode = await this.insertBST(this.root, val);
+if (newNode) {
+newNode.color = "RED";
+this.draw();
+}
+}
+async insertBST(node, val) {
+this.highlightedNode = node;
+this.stepInfo.textContent = "比较 " + val + " 和 " + node.val;
+this.draw();
+await this.sleep(600);
+if (val < node.val) {
+if (!node.left) {
+const x = node.x - 100;
+node.left = { val, left: null, right: null, color: "RED", x, y: node.y + this.levelHeight };
+this.highlightedNode = node.left;
+this.draw();
+return node.left;
+} else {
+return await this.insertBST(node.left, val);
+}
+} else {
+if (!node.right) {
+const x = node.x + 100;
+node.right = { val, left: null, right: null, color: "RED", x, y: node.y + this.levelHeight };
+this.highlightedNode = node.right;
+this.draw();
+return node.right;
+} else {
+return await this.insertBST(node.right, val);
+}
+}
+}
+async handleFind() {
+if (this.isAnimating || !this.root) return;
+const val = this.getValue();
+if (val === null) return;
+this.isAnimating = true;
+const found = await this.find(val);
+this.stepInfo.textContent = found ? "找到 " + val + "!" : "未找到 " + val;
+this.draw();
+await this.sleep(1000);
+this.highlightedNode = null;
+this.draw();
+this.isAnimating = false;
+}
+async find(val) {
+let current = this.root;
+while (current) {
+this.highlightedNode = current;
+this.stepInfo.textContent = "比较 " + val + " 和 " + current.val;
+this.draw();
+await this.sleep(600);
+if (val === current.val) return current;
+if (val < current.val) current = current.left;
+else current = current.right;
+}
+return null;
+}
+handleClear() {
+if (this.isAnimating) return;
+this.root = null;
+this.highlightedNode = null;
+this.stepInfo.textContent = "树已清空";
+this.draw();
+}
+draw() {
+this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+if (this.root) this.drawNode(this.root);
+}
+drawNode(node) {
+if (!node) return;
+this.ctx.strokeStyle = "#4b5563";
+this.ctx.lineWidth = 2;
+if (node.left) {
+this.ctx.beginPath();
+this.ctx.moveTo(node.x, node.y);
+this.ctx.lineTo(node.left.x, node.left.y);
+this.ctx.stroke();
+this.drawNode(node.left);
+}
+if (node.right) {
+this.ctx.beginPath();
+this.ctx.moveTo(node.x, node.y);
+this.ctx.lineTo(node.right.x, node.right.y);
+this.ctx.stroke();
+this.drawNode(node.right);
+}
+this.ctx.beginPath();
+this.ctx.arc(node.x, node.y, this.nodeRadius, 0, Math.PI * 2);
+if (this.highlightedNode === node) {
+this.ctx.fillStyle = "#f59e0b";
+} else if (node.color === "RED") {
+this.ctx.fillStyle = "#ef4444";
+} else {
+this.ctx.fillStyle = "#1f2937";
+}
+this.ctx.fill();
+this.ctx.strokeStyle = "#ffffff";
+this.ctx.lineWidth = 3;
+this.ctx.stroke();
+this.ctx.fillStyle = "#ffffff";
+this.ctx.font = "bold 14px sans-serif";
+this.ctx.textAlign = "center";
+this.ctx.textBaseline = "middle";
+this.ctx.fillText(node.val, node.x, node.y);
+}
+sleep(ms) {
+return new Promise(resolve => setTimeout(resolve, ms));
+}
+}
+const visualizer = new RBTreeVisualizer();
+</script>
+</body>
+</html>

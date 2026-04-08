@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>犀燃 - 点燃算法之光，照见代码幽微</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --warm-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 90px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #4a5568;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero - 强调用户获得 */
+        .hero {
+            background: linear-gradient(135deg, #faf9f6 0%, #f5f3f0 100%);
+            padding: 100px 24px;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 52px;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+
+        .hero-title span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: #718096;
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+
+        .hero-benefits {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5568;
+            font-size: 15px;
+        }
+
+        .benefit-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            padding: 16px 36px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            padding: 16px 36px;
+            background: white;
+            color: #4a5568;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        /* 价值主张 */
+        .value-section {
+            padding: 80px 24px;
+            background: white;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .section-tag {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+
+        .section-desc {
+            color: #718096;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .value-card {
+            padding: 40px;
+            border-radius: 24px;
+            background: #faf9f6;
+            transition: all 0.3s;
+        }
+
+        .value-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        .value-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .value-card:nth-child(1) .value-icon {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .value-card:nth-child(2) .value-icon {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .value-card:nth-child(3) .value-icon {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+        }
+
+        .value-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+
+        .value-desc {
+            color: #718096;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .value-link {
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .value-link:hover {
+            gap: 10px;
+        }
+
+        /* 学习路径 */
+        .path-section {
+            padding: 80px 24px;
+            background: linear-gradient(135deg, #faf9f6 0%, #f5f3f0 100%);
+        }
+
+        .path-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .path-card {
+            display: flex;
+            gap: 32px;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .path-card:hover {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .path-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .path-content {
+            flex: 1;
+        }
+
+        .path-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .path-desc {
+            color: #718096;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .path-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .path-tag {
+            padding: 8px 16px;
+            background: #f7fafc;
+            color: #4a5568;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .path-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* 互动预览 */
+        .preview-section {
+            padding: 80px 24px;
+            background: white;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .preview-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 32px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(50%, -50%);
+        }
+
+        .preview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .preview-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .preview-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .preview-desc {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* 职业与应用 */
+        .career-section {
+            padding: 80px 24px;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+        }
+
+        .career-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .career-text h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .career-text p {
+            font-size: 16px;
+            opacity: 0.9;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .career-stats {
+            display: flex;
+            gap: 40px;
+        }
+
+        .career-stat {
+            text-align: center;
+        }
+
+        .career-stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            background: var(--warm-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .career-stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .career-cta {
+            display: inline-block;
+            padding: 14px 28px;
+            background: white;
+            color: #2d3748;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .career-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .career-image {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .career-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .career-card-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .career-card-desc {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* 页脚 */
+        footer {
+            background: #1a202c;
+            color: white;
+            padding: 60px 24px;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-brand {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .footer-links a {
+            color: #a0aec0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+            
+            .career-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .path-card {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 56px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 26px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+            <ul class="nav-links">
+                <li><a href="pages/algorithm-map.html">算法地图</a></li>
+                <li><a href="pages/paradigm.html">学习路径</a></li>
+                <li><a href="pages/challenge/index.html">🎮 编程闯关</a></li>
+                <li><a href="pages/applications.html">应用案例</a></li>
+                <li><a href="pages/applications-industry.html">行业洞察</a></li>
+                <li><a href="pages/community/index.html">💬 社区</a></li>
+            </ul>
+       </div>
+    </nav>
+
+    <!-- Hero - 强调用户获得 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                掌握算法思维<br><span>开启无限可能</span>
+           </h1>
+            <p class="hero-subtitle">
+                点燃算法之光，照见代码幽微 —— 燃犀照水，洞察本质<br>
+                从可视化学习到闯关升级，从入门基础到算法大师
+           </p>
+            <div class="hero-benefits">
+                <div class="benefit-item">
+                    <div class="benefit-icon">✓</div>
+                    <span>30+ 互动可视化演示</span>
+               </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">✓</div>
+                    <span>覆盖面试与实战</span>
+               </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">✓</div>
+                    <span>行业应用深度解析</span>
+               </div>
+           </div>
+            <div class="hero-cta">
+                <a href="pages/challenge/index.html" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);">🎮 开始闯关</a>
+                <a href="pages/community/index.html" class="btn-secondary" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white;">💬 进入社区</a>
+                <a href="pages/algorithm-map.html" class="btn-secondary">开始探索 →</a>
+           </div>
+       </div>
+    </section>
+
+    <!-- 编程闯关系统 -->
+    <section class="value-section" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+        <div class="section-header">
+            <div class="section-tag" style="background: linear-gradient(135deg, #f59e0b, #ef4444); color: white;">新功能</div>
+            <h2 class="section-title" style="color: white;">🎮 编程闯关积分升级系统</h2>
+            <p class="section-desc" style="color: rgba(255,255,255,0.7);">
+                像玩游戏一样学习编程！完成题目赢取经验值，升级解锁新关卡，
+                参与周赛争夺排名，成为传奇程序员。
+           </p>
+       </div>
+        
+        <div class="value-grid">
+            <div class="value-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="value-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">🎯</div>
+                <h3 class="value-title" style="color: white;">闯关模式</h3>
+                <p class="value-desc" style="color: rgba(255,255,255,0.7);">
+                    从编程入门到高级数据结构，循序渐进9大章节，
+                    挑战BOSS关卡，获取首杀奖励！
+               </p>
+                <a href="pages/challenge/level-map.html" class="value-link" style="color: #22c55e;">进入关卡地图 →</a>
+           </div>
+            
+            <div class="value-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="value-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">💎</div>
+                <h3 class="value-title" style="color: white;">积分等级</h3>
+                <p class="value-desc" style="color: rgba(255,255,255,0.7);">
+                    解题获得经验值(XP)，从"编程小白"进阶到"传奇程序员"，
+                    100级等你挑战！
+               </p>
+                <a href="pages/challenge/index.html" class="value-link" style="color: #f59e0b;">查看我的等级 →</a>
+           </div>
+            
+            <div class="value-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="value-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">🏆</div>
+                <h3 class="value-title" style="color: white;">竞赛排行</h3>
+                <p class="value-desc" style="color: rgba(255,255,255,0.7);">
+                    参与LeetCode风格周赛，实时排行榜争夺前10%，
+                    赢取黄金徽章和大量XP！
+               </p>
+                <a href="pages/challenge/leaderboard.html" class="value-link" style="color: #8b5cf6;">查看排行榜 →</a>
+           </div>
+       </div>
+    </section>
+
+    <!-- 价值主张 - 你能获得什么 -->
+    <section class="value-section">
+        <div class="section-header">
+            <div class="section-tag">你将获得</div>
+            <h2 class="section-title">不只是刷题，而是真正理解</h2>
+            <p class="section-desc">
+                算法学习的价值远超面试本身。它是思维的训练，是解决问题的艺术，是通往技术世界的钥匙。
+           </p>
+       </div>
+        
+        <div class="value-grid">
+            <div class="value-card">
+                <div class="value-icon">🎯</div>
+                <h3 class="value-title">攻克技术面试</h3>
+                <p class="value-desc">
+                    从 LeetCode 真题到系统设计，从国内大厂到硅谷科技巨头，
+                    全面的面试准备资源和薪资对比，帮你拿到理想的 Offer。
+               </p>
+                <a href="pages/applications-industry.html" class="value-link">查看行业薪资 →</a>
+           </div>
+            
+            <div class="value-card">
+                <div class="value-icon">🧠</div>
+                <h3 class="value-title">训练计算思维</h3>
+                <p class="value-desc">
+                    通过可视化演示理解算法本质，培养递归、分治、动态规划等
+                    核心思维模式，让你成为更好的问题解决者。
+               </p>
+                <a href="pages/paradigm.html" class="value-link">探索算法范式 →</a>
+           </div>
+            
+            <div class="value-card">
+                <div class="value-icon">🚀</div>
+                <h3 class="value-title">应用到实际工作</h3>
+                <p class="value-desc">
+                    了解算法如何驱动搜索引擎、推荐系统、自动驾驶等
+                    前沿技术，将所学转化为解决实际问题的能力。
+               </p>
+                <a href="pages/applications.html" class="value-link">看应用案例 →</a>
+           </div>
+       </div>
+    </section>
+
+    <!-- 学习路径 -->
+    <section class="path-section">
+        <div class="section-header">
+            <div class="section-tag">学习路径</div>
+            <h2 class="section-title">为不同目标定制路线</h2>
+            <p class="section-desc">
+                无论你是面试冲刺、系统学习，还是兴趣探索，都有适合你的路径
+           </p>
+       </div>
+        
+        <div class="path-container">
+            <div class="path-card">
+                <div class="path-icon">🎓</div>
+                <div class="path-content">
+                    <h3 class="path-title">面试冲刺路线</h3>
+                    <p class="path-desc">
+                        针对技术面试高频考点，从基础排序到高级动态规划，
+                        配合中美大厂面试风格对比和薪资参考。
+                   </p>
+                    <div class="path-topics">
+                        <a href="pages/quick-sort.html" class="path-tag">排序算法</a>
+                        <a href="pages/binary-search.html" class="path-tag">二分查查找</a>
+                        <a href="pages/bfs.html" class="path-tag">图遍历</a>
+                        <a href="pages/knapsack.html" class="path-tag">动态规划</a>
+                        <a href="pages/applications-industry.html" class="path-tag">薪资对比</a>
+                   </div>
+               </div>
+           </div>
+            
+            <div class="path-card">
+                <div class="path-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🌱</div>
+                <div class="path-content">
+                    <h3 class="path-title">系统学习路线</h3>
+                    <p class="path-desc">
+                        从零开始循序渐进，理解算法设计范式、数据结构和问题领域，
+                        建立完整的知识体系。
+                   </p>
+                    <div class="path-topics">
+                        <a href="pages/paradigm.html" class="path-tag">设计范式</a>
+                        <a href="pages/structure.html" class="path-tag">数据结构</a>
+                        <a href="pages/domain.html" class="path-tag">问题领域</a>
+                        <a href="pages/advanced.html" class="path-tag">高级体系</a>
+                   </div>
+               </div>
+           </div>
+            
+            <div class="path-card">
+                <div class="path-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">💡</div>
+                <div class="path-content">
+                    <h3 class="path-title">兴趣探索路线</h3>
+                    <p class="path-desc">
+                        通过可视化演示和实际应用案例，发现算法的魅力，
+                        适合想要拓展视野的技术爱好者。
+                   </p>
+                    <div class="path-topics">
+                        <a href="pages/n-queens.html" class="path-tag">N皇后</a>
+                        <a href="pages/sudoku.html" class="path-tag">数独求解</a>
+                        <a href="pages/huffman.html" class="path-tag">霍夫曼编码</a>
+                        <a href="pages/applications.html" class="path-tag">应用故事</a>
+                   </div>
+               </div>
+           </div>
+       </div>
+    </section>
+
+    <!-- 社区板块 -->
+    <section class="value-section" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+        <div class="section-header">
+            <div class="section-tag" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white;">算法社区</div>
+            <h2 class="section-title">💬 与万千开发者一起成长</h2>
+            <p class="section-desc">
+                分享面试经验、讨论技术问题、爆料薪资信息、评价公司环境<br>
+                在社区中获取第一手行业资讯和真实职场体验
+           </p>
+       </div>
+        
+        <div class="value-grid">
+            <div class="value-card" style="border-top: 4px solid #0ea5e9;">
+                <div class="value-icon" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);">📝</div>
+                <h3 class="value-title">面试经验分享</h3>
+                <p class="value-desc">
+                    字节、阿里、腾讯等一线大厂面经，从笔试到HR面的全流程复盘。
+                    了解真实面试难度和考察重点，提前做好准备。
+               </p>
+                <a href="pages/community/index.html" class="value-link">查看面经 →</a>
+           </div>
+            
+            <div class="value-card" style="border-top: 4px solid #8b5cf6;">
+                <div class="value-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">🏢</div>
+                <h3 class="value-title">公司真实评价</h3>
+                <p class="value-desc">
+                    了解各公司的技术氛围、工作强度、晋升通道和薪资待遇。
+                    来自内部员工的真实反馈，帮你做出更好的职业选择。
+               </p>
+                <a href="pages/community/index.html" class="value-link">查看评价 →</a>
+           </div>
+            
+            <div class="value-card" style="border-top: 4px solid #f59e0b;">
+                <div class="value-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">💰</div>
+                <h3 class="value-title">薪资情报交流</h3>
+                <p class="value-desc">
+                    P5/P6/P7各职级薪资范围、股票期权、年终奖等真实数据。
+                    了解市场行情，在谈薪时掌握主动权。
+               </p>
+                <a href="pages/community/index.html" class="value-link">查看薪资 →</a>
+           </div>
+            
+            <div class="value-card" style="border-top: 4px solid #10b981;">
+                <div class="value-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">💡</div>
+                <h3 class="value-title">技术问题讨论</h3>
+                <p class="value-desc">
+                    推荐系统优化、大模型应用、算法选型等技术话题深入讨论。
+                    与同行交流，拓展技术视野，解决实际问题。
+               </p>
+                <a href="pages/community/index.html" class="value-link">参与讨论 →</a>
+           </div>
+       </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="pages/community/index.html" class="btn-primary" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); padding: 16px 40px; font-size: 16px;">
+                🚀 进入社区
+           </a>
+       </div>
+    </section>
+
+    <!-- 互动演示 -->
+    <section class="preview-section">
+        <div class="section-header">
+            <div class="section-tag">互动学习</div>
+            <h2 class="section-title">可视化让算法活起来</h2>
+            <p class="section-desc">
+                不只是看代码，而是亲眼看见数据如何流动、算法如何思考
+           </p>
+       </div>
+        
+        <div class="preview-grid">
+            <a href="pages/quick-sort.html" class="preview-card">
+                <div class="preview-icon">🌊</div>
+                <h3 class="preview-title">排序算法演示</h3>
+                <p class="preview-desc">
+                    观察快速排序的分治过程，理解为什么它比冒泡排序更快
+               </p>
+           </a>
+            
+            <a href="pages/dijkstra.html" class="preview-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="preview-icon">🗺️</div>
+                <h3 class="preview-title">最短路径探索</h3>
+                <p class="preview-desc">
+                    像导航软件一样，一步步发现从起点到终点的最优路径
+               </p>
+           </a>
+            
+            <a href="pages/knapsack.html" class="preview-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="preview-icon">🎒</div>
+                <h3 class="preview-title">动态规划求解</h3>
+                <p class="preview-desc">
+                    见证0/1背包问题的DP表格如何一步步填满，理解最优子结构
+               </p>
+           </a>
+            
+            <a href="pages/union-find.html" class="preview-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="preview-icon">🔗</div>
+                <h3 class="preview-title">并查集可视化</h3>
+                <p class="preview-desc">
+                    探索这个看似简单却无处不在的数据结构，理解路径压缩的巧妙
+               </p>
+           </a>
+       </div>
+    </section>
+
+    <!-- 职业与应用 -->
+    <section class="career-section">
+        <div class="career-content">
+            <div class="career-text">
+                <h2>算法能力 = 职业竞争力</h2>
+                <p>
+                    无论你是准备跳槽、转行，还是规划职业发展，算法能力都是技术岗位的硬通货。
+                    从硅谷到中国，从初创公司到科技巨头，了解不同行业对算法能力的要求和回报。
+               </p>
+                <div class="career-stats">
+                    <div class="career-stat">
+                        <div class="career-stat-number">¥30-200万</div>
+                        <div class="career-stat-label">中国算法岗年薪范围</div>
+                   </div>
+                    <div class="career-stat">
+                        <div class="career-stat-number">$150K-600K</div>
+                        <div class="career-stat-label">美国算法岗年薪范围</div>
+                   </div>
+               </div>
+                <br>
+                <a href="pages/applications-industry.html" class="career-cta">查看完整薪资对比 →</a>
+           </div>
+            <div class="career-image">
+                <div class="career-card">
+                    <div class="career-card-title">🤖 AI/机器学习</div>
+                    <div class="career-card-desc">推荐系统、大模型、计算机视觉...算法驱动的核心领域</div>
+               </div>
+                <div class="career-card">
+                    <div class="career-card-title">💰 量化金融</div>
+                    <div class="career-card-desc">高频交易、风险控制、算法交易...数学与代码的完美结合</div>
+               </div>
+                <div class="career-card">
+                    <div class="career-card-title">🌐 互联网大厂</div>
+                    <div class="career-card-desc">搜索引擎、广告系统、分布式系统...算法无处不在</div>
+               </div>
+           </div>
+       </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">犀燃</div>
+            <div class="footer-links">
+                <a href="pages/algorithm-map.html">算法地图</a>
+                <a href="pages/paradigm.html">学习路径</a>
+                <a href="pages/applications.html">应用案例</a>
+                <a href="pages/applications-industry.html">行业洞察</a>
+                <a href="pages/community/index.html">💬 社区</a>
+           </div>
+       </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,457 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>活动选择问题 - 贪心算法 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.activity-container { background: var(--gray-900); border-radius: 12px; padding: 30px; min-height: 400px; }
+.timeline { position: relative; padding: 40px 20px; margin: 20px 0; }
+.timeline-axis { position: absolute; top: 50%; left: 20px; right: 20px; height: 2px; background: #374151; }
+.timeline-labels { display: flex; justify-content: space-between; margin-top: 20px; padding: 0 20px; color: var(--gray-500); font-size: 12px; }
+.activities-list { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+.activity-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: rgba(255,255,255,0.05); border-radius: 12px; transition: all 0.3s; }
+.activity-item.selected { background: rgba(34, 197, 94, 0.2); border: 2px solid #22c55e; }
+.activity-item.rejected { background: rgba(239, 68, 68, 0.2); border: 2px solid #ef4444; opacity: 0.6; }
+.activity-item.considering { background: rgba(245, 158, 11, 0.2); border: 2px solid #f59e0b; }
+.activity-id { width: 36px; height: 36px; background: #374151; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+.activity-time { flex: 1; display: flex; align-items: center; gap: 8px; }
+.time-bar { height: 24px; background: #4b5563; border-radius: 12px; position: relative; }
+.time-bar-fill { height: 100%; background: #3b82f6; border-radius: 12px; }
+.time-text { font-size: 13px; color: #d1d5db; min-width: 80px; }
+.activity-status { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; }
+.status-selected { background: #22c55e; color: white; }
+.status-rejected { background: #ef4444; color: white; }
+.status-pending { background: #6b7280; color: white; }
+.gantt-chart { margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px; }
+.gantt-title { font-size: 14px; color: #9ca3af; margin-bottom: 16px; }
+.gantt-row { display: flex; align-items: center; margin-bottom: 8px; }
+.gantt-label { width: 60px; font-size: 12px; color: #9ca3af; }
+.gantt-bar-container { flex: 1; height: 30px; background: #1f2937; border-radius: 4px; position: relative; }
+.gantt-bar { position: absolute; height: 100%; background: #22c55e; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="../index.html#algorithms" class="active">经经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="paradigm.html">设计范式</a><span>/</span>
+<a href="paradigm.html#greedy">贪心算法</a><span>/</span>
+<span>活动选择问题</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item active">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">活动选择问题 (Activity Selection)</h1>
+<p class="algo-subtitle">经典的贪心算法问题，选择尽可能多的互不重叠活动</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n log n)</span>
+<span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+<p class="algo-description">
+给定一组活动，每个活动有开始时间和结束时间。目标是选择最大数量的活动，使得任意两个选中的活动不重叠。
+贪心策略：每次选择结束时间最早且不与已选活动重叠的活动。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">贪心算法可视化</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>考虑中</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #22c55e;"></div><span>已选择</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #ef4444;"></div><span>被拒绝</span></div>
+</div>
+</div>
+
+<div class="activity-container">
+<div class="activities-list" id="activitiesList"></div>
+<div class="gantt-chart">
+<div class="gantt-title">甘特图</div>
+<div id="ganttChart"></div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始贪心选择过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def activity_selection(activities):
+    # 按结束时间排序
+    activities.sort(key=lambda x: x[1])
+    
+    selected = [activities[0]]
+    last_end = activities[0][1]
+    
+    for i in range(1, len(activities)):
+        if activities[i][0] >= last_end:
+            selected.append(activities[i])
+            last_end = activities[i][1]
+    
+    return selected
+</pre>
+</div>
+
+<div class="card">
+<h2 class="card-title">算法详解</h2>
+<div class="explanation-content">
+<h3>贪心选择性质</h3>
+<p>每次选择结束时间最早的活动，可以为后续活动留下最多的时间，从而最大化可选活动数量。</p>
+<h3>算法步骤</h3>
+<ol class="step-list">
+<li>将所有活动按结束时间升序排序</li>
+<li>选择第一个活动（结束最早）</li>
+<li>从剩余活动中选择开始时间不早于上一个选中活动结束时间的活动</li>
+<li>重复步骤3直到没有可选活动</li>
+</ol>
+<h3>应用场景</h3>
+<p>课程 scheduling、会议 room 分配、任务调度等。</p>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def activity_selection(activities):
+    activities.sort(key=lambda x: x[1])
+    selected = [activities[0]]
+    last_end = activities[0][1]
+    
+    for i in range(1, len(activities)):
+        if activities[i][0] >= last_end:
+            selected.append(activities[i])
+            last_end = activities[i][1]
+    
+    return selected`;
+        } else {
+            block.textContent = `function activitySelection(activities) {
+    activities.sort((a, b) => a[1] - b[1]);
+    const selected = [activities[0]];
+    let lastEnd = activities[0][1];
+    
+    for (let i = 1; i < activities.length; i++) {
+        if (activities[i][0] >= lastEnd) {
+            selected.push(activities[i]);
+            lastEnd = activities[i][1];
+        }
+    }
+    return selected;
+}`;
+        }
+    });
+});
+
+class ActivitySelectionVisualizer {
+    constructor() {
+        this.activities = [
+            { id: 1, start: 1, end: 4 },
+            { id: 2, start: 3, end: 5 },
+            { id: 3, start: 0, end: 6 },
+            { id: 4, start: 5, end: 7 },
+            { id: 5, start: 3, end: 8 },
+            { id: 6, start: 5, end: 9 },
+            { id: 7, start: 6, end: 10 },
+            { id: 8, start: 8, end: 11 }
+        ];
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 600;
+        this.timer = null;
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.activitiesList = document.getElementById('activitiesList');
+        this.ganttChart = document.getElementById('ganttChart');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) {
+                this.stop();
+                this.play();
+            }
+        });
+    }
+
+    initialize() {
+        this.generateSteps();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const acts = [...this.activities].sort((a, b) => a.end - b.end);
+        
+        this.steps.push({
+            selected: [],
+            rejected: [],
+            considering: null,
+            lastEnd: 0,
+            description: '按结束时间排序活动'
+        });
+
+        let lastEnd = 0;
+        const selected = [];
+        const rejected = [];
+
+        for (let i = 0; i < acts.length; i++) {
+            const act = acts[i];
+            
+            this.steps.push({
+                selected: [...selected],
+                rejected: [...rejected],
+                considering: act.id,
+                lastEnd,
+                description: `考虑活动${act.id} (开始:${act.start}, 结束:${act.end})`
+            });
+
+            if (act.start >= lastEnd) {
+                selected.push(act.id);
+                lastEnd = act.end;
+                this.steps.push({
+                    selected: [...selected],
+                    rejected: [...rejected],
+                    considering: null,
+                    lastEnd,
+                    description: `选择活动${act.id}，更新最后结束时间为${lastEnd}`
+                });
+            } else {
+                rejected.push(act.id);
+                this.steps.push({
+                    selected: [...selected],
+                    rejected: [...rejected],
+                    considering: null,
+                    lastEnd,
+                    description: `活动${act.id}与已选活动重叠，跳过`
+                });
+            }
+        }
+
+        this.steps.push({
+            selected: [...selected],
+            rejected: [...rejected],
+            considering: null,
+            lastEnd,
+            description: `完成！共选择${selected.length}个活动`
+        });
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        // 渲染活动列表
+        this.activitiesList.innerHTML = '';
+        this.activities.forEach(act => {
+            const item = document.createElement('div');
+            item.className = 'activity-item';
+            
+            if (step.selected.includes(act.id)) {
+                item.classList.add('selected');
+            } else if (step.rejected.includes(act.id)) {
+                item.classList.add('rejected');
+            } else if (step.considering === act.id) {
+                item.classList.add('considering');
+            }
+            
+            item.innerHTML = `
+                <div class="activity-id">${act.id}</div>
+                <div class="activity-time">
+                    <span class="time-text">${act.start}:00 - ${act.end}:00</span>
+                    <div class="time-bar" style="flex: 1;">
+                        <div class="time-bar-fill" style="width: ${(act.end - act.start) * 10}%"></div>
+                    </div>
+                </div>
+                <div class="activity-status ${step.selected.includes(act.id) ? 'status-selected' : step.rejected.includes(act.id) ? 'status-rejected' : 'status-pending'}">
+                    ${step.selected.includes(act.id) ? '已选' : step.rejected.includes(act.id) ? '跳过' : '待定'}
+                </div>
+            `;
+            this.activitiesList.appendChild(item);
+        });
+
+        // 渲染甘特图
+        this.ganttChart.innerHTML = '';
+        step.selected.forEach((actId, index) => {
+            const act = this.activities.find(a => a.id === actId);
+            const row = document.createElement('div');
+            row.className = 'gantt-row';
+            row.innerHTML = `
+                <div class="gantt-label">活动${act.id}</div>
+                <div class="gantt-bar-container">
+                    <div class="gantt-bar" style="left: ${act.start * 8}%; width: ${(act.end - act.start) * 8}%; top: 2px; bottom: 2px;">
+                        ${act.start}:00-${act.end}:00
+                    </div>
+                </div>
+            `;
+            this.ganttChart.appendChild(row);
+        });
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description;
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new ActivitySelectionVisualizer();
+</script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>堆与优先队列 - 互动演示 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .heap-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 20px;
+ min-height: 450px;
+ }
+ .heap-layout {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 20px;
+ margin-bottom: 20px;
+ }
+ @media (max-width: 900px) {
+ .heap-layout {
+ grid-template-columns: 1fr;
+ }
+ }
+ .heap-section {
+ background: rgba(255, 255, 255, 0.05);
+ border-radius: 8px;
+ padding: 16px;
+ }
+ .heap-section h3 {
+ color: #e5e7eb;
+ font-size: 14px;
+ margin-bottom: 12px;
+ text-align: center;
+ }
+ #heapCanvas {
+ display: block;
+ margin: 0 auto;
+ }
+ .array-view {
+ display: flex;
+ justify-content: center;
+ gap: 6px;
+ flex-wrap: wrap;
+ margin-top: 16px;
+ }
+ .array-cell {
+ width: 45px;
+ height: 55px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ border-radius: 8px;
+ font-size: 13px;
+ font-weight: 600;
+ transition: all 0.3s;
+ border: 2px solid transparent;
+ }
+ .array-cell .index {
+ font-size: 9px;
+ opacity: 0.7;
+ margin-top: 2px;
+ }
+ .heap-default { background: #3b82f6; color: white; }
+ .heap-inserting { background: #22c55e; color: white; border-color: #4ade80; }
+ .heap-removing { background: #ef4444; color: white; border-color: #f87171; }
+ .heap-heapifying { background: #f59e0b; color: white; border-color: #fbbf24; }
+ .heap-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ align-items: center;
+ margin-top: 16px;
+ }
+ .heap-input {
+ width: 100px;
+ padding: 10px 14px;
+ border: 1px solid var(--gray-300);
+ border-radius: 8px;
+ font-size: 14px;
+ }
+ .legend-heap {
+ display: flex;
+ gap: 16px;
+ font-size: 12px;
+ flex-wrap: wrap;
+ margin-bottom: 16px;
+ }
+ .legend-item {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+ .legend-box {
+ width: 20px;
+ height: 20px;
+ border-radius: 4px;
+ }
+ .type-tabs {
+ display: flex;
+ gap: 8px;
+ margin-bottom: 16px;
+ }
+ .type-tab {
+ padding: 10px 20px;
+ background: rgba(255,255,255,0.05);
+ border: 2px solid transparent;
+ border-radius: 8px;
+ color: #d1d5db;
+ cursor: pointer;
+ transition: all 0.2s;
+ font-size: 14px;
+ }
+ .type-tab:hover {
+ background: rgba(255,255,255,0.1);
+ }
+ .type-tab.active {
+ background: #3b82f6;
+ color: white;
+ border-color: #60a5fa;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>堆与优先队列</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">数据结构</div>
+ <a href="bst.html" class="algo-item">二叉搜索树</a>
+ <a href="avl-tree.html" class="algo-item">AVL树</a>
+ <a href="red-black-tree.html" class="algo-item">红黑树</a>
+ <a href="heap.html" class="algo-item active">堆/优先队列</a>
+ <a href="b-tree.html" class="algo-item">B树/B+树</a>
+ <a href="union-find.html" class="algo-item">并查集</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">堆与优先队列 (Heap & Priority Queue)</h1>
+ <p class="algo-subtitle">基于完全二叉树的高效数据结构，支持快速获取最大/最小元素</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">插入: O(log n)</span>
+ <span class="badge badge-time">删除堆顶: O(log n)</span>
+ <span class="badge badge-time">获取堆顶: O(1)</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ 堆是一种特殊的完全二叉树，满足堆性质：每个节点的值都大于等于（大根堆）或小于等于（小根堆）其子节点的值。
+ 优先队列是堆的典型应用，可以高效地获取优先级最高（最大或最小）的元素。
+ 堆常用于实现优先队列、堆排序、Top-K 问题、合并 K 个有序数组等场景。
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ <div class="legend-heap">
+ <div class="legend-item">
+ <div class="legend-box heap-default"></div>
+ <span>普通节点</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box heap-inserting"></div>
+ <span>插入节点</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box heap-removing"></div>
+ <span>删除节点</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-box heap-heapifying"></div>
+ <span>堆化调整</span>
+ </div>
+ </div>
+ </div>
+ <div class="type-tabs">
+ <button class="type-tab active" data-type="max">大根堆 (Max Heap)</button>
+ <button class="type-tab" data-type="min">小根堆 (Min Heap)</button>
+ </div>
+ <div class="heap-container">
+ <div class="heap-layout">
+ <div class="heap-section">
+ <h3>树的视角</h3>
+ <canvas id="heapCanvas" width="400" height="280"></canvas>
+ </div>
+ <div class="heap-section">
+ <h3>数组视角</h3>
+ <div class="array-view" id="arrayView"></div>
+ <div style="margin-top: 20px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 12px; color: #9ca3af;">
+ <p><strong>父子节点关系：</strong></p>
+ <p>父节点 i 的左子节点: 2i+1</p>
+ <p>父节点 i 的右子节点: 2i+2</p>
+ <p>子节点 i 的父节点: ⌊(i-1)/2⌋</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="step-info" id="stepInfo">输入值并点击操作按钮开始演示</div>
+ <div class="heap-controls">
+ <input type="number" class="heap-input" id="nodeValue" placeholder="数值" min="1" max="99">
+ <button class="btn btn-primary" id="btnInsert">插入</button>
+ <button class="btn btn-secondary" id="btnExtract">提取堆顶</button>
+ <button class="btn btn-secondary" id="btnBuildHeap">建堆</button>
+ <button class="btn btn-secondary" id="btnClear">清空</button>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">MaxHeap</span>:</div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self):</div>
+ <div class="code-line"> self.heap = []</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">parent</span>(self, i):</div>
+ <div class="code-line"> <span class="code-keyword">return</span> (i - 1) // 2</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">left_child</span>(self, i):</div>
+ <div class="code-line"> <span class="code-keyword">return</span> 2 * i + 1</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">right_child</span>(self, i):</div>
+ <div class="code-line"> <span class="code-keyword">return</span> 2 * i + 2</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">insert</span>(self, val):</div>
+ <div class="code-line"> self.heap.append(val)</div>
+ <div class="code-line"> self._sift_up(len(self.heap) - 1)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">_sift_up</span>(self, i):</div>
+ <div class="code-line"> <span class="code-keyword">while</span> i > 0 <span class="code-keyword">and</span> self.heap[i] > self.heap[self.parent(i)]:</div>
+ <div class="code-line"> self.heap[i], self.heap[self.parent(i)] = \</div>
+ <div class="code-line"> self.heap[self.parent(i)], self.heap[i]</div>
+ <div class="code-line"> i = self.parent(i)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">extract_max</span>(self):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> len(self.heap) == 0:</div>
+ <div class="code-line"> <span class="code-keyword">return</span> <span class="code-keyword">None</span></div>
+ <div class="code-line"> max_val = self.heap[0]</div>
+ <div class="code-line"> self.heap[0] = self.heap[-1]</div>
+ <div class="code-line"> self.heap.pop()</div>
+ <div class="code-line"> self._sift_down(0)</div>
+ <div class="code-line"> <span class="code-keyword">return</span> max_val</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-keyword">def</span> <span class="code-function">_sift_down</span>(self, i):</div>
+ <div class="code-line"> max_index = i</div>
+ <div class="code-line"> left = self.left_child(i)</div>
+ <div class="code-line"> right = self.right_child(i)</div>
+ <div class="code-line"> <span class="code-keyword">if</span> left < len(self.heap) <span class="code-keyword">and</span> self.heap[left] > self.heap[max_index]:</div>
+ <div class="code-line"> max_index = left</div>
+ <div class="code-line"> <span class="code-keyword">if</span> right < len(self.heap) <span class="code-keyword">and</span> self.heap[right] > self.heap[max_index]:</div>
+ <div class="code-line"> max_index = right</div>
+ <div class="code-line"> <span class="code-keyword">if</span> i != max_index:</div>
+ <div class="code-line"> self.heap[i], self.heap[max_index] = \</div>
+ <div class="code-line"> self.heap[max_index], self.heap[i]</div>
+ <div class="code-line"> self._sift_down(max_index)</div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>堆的性质</h3>
+ <ol class="step-list">
+ <li><strong>完全二叉树：</strong>堆是一棵完全二叉树，即除最后一层外，每层都是满的，且最后一层的节点都靠左排列</li>
+ <li><strong>堆序性质：</strong>大根堆中父节点 ≥ 子节点；小根堆中父节点 ≤ 子节点</li>
+ <li><strong>数组表示：</strong>堆可以用数组高效表示，不需要存储指针</li>
+ </ol>
+ 
+ <h3>核心操作</h3>
+ <p><strong>上浮 (Sift Up)：</strong>将某个节点与其父节点比较，如果不满足堆性质则交换，直到满足为止。用于插入操作。</p>
+ <p><strong>下沉 (Sift Down)：</strong>将某个节点与其子节点比较，与最大（或最小）的子节点交换，直到满足堆性质。用于删除堆顶。</p>
+ <p><strong>建堆 (Heapify)：</strong>从最后一个非叶子节点开始，对每个节点执行下沉操作，时间复杂度 O(n)。</p>
+ 
+ <h3>应用场景</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>应用</th>
+ <th>说明</th>
+ </tr>
+ <tr>
+ <td>优先队列</td>
+ <td>任务调度、事件驱动模拟</td>
+ </tr>
+ <tr>
+ <td>堆排序</td>
+ <td>原地排序，时间复杂度 O(n log n)</td>
+ </tr>
+ <tr>
+ <td>Top-K 问题</td>
+ <td>找出最大/最小的 K 个元素</td>
+ </tr>
+ <tr>
+ <td>合并 K 个有序数组</td>
+ <td>使用最小堆维护当前最小元素</td>
+ </tr>
+ <tr>
+ <td>Dijkstra 算法</td>
+ <td>优先选择距离最小的节点</td>
+ </tr>
+ <tr>
+ <td>中位数维护</td>
+ <td>使用两个堆维护动态数据流的中位数</td>
+ </tr>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // 堆可视化类
+ class HeapVisualizer {
+ constructor() {
+ this.canvas = document.getElementById('heapCanvas');
+ this.ctx = this.canvas.getContext('2d');
+ this.heap = [];
+ this.stepInfo = document.getElementById('stepInfo');
+ this.isAnimating = false;
+ this.isMaxHeap = true;
+ this.nodeRadius = 18;
+ this.levelHeight = 50;
+ this.highlightedIndex = -1;
+ this.statusMap = {};
+ this.init();
+ }
+ init() {
+ this.bindEvents();
+ this.updateArrayView();
+ this.draw();
+ }
+ bindEvents() {
+ document.getElementById('btnInsert').addEventListener('click', () => this.handleInsert());
+ document.getElementById('btnExtract').addEventListener('click', () => this.handleExtract());
+ document.getElementById('btnBuildHeap').addEventListener('click', () => this.handleBuildHeap());
+ document.getElementById('btnClear').addEventListener('click', () => this.handleClear());
+ document.getElementById('nodeValue').addEventListener('keypress', (e) => {
+ if (e.key === 'Enter') this.handleInsert();
+ });
+ document.querySelectorAll('.type-tab').forEach(tab => {
+ tab.addEventListener('click', () => {
+ document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+ tab.classList.add('active');
+ this.isMaxHeap = tab.dataset.type === 'max';
+ this.stepInfo.textContent = `切换为${this.isMaxHeap ? '大根堆' : '小根堆'}`;
+ this.heap = [];
+ this.statusMap = {};
+ this.updateArrayView();
+ this.draw();
+ });
+ });
+ }
+ getValue() {
+ const input = document.getElementById('nodeValue');
+ const val = parseInt(input.value);
+ if (isNaN(val) || val < 1 || val > 999) {
+ alert('请输入 1-999 之间的数字');
+ return null;
+ }
+ return val;
+ }
+ async handleInsert() {
+ if (this.isAnimating) return;
+ const val = this.getValue();
+ if (val === null) return;
+ if (this.heap.length >= 15) {
+ alert('堆已满（最多15个元素）');
+ return;
+ }
+ this.isAnimating = true;
+ await this.insert(val);
+ this.isAnimating = false;
+ document.getElementById('nodeValue').value = '';
+ }
+ async insert(val) {
+ this.heap.push(val);
+ const index = this.heap.length - 1;
+ this.statusMap[index] = 'inserting';
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = `插入 ${val} 到堆尾`;
+ await this.sleep(800);
+ await this.siftUp(index);
+ this.statusMap = {};
+ this.updateArrayView();
+ this.draw();
+ }
+ async siftUp(index) {
+ while (index > 0) {
+ const parentIndex = Math.floor((index - 1) / 2);
+ this.highlightedIndex = parentIndex;
+ this.statusMap[parentIndex] = 'heapifying';
+ this.statusMap[index] = 'inserting';
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = `比较 ${this.heap[index]} 和父节点 ${this.heap[parentIndex]}`;
+ await this.sleep(800);
+ const shouldSwap = this.isMaxHeap 
+ ? this.heap[index] > this.heap[parentIndex]
+ : this.heap[index] < this.heap[parentIndex];
+ if (shouldSwap) {
+ this.stepInfo.textContent = `${this.heap[index]} ${this.isMaxHeap ? '>' : '<'} ${this.heap[parentIndex]}，交换`;
+ [this.heap[index], this.heap[parentIndex]] = [this.heap[parentIndex], this.heap[index]];
+ this.updateArrayView();
+ this.draw();
+ await this.sleep(600);
+ index = parentIndex;
+ } else {
+ this.stepInfo.textContent = '满足堆性质，上浮结束';
+ break;
+ }
+ }
+ this.highlightedIndex = -1;
+ }
+ async handleExtract() {
+ if (this.isAnimating || this.heap.length === 0) return;
+ this.isAnimating = true;
+ const max = this.heap[0];
+ this.statusMap[0] = 'removing';
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = `提取堆顶元素 ${max}`;
+ await this.sleep(800);
+ this.heap[0] = this.heap[this.heap.length - 1];
+ this.heap.pop();
+ this.statusMap = {};
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = '将堆尾元素移到堆顶';
+ await this.sleep(600);
+ if (this.heap.length > 0) {
+ await this.siftDown(0);
+ }
+ this.statusMap = {};
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = `提取完成，堆顶是 ${max}`;
+ this.isAnimating = false;
+ }
+ async siftDown(index) {
+ while (true) {
+ let extremeIndex = index;
+ const leftChild = 2 * index + 1;
+ const rightChild = 2 * index + 2;
+ this.statusMap[index] = 'heapifying';
+ this.highlightedIndex = index;
+ this.updateArrayView();
+ this.draw();
+ await this.sleep(500);
+ if (leftChild < this.heap.length) {
+ const shouldUseLeft = this.isMaxHeap
+ ? this.heap[leftChild] > this.heap[extremeIndex]
+ : this.heap[leftChild] < this.heap[extremeIndex];
+ if (shouldUseLeft) extremeIndex = leftChild;
+ }
+ if (rightChild < this.heap.length) {
+ const shouldUseRight = this.isMaxHeap
+ ? this.heap[rightChild] > this.heap[extremeIndex]
+ : this.heap[rightChild] < this.heap[extremeIndex];
+ if (shouldUseRight) extremeIndex = rightChild;
+ }
+ if (extremeIndex !== index) {
+ this.stepInfo.textContent = `与 ${this.isMaxHeap ? '较大' : '较小'} 子节点 ${this.heap[extremeIndex]} 交换`;
+ this.statusMap[extremeIndex] = 'inserting';
+ [this.heap[index], this.heap[extremeIndex]] = [this.heap[extremeIndex], this.heap[index]];
+ this.updateArrayView();
+ this.draw();
+ await this.sleep(600);
+ this.statusMap = {};
+ index = extremeIndex;
+ } else {
+ this.stepInfo.textContent = '满足堆性质，下沉结束';
+ break;
+ }
+ }
+ this.highlightedIndex = -1;
+ }
+ async handleBuildHeap() {
+ if (this.isAnimating) return;
+ const values = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 55, 65, 75, 85];
+ this.heap = [...values];
+ this.isAnimating = true;
+ this.stepInfo.textContent = '开始建堆...';
+ for (let i = Math.floor(this.heap.length / 2) - 1; i >= 0; i--) {
+ await this.siftDown(i);
+ }
+ this.statusMap = {};
+ this.updateArrayView();
+ this.draw();
+ this.stepInfo.textContent = '建堆完成';
+ this.isAnimating = false;
+ }
+ handleClear() {
+ if (this.isAnimating) return;
+ this.heap = [];
+ this.statusMap = {};
+ this.highlightedIndex = -1;
+ this.stepInfo.textContent = '堆已清空';
+ this.updateArrayView();
+ this.draw();
+ }
+ updateArrayView() {
+ const container = document.getElementById('arrayView');
+ container.innerHTML = '';
+ this.heap.forEach((val, index) => {
+ const cell = document.createElement('div');
+ cell.className = 'array-cell';
+ let statusClass = 'heap-default';
+ if (this.statusMap[index] === 'inserting') statusClass = 'heap-inserting';
+ else if (this.statusMap[index] === 'removing') statusClass = 'heap-removing';
+ else if (this.statusMap[index] === 'heapifying') statusClass = 'heap-heapifying';
+ cell.classList.add(statusClass);
+ cell.innerHTML = `<span>${val}</span><span class="index">[${index}]</span>`;
+ container.appendChild(cell);
+ });
+ }
+ getNodePosition(index) {
+ if (index === 0) return { x: 200, y: 30 };
+ const level = Math.floor(Math.log2(index + 1));
+ const levelStart = Math.pow(2, level) - 1;
+ const positionInLevel = index - levelStart;
+ const nodesInLevel = Math.pow(2, level);
+ const x = 200 + (positionInLevel - (nodesInLevel - 1) / 2) * (400 / Math.pow(2, level));
+ const y = 30 + level * this.levelHeight;
+ return { x, y };
+ }
+ draw() {
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+ // 绘制连接线
+ this.ctx.strokeStyle = '#4b5563';
+ this.ctx.lineWidth = 2;
+ for (let i = 0; i < this.heap.length; i++) {
+ const leftChild = 2 * i + 1;
+ const rightChild = 2 * i + 2;
+ const parentPos = this.getNodePosition(i);
+ if (leftChild < this.heap.length) {
+ const leftPos = this.getNodePosition(leftChild);
+ this.ctx.beginPath();
+ this.ctx.moveTo(parentPos.x, parentPos.y);
+ this.ctx.lineTo(leftPos.x, leftPos.y);
+ this.ctx.stroke();
+ }
+ if (rightChild < this.heap.length) {
+ const rightPos = this.getNodePosition(rightChild);
+ this.ctx.beginPath();
+ this.ctx.moveTo(parentPos.x, parentPos.y);
+ this.ctx.lineTo(rightPos.x, rightPos.y);
+ this.ctx.stroke();
+ }
+ }
+ // 绘制节点
+ for (let i = 0; i < this.heap.length; i++) {
+ const pos = this.getNodePosition(i);
+ this.ctx.beginPath();
+ this.ctx.arc(pos.x, pos.y, this.nodeRadius, 0, Math.PI * 2);
+ // 颜色
+ if (this.statusMap[i] === 'inserting') {
+ this.ctx.fillStyle = '#22c55e';
+ } else if (this.statusMap[i] === 'removing') {
+ this.ctx.fillStyle = '#ef4444';
+ } else if (this.statusMap[i] === 'heapifying') {
+ this.ctx.fillStyle = '#f59e0b';
+ } else {
+ this.ctx.fillStyle = '#3b82f6';
+ }
+ this.ctx.fill();
+ this.ctx.strokeStyle = i === this.highlightedIndex ? '#fbbf24' : '#ffffff';
+ this.ctx.lineWidth = i === this.highlightedIndex ? 4 : 2;
+ this.ctx.stroke();
+ // 文字
+ this.ctx.fillStyle = '#ffffff';
+ this.ctx.font = 'bold 12px sans-serif';
+ this.ctx.textAlign = 'center';
+ this.ctx.textBaseline = 'middle';
+ this.ctx.fillText(this.heap[i], pos.x, pos.y);
+ }
+ }
+ sleep(ms) {
+ return new Promise(resolve => setTimeout(resolve, ms));
+ }
+ }
+ // 初始化
+ const visualizer = new HeapVisualizer();
+ </script>
+</body>
+</html>

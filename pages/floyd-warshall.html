@@ -1,0 +1,1016 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Floyd-Warshall算法 - 全源最短路径| 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .floyd-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 450px;
+
+ }
+
+ .matrix-display {
+
+ display: flex;
+
+ gap: 40px;
+
+ justify-content: center;
+
+ flex-wrap: wrap;
+
+ margin-bottom: 24px;
+
+ }
+
+ .matrix-panel {
+
+ text-align: center;
+
+ }
+
+ .matrix-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 16px;
+
+ }
+
+ .matrix {
+
+ display: grid;
+
+ gap: 4px;
+
+ background: rgba(255,255,255,0.05);
+
+ padding: 12px;
+
+ border-radius: 8px;
+
+ }
+
+ .matrix-cell {
+
+ width: 50px;
+
+ height: 50px;
+
+ background: #1f2937;
+
+ border: 1px solid #374151;
+
+ border-radius: 6px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 16px;
+
+ color: #d1d5db;
+
+ transition: all 0.3s;
+
+ }
+
+ .matrix-cell.header {
+
+ background: #374151;
+
+ font-weight: bold;
+
+ color: white;
+
+ }
+
+ .matrix-cell.active {
+
+ background: #3b82f6;
+
+ border-color: #60a5fa;
+
+ color: white;
+
+ transform: scale(1.1);
+
+ }
+
+ .matrix-cell.update {
+
+ background: #22c55e;
+
+ border-color: #4ade80;
+
+ color: white;
+
+ animation: flash 0.5s ease;
+
+ }
+
+ .matrix-cell.infinity {
+
+ color: #6b7280;
+
+ font-size: 20px;
+
+ }
+
+ @keyframes flash {
+
+ 0%, 100% { transform: scale(1); }
+
+ 50% { transform: scale(1.2); }
+
+ }
+
+ .k-display {
+
+ background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+
+ border-radius: 50%;
+
+ width: 60px;
+
+ height: 60px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: white;
+
+ margin: 0 auto 24px;
+
+ box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+
+ }
+
+ .graph-preview {
+
+ margin-top: 24px;
+
+ padding: 20px;
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 12px;
+
+ }
+
+ .graph-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 16px;
+
+ }
+
+ #graphCanvas {
+
+ width: 100%;
+
+ height: 250px;
+
+ }
+
+ .formula-box {
+
+ background: rgba(59, 130, 246, 0.1);
+
+ border: 1px solid rgba(59, 130, 246, 0.3);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin: 24px 0;
+
+ text-align: center;
+
+ }
+
+ .formula-text {
+
+ font-family: 'Courier New', monospace;
+
+ font-size: 18px;
+
+ color: #60a5fa;
+
+ }
+
+ .comparison-table {
+
+ width: 100%;
+
+ border-collapse: collapse;
+
+ margin: 20px 0;
+
+ font-size: 14px;
+
+ }
+
+ .comparison-table th,
+
+ .comparison-table td {
+
+ padding: 12px;
+
+ text-align: left;
+
+ border-bottom: 1px solid var(--gray-200);
+
+ }
+
+ .comparison-table th {
+
+ background: var(--gray-100);
+
+ font-weight: 600;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="paradigm.html">设计范式</a>
+ <span>/</span>
+ <a href="paradigm.html#dp">动规</a>
+ <span>/</span>
+ <span>Floyd-Warshall</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+ <a href="paradigm.html#dp" class="algo-item active">动规</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">动规</div>
+ <a href="fibonacci.html" class="algo-item">斐波那契优化</a>
+ <a href="knapsack.html" class="algo-item">0/1背包问题</a>
+ <a href="lcs.html" class="algo-item">最长公共子序列</a>
+ <a href="edit-distance.html" class="algo-item">编辑距离</a>
+ <a href="floyd-warshall.html" class="algo-item active">Floyd-Warshall</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">Floyd-Warshall算法</h1>
+ <p class="algo-subtitle">求解所顶点对间的路</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(V)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ Floyd-Warshall算法是一种动态规划算法，用于求解带中所顶点对间的路径？
+
+ 与Dijkstra算法不同，它以处理边（但不能路），并且一次计算就能得到所点对的离？
+
+ 算法核心想是：逐步许个顶点为中间点，新路径。广应用于网路由交通规划？
+
+ 社交网分等领？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">动态规划求解过</h2>
+</div>
+ <div class="floyd-container">
+ <div class="k-display" id="kDisplay">k=0</div>
+ <div class="formula-box">
+ <div class="formula-text">
+
+ dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+</div>
+</div>
+ <div class="matrix-display">
+ <div class="matrix-panel">
+ <div class="matrix-title">离阵 D</div>
+ <div class="matrix" id="distMatrix"></div>
+</div>
+</div>
+ <div class="graph-preview">
+ <div class="graph-title">结预</div>
+ <canvas id="graphCanvas"></canvas>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"Floyd-Warshall算法执行过</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+</div>
+ <!-- 算法对比 -->
+ <div class="card">
+ <h2 class="card-title">⚖ 路径算法对</h2>
+ <table class="comparison-table">
+ <tr>
+ <th>算法</th>
+ <th>时时间复杂度</th>
+ <th>适用景</th>
+ <th></th>
+ <th>特点</th>
+</tr>
+ <tr>
+ <td>Dijkstra</td>
+ <td>O((V+E)log V)</td>
+ <td>单源路</td>
+ <td>不支</td>
+ <td>贪心算法，效率</td>
+</tr>
+ <tr>
+ <td>Bellman-Ford</td>
+ <td>O(VE)</td>
+ <td>单源路</td>
+ <td>支</td>
+ <td>检</td>
+</tr>
+ <tr>
+ <td><strong>Floyd-Warshall</strong></td>
+ <td>O(V)</td>
+ <td>全源路</td>
+ <td>支</td>
+ <td>一次计算所点</td>
+</tr>
+ </table>
+</div>
+ <!-- 际应用 -->
+ <div class="card">
+ <h2 class="card-title">际应用景</h2>
+ <div class="explanation-content">
+ <h3>网路由</h3>
+ <p>计算网中，Floyd-Warshall用于计算路由器间的路径，建路由表？
+
+ 当网扑化时，以快重新计算所节点间的优路径</p>
+ <h3>交通规</h3>
+ <p>应用快响应任两点间的路径询。Floyd-Warshall以预计算所市对的离，
+
+ 现毫秒级的路径询响应</p>
+ <h3>社交网分</h3>
+ <p>计算社交网中任两个人间？离"（如六度分隔理论），
+
+ 找输出影响大的节点（中中心性计算）</p>
+ <h3>项调度</h3>
+ <p>PERT中计算所任务对间的赖关系，识别关键路径，优化项度</p>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">floyd_warshall</span>(graph):</div>
+ <div class="code-line">n = <span class="code-function">len</span>(graph)</div>
+ <div class="code-line"><span class="code-comment"># 化离</span></div>
+ <div class="code-line">dist = [[<span class="code-function">float</span>(<span class="code-string">'inf'</span>)] * n <span class="code-keyword">for</span> _ <span class="code-keyword">in</span> <span class="code-function">range</span>(n)]</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line"><span class="code-keyword">for</span> j <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line">dist[i][j] = graph[i][j]</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 动态规划核</span></div>
+ <div class="code-line"><span class="code-keyword">for</span> k <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line"><span class="code-keyword">for</span> j <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line"><span class="code-keyword">if</span> dist[i][k] + dist[k][j] < dist[i][j]:</div>
+ <div class="code-line">dist[i][j] = dist[i][k] + dist[k][j]</div>
+ <div class="code-line"><span class="code-keyword">return</span> dist</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>核心想</h3>
+ <p>Floyd-Warshall于动态规划，逐步考虑个顶点为中间点</p>
+ <p>dist[k][i][j] 表示许使用前k个顶点为中间点时，i到j的离</p>
+ <h3>状态转移方程</h3>
+ <div style="background: var(--gray-100); padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace;">
+
+ dist[k][i][j] = min(dist[k-1][i][j], dist[k-1][i][k] + dist[k-1][k][j])
+</div>
+ <p>即：么不过k，么过k，两者值</p>
+ <h3>空间优化</h3>
+ <p>由于计算dist[k]赖dist[k-1]，以使用滚动数组，将空时间复杂度从O(V)优化到O(V)</p>
+ <h3>路径重</h3>
+ <p>通过维护一个path阵，记录个路径的中间点，以重输出具体路径</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">floyd_warshall</span>(graph):</div>
+<div class="code-line">n = <span class="code-function">len</span>(graph)</div>
+<div class="code-line">dist = [row[:] <span class="code-keyword">for</span> row <span class="code-keyword">in</span> graph]</div>
+<div class="code-line"><span class="code-keyword">for</span> k <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+<div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+<div class="code-line"><span class="code-keyword">for</span> j <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+<div class="code-line">dist[i][j] = <span class="code-function">min</span>(dist[i][j], dist[i][k] + dist[k][j])</div>
+<div class="code-line"><span class="code-keyword">return</span> dist</div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">floydWarshall</span>(graph) {</div>
+<div class="code-line"><span class="code-keyword">const</span> n = graph.length;</div>
+<div class="code-line"><span class="code-keyword">const</span> dist = graph.map(row => [...row]);</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> k = <span class="code-number">0</span>; k < n; k++) {</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">0</span>; i < n; i++) {</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> j = <span class="code-number">0</span>; j < n; j++) {</div>
+<div class="code-line">dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">return</span> dist;</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // Floyd-Warshall可视化器
+
+ class FloydWarshallVisualizer {
+
+ constructor() {
+
+ this.n = 5;
+
+ this.dist = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.timer = null;
+
+ this.init();
+
+ this.bindEvents();
+
+ }
+
+ init() {
+
+ this.initMatrix();
+
+ this.generateSteps();
+
+ this.render();
+
+ this.renderGraph();
+
+ }
+
+ initMatrix() {
+
+ // 化：INF表示不？
+
+ const INF = Infinity;
+
+ this.dist = [
+
+ [0, 3, INF, 7, INF],
+
+ [3, 0, 4, 2, INF],
+
+ [INF, 4, 0, 5, 6],
+
+ [7, 2, 5, 0, 4],
+
+ [INF, INF, 6, 4, 0]
+
+ ];
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const n = this.n;
+
+ let dist = this.dist.map(row => [...row]);
+
+ this.steps.push({
+
+ type: 'init',
+
+ dist: dist.map(r => [...r]),
+
+ k: -1,
+
+ description: '化离阵，对角线为0，无边为？
+
+ });
+
+ for (let k = 0; k < n; k++) {
+
+ this.steps.push({
+
+ type: 'k-start',
+
+ dist: dist.map(r => [...r]),
+
+ k,
+
+ description: `=== 考虑顶点 ${k} 为中间？===`
+
+ });
+
+ for (let i = 0; i < n; i++) {
+
+ for (let j = 0; j < n; j++) {
+
+ const oldDist = dist[i][j];
+
+ const newDist = dist[i][k] + dist[k][j];
+
+ this.steps.push({
+
+ type: 'check',
+
+ dist: dist.map(r => [...r]),
+
+ k, i, j,
+
+ oldDist,
+
+ newDist,
+
+ description: `检测 dist[${i}][${j}] vs dist[${i}][${k}] + dist[${k}][${j}] = ${dist[i][k]} + ${dist[k][j]} = ${newDist}`
+
+ });
+
+ if (newDist < oldDist) {
+
+ dist[i][j] = newDist;
+
+ this.steps.push({
+
+ type: 'update',
+
+ dist: dist.map(r => [...r]),
+
+ k, i, j,
+
+ oldDist,
+
+ newDist,
+
+ description: `新 dist[${i}][${j}] = ${newDist} (${oldDist === Infinity ' : oldDist})`
+
+ });
+
+ }
+
+ }
+
+ }
+
+ }
+
+ this.steps.push({
+
+ type: 'complete',
+
+ dist: dist.map(r => [...r]),
+
+ description: '算法完成所顶点对的离已计算完毕'
+
+ });
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ // 新k显示
+
+ document.getElementById('kDisplay').textContent = 
+
+ step.k >= 0 `k=${step.k}` : 'k=-';
+
+ // 渲阵
+
+ const matrixEl = document.getElementById('distMatrix');
+
+ matrixEl.innerHTML = '';
+
+ matrixEl.style.gridTemplateColumns = `repeat(${this.n + 1}, 50px)`;
+
+ // 表头
+
+ matrixEl.appendChild(this.createCell('', 'header'));
+
+ for (let i = 0; i < this.n; i++) {
+
+ matrixEl.appendChild(this.createCell(i, 'header'));
+
+ }
+
+ // 数据
+
+ for (let i = 0; i < this.n; i++) {
+
+ matrixEl.appendChild(this.createCell(i, 'header'));
+
+ for (let j = 0; j < this.n; j++) {
+
+ let cellClass = '';
+
+ if (step.k === i || step.k === j) {
+
+ cellClass = 'active';
+
+ }
+
+ if (step.type === 'update' && step.i === i && step.j === j) {
+
+ cellClass = 'update';
+
+ }
+
+ matrixEl.appendChild(this.createCell(step.dist[i][j], cellClass));
+
+ }
+
+ }
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ createCell(value, className) {
+
+ const cell = document.createElement('div');
+
+ cell.className = `matrix-cell ${className}`;
+
+ if (value === Infinity) {
+
+ cell.textContent = ';
+
+ cell.classList.add('infinity');
+
+ } else {
+
+ cell.textContent = value;
+
+ }
+
+ return cell;
+
+ }
+
+ renderGraph() {
+
+ const canvas = document.getElementById('graphCanvas');
+
+ const ctx = canvas.getContext('2d');
+
+ const container = canvas.parentElement;
+
+ canvas.width = container.clientWidth - 40;
+
+ canvas.height = 250;
+
+ const nodes = [
+
+ {x: 100, y: 50},
+
+ {x: 250, y: 50},
+
+ {x: 350, y: 125},
+
+ {x: 250, y: 200},
+
+ {x: 100, y: 200}
+
+ ];
+
+ // 绘制？
+
+ const edges = [
+
+ [0, 1, 3], [1, 2, 4], [1, 3, 2], [2, 3, 5],
+
+ [2, 4, 6], [3, 4, 4], [0, 3, 7]
+
+ ];
+
+ ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+ // 绘制？
+
+ for (let [u, v, w] of edges) {
+
+ const from = nodes[u];
+
+ const to = nodes[v];
+
+ ctx.strokeStyle = '#6b7280';
+
+ ctx.lineWidth = 2;
+
+ ctx.beginPath();
+
+ ctx.moveTo(from.x, from.y);
+
+ ctx.lineTo(to.x, to.y);
+
+ ctx.stroke();
+
+ // 重标签
+
+ const midX = (from.x + to.x) / 2;
+
+ const midY = (from.y + to.y) / 2;
+
+ ctx.fillStyle = '#1f2937';
+
+ ctx.beginPath();
+
+ ctx.arc(midX, midY, 14, 0, 2 * Math.PI);
+
+ ctx.fill();
+
+ ctx.fillStyle = '#f59e0b';
+
+ ctx.font = 'bold 12px sans-serif';
+
+ ctx.textAlign = 'center';
+
+ ctx.textBaseline = 'middle';
+
+ ctx.fillText(w.toString(), midX, midY);
+
+ }
+
+ // 绘制节点
+
+ for (let i = 0; i < nodes.length; i++) {
+
+ const node = nodes[i];
+
+ ctx.beginPath();
+
+ ctx.arc(node.x, node.y, 25, 0, 2 * Math.PI);
+
+ ctx.fillStyle = '#3b82f6';
+
+ ctx.fill();
+
+ ctx.strokeStyle = '#fff';
+
+ ctx.lineWidth = 3;
+
+ ctx.stroke();
+
+ ctx.fillStyle = '#fff';
+
+ ctx.font = 'bold 16px sans-serif';
+
+ ctx.textAlign = 'center';
+
+ ctx.textBaseline = 'middle';
+
+ ctx.fillText(i.toString(), node.x, node.y);
+
+ }
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ window.addEventListener('resize', () => {
+
+ this.renderGraph();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, 800);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ }
+
+ const visualizer = new FloydWarshallVisualizer();
+ </script>
+</body>
+</html>
+

@@ -1,0 +1,697 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>高级体系 - 前沿算法 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .advanced-section {
+
+ margin-bottom: 48px;
+
+ }
+
+ .advanced-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin-bottom: 24px;
+
+ padding-bottom: 16px;
+
+ border-bottom: 2px solid var(--gray-200);
+
+ }
+
+ .advanced-icon {
+
+ width: 48px;
+
+ height: 48px;
+
+ border-radius: 12px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 24px;
+
+ }
+
+ .advanced-icon.random { background: #fef3c7; }
+
+ .advanced-icon.heuristic { background: #dbeafe; }
+
+ .advanced-icon.parallel { background: #f3e8ff; }
+
+ .advanced-icon.quantum { background: #dcfce7; }
+
+ .advanced-title {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: var(--gray-900);
+
+ }
+
+ .advanced-desc {
+
+ color: var(--gray-600);
+
+ margin-top: 4px;
+
+ }
+
+ .algorithm-list {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+
+ gap: 16px;
+
+ }
+
+ .algorithm-item {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .algorithm-item:hover {
+
+ border-color: var(--primary);
+
+ box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+
+ }
+
+ .algorithm-name {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ display: flex;
+
+ justify-content: space-between;
+
+ align-items: center;
+
+ }
+
+ .complexity-badge {
+
+ font-size: 12px;
+
+ padding: 4px 8px;
+
+ border-radius: 4px;
+
+ background: var(--gray-200);
+
+ color: var(--gray-700);
+
+ font-family: monospace;
+
+ }
+
+ .algorithm-desc {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ line-height: 1.5;
+
+ }
+
+ .algorithm-tags {
+
+ display: flex;
+
+ gap: 8px;
+
+ margin-top: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .tag {
+
+ font-size: 12px;
+
+ padding: 4px 10px;
+
+ border-radius: 20px;
+
+ font-weight: 500;
+
+ }
+
+ .tag-research {
+
+ background: #fef3c7;
+
+ color: #92400e;
+
+ }
+
+ .tag-coming {
+
+ background: var(--gray-200);
+
+ color: var(--gray-500);
+
+ }
+
+ .category-nav {
+
+ display: flex;
+
+ gap: 12px;
+
+ margin-bottom: 32px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .category-nav-item {
+
+ padding: 10px 20px;
+
+ border-radius: 8px;
+
+ background: white;
+
+ color: var(--gray-700);
+
+ text-decoration: none;
+
+ font-weight: 500;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .category-nav-item:hover,
+
+ .category-nav-item.active {
+
+ background: var(--primary);
+
+ color: white;
+
+ border-color: var(--primary);
+
+ }
+
+ .research-card {
+
+ background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin-top: 16px;
+
+ border: 1px solid #d8b4fe;
+
+ }
+
+ .research-title {
+
+ font-weight: 600;
+
+ color: #6b21a8;
+
+ margin-bottom: 8px;
+
+ }
+
+ .research-desc {
+
+ color: #7e22ce;
+
+ font-size: 14px;
+
+ line-height: 1.6;
+
+ }
+
+ .warning-badge {
+
+ display: inline-block;
+
+ background: #fef3c7;
+
+ color: #92400e;
+
+ padding: 4px 12px;
+
+ border-radius: 20px;
+
+ font-size: 12px;
+
+ font-weight: 600;
+
+ margin-bottom: 12px;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">典算法讲解</a>
+ <span>/</span>
+ <span>高级体系</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法分类</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">数据结构驱动</div>
+ <a href="structure.html" class="algo-item">数据结构概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">问题领域</div>
+ <a href="domain.html" class="algo-item">问题领域概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">高级体系</div>
+ <a href="advanced.html" class="algo-item active">高级体系概览</a>
+ <a href="#random" class="algo-item">化算</a>
+ <a href="#heuristic" class="algo-item">近似启</a>
+ <a href="#parallel" class="algo-item">并行分布</a>
+ <a href="#quantum" class="algo-item">子算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 概述 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">高级算法体系</h1>
+ <p class="algo-subtitle">前沿算法研究方向与新兴计算范</p>
+</div>
+</div>
+ <p class="algo-description">
+
+ 高级算法体系涵了计算科学的前沿研究领，包化算法近似算法并行分布计算和子计算等？
+
+ 这算法往往用于解决传方法难以处理的复问题，或特定景优的性能表现？
+
+ 了解这高级概念助于把算法展的前沿势？
+</p>
+ <div class="category-nav">
+ <a href="#random" class="category-nav-item">化算</a>
+ <a href="#heuristic" class="category-nav-item">近似启</a>
+ <a href="#parallel" class="category-nav-item">并行分布</a>
+ <a href="#quantum" class="category-nav-item">子算法</a>
+</div>
+</div>
+ <!-- 化算-->
+ <div class="advanced-section" id="random">
+ <div class="advanced-header">
+ <div class="advanced-icon random"></div>
+ <div>
+ <div class="advanced-title">化算</div>
+ <div class="advanced-desc">利用性高算法效率或简化设</div>
+</div>
+</div>
+ <div class="warning-badge">⚠ 研究级内</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 快速排序
+ <span class="complexity-badge">O(n log n)</span>
+</div>
+ <div class="algorithm-desc">选准元素，免情况，时时间复杂度O(n log n)</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 蒙特卡方法
+ <span class="complexity-badge">概率近似</span>
+</div>
+ <div class="algorithm-desc">使用采样行数值计算，适用于高维积分和概率模</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 斯维加斯算？
+ <span class="complexity-badge">概率</span>
+</div>
+ <div class="algorithm-desc">永返正确结，运行时间是</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 素性？
+ <span class="complexity-badge">O(k logn)</span>
+</div>
+ <div class="algorithm-desc">Miller-Rabin等算法，以高概率判断大数是否为素数</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 跳表 Skip List
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">概率性平衡数据结构，实实现简单且效率高</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+</div>
+ <div class="research-card">
+ <div class="research-title">研究方向与应</div>
+ <p class="research-desc">
+
+ 化算法密学器学习优化问题等领广应用？
+
+ 研究重点包概率分技伪数成器设计以算法的去化方法？
+</p>
+</div>
+</div>
+ <!-- 近似启-->
+ <div class="advanced-section" id="heuristic">
+ <div class="advanced-header">
+ <div class="advanced-icon heuristic"></div>
+ <div>
+ <div class="advanced-title">近似与启算法</div>
+ <div class="advanced-desc">NP难问题的效求解策略</div>
+</div>
+</div>
+ <div class="warning-badge">⚠ 研究级内</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 模退算？
+ <span class="complexity-badge">启</span>
+</div>
+ <div class="algorithm-desc">物理退过启，通过温度数控制索过，跳输出局部</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 传算法
+ <span class="complexity-badge">启</span>
+</div>
+ <div class="algorithm-desc">模自然选过，通过选交异等操化</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 群优化
+ <span class="complexity-badge">启</span>
+</div>
+ <div class="algorithm-desc">模蚂觅行为，通过信素制寻找优路</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 粒子群优？
+ <span class="complexity-badge">启</span>
+</div>
+ <div class="algorithm-desc">模群觅行为，通过粒子间的寻找全局</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 忌索
+ <span class="complexity-badge">启</span>
+</div>
+ <div class="algorithm-desc">使用忌表免循环索，强局部索能</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 近似算法理论
+ <span class="complexity-badge">近似</span>
+</div>
+ <div class="algorithm-desc">多项时间内给输出近似优解，并明近似比界</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+</div>
+ <div class="research-card">
+ <div class="research-title">研究方向与应</div>
+ <p class="research-desc">
+
+ 启算法广应用于组合优化问题，如旅行商问题车辆路径问题业调度等？
+
+ 研究重点包算法数调优混合启方法以与器学习的结合？
+</p>
+</div>
+</div>
+ <!-- 并行分布-->
+ <div class="advanced-section" id="parallel">
+ <div class="advanced-header">
+ <div class="advanced-icon parallel"></div>
+ <div>
+ <div class="advanced-title">并行与分布算法</div>
+ <div class="advanced-desc">多核与分布环境的算法设计</div>
+</div>
+</div>
+ <div class="warning-badge">⚠ 研究级内</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ MapReduce范
+ <span class="complexity-badge">分布</span>
+</div>
+ <div class="algorithm-desc">大数据处理的标准编模，将计算分为Map和Reduce两个阶段</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 并行排网
+ <span class="complexity-badge">O(logn)</span>
+</div>
+ <div class="algorithm-desc">利用比较器网现高度并行的排，如调排奇归并排序</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 一致性哈？
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">分布系中现载衡和数据定位的算法</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 并行算？
+ <span class="complexity-badge">并行</span>
+</div>
+ <div class="algorithm-desc">并行计算环境求解路径生成树等问题</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Paxos/Raft共识算法
+ <span class="complexity-badge">分布</span>
+</div>
+ <div class="algorithm-desc">分布系中现多节点数据一致性的核心算法</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">研究</span>
+</div>
+</div>
+</div>
+ <div class="research-card">
+ <div class="research-title">研究方向与应</div>
+ <p class="research-desc">
+
+ 并行与分布算法是现代大数据和云计算的础。研究重点包GPU并行计算？
+
+ 分布器学习边缘计算以容错和一致性议设计？
+</p>
+</div>
+</div>
+ <!-- 子算法 -->
+ <div class="advanced-section" id="quantum">
+ <div class="advanced-header">
+ <div class="advanced-icon quantum"></div>
+ <div>
+ <div class="advanced-title">子算法</div>
+ <div class="advanced-desc">利用子学特性行计算的范</div>
+</div>
+</div>
+ <div class="warning-badge">⚠ 前沿研究领</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Shor整数分解算法
+ <span class="complexity-badge">多项时</span>
+</div>
+ <div class="algorithm-desc">子计算上以多项时间分解大整数，RSA加密体系</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">前沿研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Grover索算法
+ <span class="complexity-badge">O(√N)</span>
+</div>
+ <div class="algorithm-desc">无数据库中以平方根复度行索，优于典算</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">前沿研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 子傅里？
+ <span class="complexity-badge">O(logN)</span>
+</div>
+ <div class="algorithm-desc">子版的快傅里换，是许多子算法的核心组</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">前沿研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 子模算法
+ <span class="complexity-badge">子优势</span>
+</div>
+ <div class="algorithm-desc">模子系，料科学和药物设计中应</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">前沿研究</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 子器学习
+ <span class="complexity-badge">研究方向</span>
+</div>
+ <div class="algorithm-desc">将子计算法与器学习结合，探索指数级加</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-research">前沿研究</span>
+</div>
+</div>
+</div>
+ <div class="research-card">
+ <div class="research-title">研究方向与前</div>
+ <p class="research-desc">
+
+ 子计算是计算科学的前沿。子硬件的展，子算法将密学药物现？
+
+ 金建模人工智能等领产命性影响。当前研究重点包子纠错？典混合算法？
+
+ 以用的子优势明？
+</p>
+</div>
+</div>
+ </main>
+</div>
+ <footer style="background: var(--gray-900); color: var(--gray-400); padding: 40px 20px; text-align: center; margin-top: 60px;">
+ <p>&copy; 2026 犀燃. 让算法学习更简单</p>
+ </footer>
+</body>
+</html>
+

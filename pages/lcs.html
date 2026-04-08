@@ -1,0 +1,566 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最长公共子序列 LCS - 动态规划 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.lcs-container { background: var(--gray-900); border-radius: 12px; padding: 30px; min-height: 400px; }
+.string-display { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+.string-label { color: #9ca3af; font-size: 14px; margin-right: 12px; display: flex; align-items: center; }
+.char-box { width: 40px; height: 40px; background: #1f2937; border: 2px solid #374151; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: white; transition: all 0.3s; }
+.char-box.match { background: #22c55e; border-color: #4ade80; }
+.char-box.compare { background: #f59e0b; border-color: #fbbf24; }
+.dp-grid { display: grid; gap: 2px; margin-top: 20px; justify-content: center; }
+.dp-cell { width: 45px; height: 45px; background: #1f2937; border: 1px solid #374151; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #d1d5db; transition: all 0.3s; }
+.dp-cell.header { background: #374151; font-weight: bold; color: white; }
+.dp-cell.active { background: #3b82f6; color: white; transform: scale(1.1); }
+.dp-cell.match { background: #22c55e; color: white; }
+.dp-cell.from-left { background: #8b5cf6; color: white; }
+.dp-cell.from-top { background: #ec4899; color: white; }
+.arrow { font-size: 10px; margin-left: 2px; }
+.lcs-result { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; margin-top: 20px; text-align: center; }
+.lcs-label { color: var(--gray-400); font-size: 14px; margin-bottom: 8px; }
+.lcs-string { font-size: 24px; font-weight: bold; color: #22c55e; font-family: monospace; }
+.legend-lcs { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.input-strings { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.input-strings .input-group { flex: 1; min-width: 200px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="algorithm-map.html">算法全景图</a></li>
+<li><a href="applications.html">应用领域</a></li>
+<li><a href="../index.html#algorithms" class="active">经经典算法</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="paradigm.html">设计范式</a><span>/</span>
+<a href="paradigm.html#dp">动态规划</a><span>/</span>
+<span>最长公共子序列 LCS</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item active">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">最长公共子序列 LCS</h1>
+<p class="algo-subtitle">求解两个序列的最长公共子序列，广泛应用于文本比较和DNA分析</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(mn)</span>
+<span class="badge badge-space">空间: O(mn)</span>
+</div>
+</div>
+<p class="algo-description">
+最长公共子序列（Longest Common Subsequence, LCS）问题是经典的动态规划问题。
+给定两个序列，找出它们最长的公共子序列的长度。子序列不要求连续，但要求相对顺序一致。
+该算法广泛应用于文件差异比较（如Git diff）、DNA序列比对和拼写检查等领域。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">动态规划填表过程</h2>
+<div class="legend-lcs">
+<div class="legend-item">
+<div class="legend-color" style="width: 16px; height: 16px; background: #3b82f6; border-radius: 4px;"></div>
+<span>正在计算</span>
+</div>
+<div class="legend-item">
+<div class="legend-color" style="width: 16px; height: 16px; background: #22c55e; border-radius: 4px;"></div>
+<span>字符匹配</span>
+</div>
+<div class="legend-item">
+<div class="legend-color" style="width: 16px; height: 16px; background: #8b5cf6; border-radius: 4px;"></div>
+<span>来自左边</span>
+</div>
+<div class="legend-item">
+<div class="legend-color" style="width: 16px; height: 16px; background: #ec4899; border-radius: 4px;"></div>
+<span>来自上方</span>
+</div>
+</div>
+</div>
+
+<div class="lcs-container">
+<div class="string-display">
+<span class="string-label">字符串 X:</span>
+<div id="stringX"></div>
+</div>
+<div class="string-display">
+<span class="string-label">字符串 Y:</span>
+<div id="stringY"></div>
+</div>
+<div class="dp-grid" id="dpGrid"></div>
+<div class="lcs-result">
+<div class="lcs-label">最长公共子序列</div>
+<div class="lcs-string" id="lcsResult">-</div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始LCS求解过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<div class="input-strings">
+<div class="input-group">
+<label class="input-label">字符串 X</label>
+<input type="text" class="text-input" id="inputX" value="ABCDGH" maxlength="8">
+</div>
+<div class="input-group">
+<label class="input-label">字符串 Y</label>
+<input type="text" class="text-input" id="inputY" value="AEDFHR" maxlength="8">
+</div>
+</div>
+<div style="display: flex; gap: 12px; margin-top: 12px;">
+<button class="btn btn-secondary" id="btnExample1">示例1</button>
+<button class="btn btn-secondary" id="btnExample2">示例2</button>
+<button class="btn btn-primary" id="btnGenerate" style="margin-left: auto;">生成演示</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def lcs(X, Y):
+    m, n = len(X), len(Y)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if X[i-1] == Y[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+    
+    return dp[m][n]
+</pre>
+</div>
+
+<div class="card">
+<h2 class="card-title">算法详解</h2>
+<div class="explanation-content">
+<h3>状态定义</h3>
+<p>dp[i][j] 表示 X[0..i-1] 和 Y[0..j-1] 的最长公共子序列长度</p>
+<h3>状态转移方程</h3>
+<div style="background: var(--gray-100); padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace;">
+如果 X[i-1] == Y[j-1]:<br>
+&nbsp;&nbsp;dp[i][j] = dp[i-1][j-1] + 1  (字符匹配，长度+1)<br>
+否则:<br>
+&nbsp;&nbsp;dp[i][j] = max(dp[i-1][j], dp[i][j-1])  (取左边或上方的最大值)
+</div>
+<h3>应用场景</h3>
+<p>Git diff 文件差异比较、DNA序列比对、拼写检查、文本相似度计算</p>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def lcs(X, Y):
+    m, n = len(X), len(Y)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if X[i-1] == Y[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+    
+    return dp[m][n]`;
+        } else {
+            block.textContent = `function lcs(X, Y) {
+    const m = X.length, n = Y.length;
+    const dp = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+    
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (X[i-1] === Y[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+            } else {
+                dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+            }
+        }
+    }
+    
+    return dp[m][n];
+}`;
+        }
+    });
+});
+
+class LCSVisualizer {
+    constructor() {
+        this.stringX = 'ABCDGH';
+        this.stringY = 'AEDFHR';
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 500;
+        this.timer = null;
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.stringXContainer = document.getElementById('stringX');
+        this.stringYContainer = document.getElementById('stringY');
+        this.dpGrid = document.getElementById('dpGrid');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+        this.lcsResult = document.getElementById('lcsResult');
+        this.inputX = document.getElementById('inputX');
+        this.inputY = document.getElementById('inputY');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        document.getElementById('btnGenerate').addEventListener('click', () => this.generate());
+        
+        document.getElementById('btnExample1').addEventListener('click', () => {
+            this.inputX.value = 'ABCDGH';
+            this.inputY.value = 'AEDFHR';
+            this.generate();
+        });
+        
+        document.getElementById('btnExample2').addEventListener('click', () => {
+            this.inputX.value = 'AGGTAB';
+            this.inputY.value = 'GXTXAYB';
+            this.generate();
+        });
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) {
+                this.stop();
+                this.play();
+            }
+        });
+    }
+
+    initialize() {
+        this.generateSteps();
+        this.renderStrings();
+        this.render();
+    }
+
+    generate() {
+        this.stringX = this.inputX.value.toUpperCase() || 'ABCD';
+        this.stringY = this.inputY.value.toUpperCase() || 'AEBC';
+        this.stop();
+        this.currentStep = 0;
+        this.generateSteps();
+        this.renderStrings();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const m = this.stringX.length;
+        const n = this.stringY.length;
+        
+        // 初始化DP表
+        const dp = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+        
+        this.steps.push({
+            dp: dp.map(row => [...row]),
+            i: null, j: null,
+            description: '初始化DP表，dp[i][j]表示X[0..i-1]和Y[0..j-1]的LCS长度'
+        });
+
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                const charX = this.stringX[i-1];
+                const charY = this.stringY[j-1];
+                
+                this.steps.push({
+                    dp: dp.map(row => [...row]),
+                    i, j,
+                    charX, charY,
+                    comparing: true,
+                    description: `比较 X[${i-1}]='${charX}' 和 Y[${j-1}]='${charY}'`
+                });
+
+                if (charX === charY) {
+                    dp[i][j] = dp[i-1][j-1] + 1;
+                    this.steps.push({
+                        dp: dp.map(row => [...row]),
+                        i, j,
+                        charX, charY,
+                        match: true,
+                        description: `字符匹配！dp[${i}][${j}] = dp[${i-1}][${j-1}] + 1 = ${dp[i][j]}`
+                    });
+                } else {
+                    dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+                    const from = dp[i-1][j] > dp[i][j-1] ? '上方' : '左边';
+                    this.steps.push({
+                        dp: dp.map(row => [...row]),
+                        i, j,
+                        charX, charY,
+                        fromTop: dp[i-1][j] > dp[i][j-1],
+                        description: `不匹配，取${from}最大值 dp[${i}][${j}] = ${dp[i][j]}`
+                    });
+                }
+            }
+        }
+
+        // 回溯找出LCS
+        const lcs = this.backtrackLCS(dp, m, n);
+        this.steps.push({
+            dp: dp.map(row => [...row]),
+            i: null, j: null,
+            lcs,
+            description: `LCS长度为 ${dp[m][n]}，子序列为 "${lcs}"`
+        });
+    }
+
+    backtrackLCS(dp, m, n) {
+        let i = m, j = n;
+        let result = '';
+        while (i > 0 && j > 0) {
+            if (this.stringX[i-1] === this.stringY[j-1]) {
+                result = this.stringX[i-1] + result;
+                i--; j--;
+            } else if (dp[i-1][j] > dp[i][j-1]) {
+                i--;
+            } else {
+                j--;
+            }
+        }
+        return result;
+    }
+
+    renderStrings() {
+        this.stringXContainer.innerHTML = '';
+        this.stringYContainer.innerHTML = '';
+        
+        this.stringX.split('').forEach((char, index) => {
+            const box = document.createElement('div');
+            box.className = 'char-box';
+            box.id = `char-x-${index}`;
+            box.textContent = char;
+            this.stringXContainer.appendChild(box);
+        });
+        
+        this.stringY.split('').forEach((char, index) => {
+            const box = document.createElement('div');
+            box.className = 'char-box';
+            box.id = `char-y-${index}`;
+            box.textContent = char;
+            this.stringYContainer.appendChild(box);
+        });
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        // 渲染DP表
+        this.dpGrid.innerHTML = '';
+        const m = this.stringX.length;
+        const n = this.stringY.length;
+        this.dpGrid.style.gridTemplateColumns = `repeat(${n + 2}, 45px)`;
+        
+        // 表头
+        this.dpGrid.appendChild(this.createCell('', 'header'));
+        this.dpGrid.appendChild(this.createCell('ε', 'header'));
+        this.stringY.split('').forEach(char => {
+            this.dpGrid.appendChild(this.createCell(char, 'header'));
+        });
+        
+        // 数据行
+        for (let i = 0; i <= m; i++) {
+            if (i === 0) {
+                this.dpGrid.appendChild(this.createCell('ε', 'header'));
+            } else {
+                this.dpGrid.appendChild(this.createCell(this.stringX[i-1], 'header'));
+            }
+            for (let j = 0; j <= n; j++) {
+                let cellClass = '';
+                if (step.i === i && step.j === j) {
+                    cellClass = 'active';
+                } else if (step.match && step.i === i && step.j === j) {
+                    cellClass = 'match';
+                } else if (step.fromTop !== undefined && step.i === i && step.j === j) {
+                    cellClass = step.fromTop ? 'from-top' : 'from-left';
+                }
+                this.dpGrid.appendChild(this.createCell(step.dp[i][j], cellClass));
+            }
+        }
+
+        // 高亮当前比较的字符
+        document.querySelectorAll('.char-box').forEach(box => box.classList.remove('compare', 'match'));
+        if (step.comparing || step.match) {
+            const xBox = document.getElementById(`char-x-${step.i-1}`);
+            const yBox = document.getElementById(`char-y-${step.j-1}`);
+            if (xBox) xBox.classList.add(step.match ? 'match' : 'compare');
+            if (yBox) yBox.classList.add(step.match ? 'match' : 'compare');
+        }
+
+        // 显示LCS结果
+        if (step.lcs) {
+            this.lcsResult.textContent = step.lcs;
+        } else if (this.currentStep < this.steps.length - 1) {
+            this.lcsResult.textContent = '-';
+        }
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description;
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    createCell(content, className) {
+        const cell = document.createElement('div');
+        cell.className = 'dp-cell' + (className ? ' ' + className : '');
+        cell.textContent = content;
+        return cell;
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.lcsResult.textContent = '-';
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new LCSVisualizer();
+</script>
+</body>
+</html>

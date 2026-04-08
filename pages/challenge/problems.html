@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算法题库 - 犀燃闯关</title>
+    <link rel="stylesheet" href="../../css/challenge/challenge.css">
+    <style>
+        /* 页面标题 */
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title-icon {
+            font-size: 36px;
+        }
+
+        /* 统计卡片网格 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            background: rgba(255,255,255,0.05);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.total {
+            color: var(--text-primary);
+        }
+
+        .stat-value.solved {
+            color: var(--success-green);
+        }
+
+        .stat-value.easy {
+            color: var(--difficulty-easy);
+        }
+
+        .stat-value.medium {
+            color: var(--difficulty-medium);
+        }
+
+        .stat-value.hard {
+            color: var(--difficulty-hard);
+        }
+
+        .stat-value.expert {
+            color: var(--difficulty-expert);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* 算法标签云 */
+        .tag-cloud-section {
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tag-cloud-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-cloud {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag-cloud-item {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tag-cloud-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--level-purple);
+            color: var(--text-primary);
+        }
+
+        .tag-cloud-item.active {
+            background: var(--level-purple);
+            border-color: var(--level-purple);
+            color: white;
+        }
+
+        .tag-cloud-item .tag-count {
+            font-size: 11px;
+            padding: 2px 6px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+        }
+
+        /* 筛选栏 */
+        .filter-bar-custom {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--level-purple);
+        }
+
+        .filter-select-custom {
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            padding: 10px 16px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .view-btn:hover {
+            border-color: var(--level-purple);
+            color: var(--text-primary);
+        }
+
+        .view-btn.active {
+            background: var(--level-purple);
+            border-color: var(--level-purple);
+            color: white;
+        }
+
+        /* 题目网格视图 */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--difficulty-easy);
+        }
+
+        .problem-card[data-difficulty="medium"]::before {
+            background: var(--difficulty-medium);
+        }
+
+        .problem-card[data-difficulty="hard"]::before {
+            background: var(--difficulty-hard);
+        }
+
+        .problem-card[data-difficulty="expert"]::before {
+            background: var(--difficulty-expert);
+        }
+
+        .problem-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .problem-card.solved {
+            opacity: 0.85;
+        }
+
+        .problem-card.solved::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            background: var(--success-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-right: 30px;
+        }
+
+        .problem-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .problem-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .difficulty {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .difficulty.easy {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--difficulty-easy);
+        }
+
+        .difficulty.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--difficulty-medium);
+        }
+
+        .difficulty.hard {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--difficulty-hard);
+        }
+
+        .difficulty.expert {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--difficulty-expert);
+        }
+
+        .poj-badge {
+            padding: 3px 8px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 4px;
+            font-size: 11px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .problem-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            padding: 3px 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .problem-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .problem-xp {
+            color: var(--xp-gold);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .pass-rate {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .pass-rate.high {
+            color: var(--success-green);
+        }
+
+        .pass-rate.medium {
+            color: var(--difficulty-medium);
+        }
+
+        .pass-rate.low {
+            color: var(--difficulty-hard);
+        }
+
+        /* 题目列表视图 */
+        .problem-list-view {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .problem-list-header {
+            display: grid;
+            grid-template-columns: 60px 2fr 100px 1fr 80px 100px 80px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.03);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .problem-list-item {
+            display: grid;
+            grid-template-columns: 60px 2fr 100px 1fr 80px 100px 80px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .problem-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .problem-list-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .problem-list-item.solved {
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        .status-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .status-icon.solved {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .status-icon.unsolved {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--border-color);
+        }
+
+        .problem-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .problem-name:hover {
+            color: var(--xp-gold);
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+            margin-bottom: 40px;
+        }
+
+        .page-btn {
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .page-btn:hover {
+            border-color: var(--level-purple);
+            color: var(--text-primary);
+        }
+
+        .page-btn.active {
+            background: var(--level-purple);
+            border-color: var(--level-purple);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .problem-list-header {
+                display: none;
+            }
+
+            .problem-list-item {
+                grid-template-columns: 40px 1fr;
+                gap: 12px;
+            }
+
+            .problem-list-item > div:nth-child(3),
+            .problem-list-item > div:nth-child(4),
+            .problem-list-item > div:nth-child(5),
+            .problem-list-item > div:nth-child(6),
+            .problem-list-item > div:nth-child(7) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="challenge-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">犀燃闯关</span>
+           </a>
+            <div class="nav-center">
+                <a href="index.html" class="nav-link">🎮 首页</a>
+                <a href="level-map.html" class="nav-link">🗺️ 关卡地图</a>
+                <a href="problems.html" class="nav-link active">📋 题库</a>
+                <a href="leaderboard.html" class="nav-link">🏆 排行</a>
+                <a href="daily.html" class="nav-link">📅 每日</a>
+           </div>
+            <div class="nav-stats">
+                <div class="stat-item xp">
+                    <span>💎</span>
+                    <span class="nav-xp">0</span>
+               </div>
+                <div class="stat-item streak">
+                    <span>🔥</span>
+                    <span class="nav-streak">0</span>
+               </div>
+                <div class="user-avatar" onclick="location.href='profile.html'">
+                    <span id="navAvatar">👤</span>
+               </div>
+           </div>
+       </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="challenge-container">
+        <!-- 页面标题 -->
+        <h1 class="page-title">
+            <span class="page-title-icon">📚</span>
+            算法题库
+       </h1>
+
+        <!-- 统计概览 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value total" id="totalCount">0</div>
+                <div class="stat-label">总题数</div>
+           </div>
+            <div class="stat-card">
+                <div class="stat-value solved" id="solvedCount">0</div>
+                <div class="stat-label">已解决</div>
+           </div>
+            <div class="stat-card">
+                <div class="stat-value easy" id="easyCount">0</div>
+                <div class="stat-label">简单题</div>
+           </div>
+            <div class="stat-card">
+                <div class="stat-value medium" id="mediumCount">0</div>
+                <div class="stat-label">中等题</div>
+           </div>
+            <div class="stat-card">
+                <div class="stat-value hard" id="hardCount">0</div>
+                <div class="stat-label">困难题</div>
+           </div>
+            <div class="stat-card">
+                <div class="stat-value expert" id="expertCount">0</div>
+                <div class="stat-label">专家题</div>
+           </div>
+       </div>
+
+        <!-- 算法标签云 -->
+        <div class="tag-cloud-section">
+            <div class="tag-cloud-title">🏷️ 算法标签筛选</div>
+            <div class="tag-cloud" id="tagCloud">
+                <!-- 动态生成 -->
+           </div>
+       </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar-custom">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索题目名称或标签..." oninput="filterProblems()">
+            <select class="filter-select-custom" id="difficultyFilter" onchange="filterProblems()">
+                <option value="">全部难度</option>
+                <option value="easy">简单</option>
+                <option value="medium">中等</option>
+                <option value="hard">困难</option>
+                <option value="expert">专家</option>
+            </select>
+            <select class="filter-select-custom" id="statusFilter" onchange="filterProblems()">
+                <option value="">全部状态</option>
+                <option value="solved">已解决</option>
+                <option value="unsolved">未解决</option>
+            </select>
+            <select class="filter-select-custom" id="sourceFilter" onchange="filterProblems()">
+                <option value="">全部来源</option>
+                <option value="local">系统题目</option>
+                <option value="poj">POJ题目</option>
+            </select>
+            <select class="filter-select-custom" id="chapterFilter" onchange="filterProblems()">
+                <option value="">全部章节</option>
+            </select>
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="setView('grid')">🔲 卡片</button>
+                <button class="view-btn" onclick="setView('list')">☰ 列表</button>
+           </div>
+       </div>
+
+        <!-- 题目列表 - 卡片视图 -->
+        <div id="gridView" class="problem-grid">
+            <!-- 动态生成 -->
+       </div>
+
+        <!-- 题目列表 - 列表视图 -->
+        <div id="listView" class="problem-list-view" style="display: none;">
+            <div class="problem-list-header">
+                <div>状态</div>
+                <div>题目</div>
+                <div>难度</div>
+                <div>标签</div>
+                <div>XP奖励</div>
+                <div>通过率</div>
+                <div>来源</div>
+           </div>
+            <div id="listContainer">
+                <!-- 动态生成 -->
+           </div>
+       </div>
+
+        <!-- 分页 -->
+        <div class="pagination" id="pagination">
+            <!-- 动态生成 -->
+       </div>
+   </div>
+
+    <script src="../../js/challenge/user-system.js"></script>
+    <script src="../../data/problems.js"></script>
+    <script src="../../data/poj_problems.js"></script>
+    <script src="../../data/poj_problems_extended.js"></script>
+    <script src="../../js/challenge/merge-poj.js"></script>
+    <script>
+        let allProblems = [];
+        let filteredProblems = [];
+        let currentView = 'grid';
+        let currentPage = 1;
+        let selectedTags = [];
+        const itemsPerPage = 12;
+
+        // 常见算法标签
+        const commonTags = [
+            { name: '数组', icon: '📊' },
+            { name: '字符串', icon: '📝' },
+            { name: '动态规划', icon: '🎯' },
+            { name: '图论', icon: '🕸️' },
+            { name: '数学', icon: '🔢' },
+            { name: '贪心', icon: '💰' },
+            { name: '搜索', icon: '🔍' },
+            { name: '数据结构', icon: '📦' },
+            { name: '排序', icon: '📈' },
+            { name: '树', icon: '🌲' },
+            { name: '递归', icon: '🔄' },
+            { name: '二分', icon: '✂️' },
+            { name: '链表', icon: '🔗' },
+            { name: '栈', icon: '🥞' },
+            { name: '队列', icon: '🚶' },
+            { name: '哈希表', icon: '🔐' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 等待POJ数据合并完成
+            setTimeout(() => {
+                initProblemsPage();
+            }, 200);
+        });
+
+        function initProblemsPage() {
+            allProblems = getAllProblems();
+            filteredProblems = [...allProblems];
+            
+            console.log(`📚 题库加载完成: 共 ${allProblems.length} 道题目`);
+            
+            // 填充章节选择器
+            populateChapterFilter();
+            
+            // 生成标签云
+            generateTagCloud();
+            
+            // 更新统计
+            updateStats();
+            
+            // 渲染题目
+            renderProblems();
+            
+            // 更新导航显示
+            if (typeof userSystem !== 'undefined') {
+                userSystem.updateNavDisplay();
+            }
+        }
+
+        function populateChapterFilter() {
+            const chapterFilter = document.getElementById('chapterFilter');
+            const chapters = [...new Set(allProblems.map(p => p.chapterTitle).filter(Boolean))];
+            chapters.forEach(chapter => {
+                const option = document.createElement('option');
+                option.value = chapter;
+                option.textContent = chapter;
+                chapterFilter.appendChild(option);
+            });
+        }
+
+        function generateTagCloud() {
+            const tagCloud = document.getElementById('tagCloud');
+            
+            // 统计每个标签的题目数量
+            const tagCounts = {};
+            allProblems.forEach(p => {
+                if (p.tags) {
+                    p.tags.forEach(tag => {
+                        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+                    });
+                }
+            });
+            
+            // 生成标签云
+            tagCloud.innerHTML = commonTags.map(tag => {
+                const count = tagCounts[tag.name] || 0;
+                return `
+                    <div class="tag-cloud-item ${selectedTags.includes(tag.name) ? 'active' : ''}" 
+                         onclick="toggleTag('${tag.name}')">
+                        <span>${tag.icon}</span>
+                        <span>${tag.name}</span>
+                        <span class="tag-count">${count}</span>
+                   </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTag(tagName) {
+            const index = selectedTags.indexOf(tagName);
+            if (index > -1) {
+                selectedTags.splice(index, 1);
+            } else {
+                selectedTags.push(tagName);
+            }
+            generateTagCloud();
+            filterProblems();
+        }
+
+        function updateStats() {
+            const user = typeof userSystem !== 'undefined' ? userSystem.getUser() : { solvedProblems: [] };
+            const solvedIds = user.solvedProblems || [];
+            
+            // 总题数
+            document.getElementById('totalCount').textContent = allProblems.length;
+            
+            // 已解决
+            document.getElementById('solvedCount').textContent = solvedIds.length;
+            
+            // 各难度统计（按已解决）
+            let easy = 0, medium = 0, hard = 0, expert = 0;
+            solvedIds.forEach(id => {
+                const p = allProblems.find(prob => prob.id === id);
+                if (p) {
+                    switch(p.difficulty) {
+                        case 'easy': easy++; break;
+                        case 'medium': medium++; break;
+                        case 'hard': hard++; break;
+                        case 'expert': expert++; break;
+                    }
+                }
+            });
+            
+            document.getElementById('easyCount').textContent = easy;
+            document.getElementById('mediumCount').textContent = medium;
+            document.getElementById('hardCount').textContent = hard;
+            document.getElementById('expertCount').textContent = expert;
+        }
+
+        function filterProblems() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const difficulty = document.getElementById('difficultyFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const chapter = document.getElementById('chapterFilter').value;
+            const source = document.getElementById('sourceFilter').value;
+            const user = typeof userSystem !== 'undefined' ? userSystem.getUser() : { solvedProblems: [] };
+            const solvedIds = user.solvedProblems || [];
+            
+            filteredProblems = allProblems.filter(p => {
+                // 搜索过滤
+                if (search && !p.title.toLowerCase().includes(search) && 
+                    !p.tags.some(t => t.toLowerCase().includes(search))) {
+                    return false;
+                }
+                
+                // 标签过滤
+                if (selectedTags.length > 0 && !selectedTags.some(tag => p.tags.includes(tag))) {
+                    return false;
+                }
+                
+                // 难度过滤
+                if (difficulty && p.difficulty !== difficulty) {
+                    return false;
+                }
+                
+                // 状态过滤
+                if (status === 'solved' && !solvedIds.includes(p.id)) {
+                    return false;
+                }
+                if (status === 'unsolved' && solvedIds.includes(p.id)) {
+                    return false;
+                }
+                
+                // 章节过滤
+                if (chapter && p.chapterTitle !== chapter) {
+                    return false;
+                }
+                
+                // 来源过滤
+                if (source === 'poj' && !p.isPOJ) {
+                    return false;
+                }
+                if (source === 'local' && p.isPOJ) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            currentPage = 1;
+            renderProblems();
+        }
+
+        function setView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (view === 'grid') {
+                document.getElementById('gridView').style.display = 'grid';
+                document.getElementById('listView').style.display = 'none';
+            } else {
+                document.getElementById('gridView').style.display = 'none';
+                document.getElementById('listView').style.display = 'block';
+            }
+            renderProblems();
+        }
+
+        function renderProblems() {
+            const user = typeof userSystem !== 'undefined' ? userSystem.getUser() : { solvedProblems: [] };
+            const solvedIds = user.solvedProblems || [];
+            
+            // 分页
+            const totalPages = Math.ceil(filteredProblems.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageProblems = filteredProblems.slice(start, end);
+            
+            // 渲染卡片视图
+            const gridContainer = document.getElementById('gridView');
+            gridContainer.innerHTML = pageProblems.map(p => {
+                const isSolved = solvedIds.includes(p.id);
+                const passRate = p.passRate || Math.floor(Math.random() * 40 + 40); // 模拟通过率
+                const passRateClass = passRate >= 60 ? 'high' : passRate >= 30 ? 'medium' : 'low';
+                
+                return `
+                    <div class="problem-card ${isSolved ? 'solved' : ''}" 
+                         data-difficulty="${p.difficulty}" 
+                         onclick="location.href='problem.html?id=${p.id}'">
+                        <div class="problem-header">
+                            <div class="problem-title">${p.title}</div>
+                       </div>
+                        <div class="problem-meta">
+                            <span class="difficulty ${p.difficulty}">${getDifficultyText(p.difficulty)}</span>
+                            ${p.isPOJ ? `<span class="poj-badge">POJ ${p.pojId}</span>` : ''}
+                       </div>
+                        <div class="problem-tags">
+                            ${p.tags.slice(0, 4).map(t => `<span class="tag">${t}</span>`).join('')}
+                            ${p.tags.length > 4 ? `<span class="tag">+${p.tags.length - 4}</span>` : ''}
+                       </div>
+                        <div class="problem-stats">
+                            <span class="problem-xp">+${p.xp} XP</span>
+                            <span class="pass-rate ${passRateClass}">${passRate}% 通过率</span>
+                       </div>
+                   </div>
+                `;
+            }).join('');
+            
+            // 渲染列表视图
+            const listContainer = document.getElementById('listContainer');
+            listContainer.innerHTML = pageProblems.map(p => {
+                const isSolved = solvedIds.includes(p.id);
+                const passRate = p.passRate || Math.floor(Math.random() * 40 + 40);
+                const passRateClass = passRate >= 60 ? 'high' : passRate >= 30 ? 'medium' : 'low';
+                
+                return `
+                    <div class="problem-list-item ${isSolved ? 'solved' : ''}" 
+                         onclick="location.href='problem.html?id=${p.id}'">
+                        <div>
+                            <div class="status-icon ${isSolved ? 'solved' : 'unsolved'}">
+                                ${isSolved ? '✓' : ''}
+                           </div>
+                       </div>
+                        <div class="problem-name">
+                            ${p.title}
+                            ${p.isPOJ ? `<span class="poj-badge">POJ ${p.pojId}</span>` : ''}
+                       </div>
+                        <div>
+                            <span class="difficulty ${p.difficulty}">${getDifficultyText(p.difficulty)}</span>
+                       </div>
+                        <div>${p.tags.slice(0, 2).join(', ')}${p.tags.length > 2 ? '...' : ''}</div>
+                        <div style="color: var(--xp-gold); font-weight: 600;">+${p.xp}</div>
+                        <div class="pass-rate ${passRateClass}">${passRate}%</div>
+                        <div style="color: var(--text-secondary); font-size: 13px;">
+                            ${p.isPOJ ? 'POJ' : '系统'}
+                       </div>
+                   </div>
+                `;
+            }).join('');
+            
+            // 渲染分页
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const container = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // 上一页
+            html += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">上一页</button>`;
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span style="color: var(--text-secondary); padding: 10px;">...</span>`;
+                }
+            }
+            
+            // 下一页
+            html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">下一页</button>`;
+            
+            container.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderProblems();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getDifficultyText(difficulty) {
+            const map = {
+                'easy': '简单',
+                'medium': '中等',
+                'hard': '困难',
+                'expert': '专家'
+            };
+            return map[difficulty] || difficulty;
+        }
+    </script>
+</body>
+</html>

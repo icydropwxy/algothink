@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排行榜 - 犀燃闯关</title>
+    <link rel="stylesheet" href="../../css/challenge/challenge.css">
+    <style>
+        .leaderboard-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 4px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+        }
+        .leaderboard-tab {
+            flex: 1;
+            padding: 12px 24px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .leaderboard-tab:hover {
+            color: var(--text-primary);
+        }
+        .leaderboard-tab.active {
+            background: var(--level-purple);
+            color: white;
+        }
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 20px;
+            padding: 40px;
+            margin-bottom: 32px;
+        }
+        .podium-item {
+            text-align: center;
+            position: relative;
+        }
+        .podium-item.first { order: 2; }
+        .podium-item.second { order: 1; }
+        .podium-item.third { order: 3; }
+        .podium-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 12px;
+            border: 4px solid;
+        }
+        .podium-item.first .podium-avatar {
+            width: 100px;
+            height: 100px;
+            font-size: 48px;
+            background: linear-gradient(135deg, #ffd700, #ffed4a);
+            border-color: #ffd700;
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.4);
+        }
+        .podium-item.second .podium-avatar {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            border-color: #c0c0c0;
+            box-shadow: 0 8px 30px rgba(192, 192, 192, 0.4);
+        }
+        .podium-item.third .podium-avatar {
+            background: linear-gradient(135deg, #cd7f32, #daa520);
+            border-color: #cd7f32;
+            box-shadow: 0 8px 30px rgba(205, 127, 50, 0.4);
+        }
+        .podium-rank {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .podium-item.first .podium-rank {
+            background: #ffd700;
+            color: #1a1a1a;
+        }
+        .podium-item.second .podium-rank {
+            background: #c0c0c0;
+            color: #1a1a1a;
+        }
+        .podium-item.third .podium-rank {
+            background: #cd7f32;
+            color: white;
+        }
+        .podium-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .podium-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--xp-gold);
+        }
+        .podium-base {
+            width: 120px;
+            height: 40px;
+            margin-top: 16px;
+            border-radius: 8px 8px 0 0;
+        }
+        .podium-item.first .podium-base {
+            width: 140px;
+            height: 60px;
+            background: linear-gradient(180deg, #ffd700, #b8860b);
+        }
+        .podium-item.second .podium-base {
+            background: linear-gradient(180deg, #c0c0c0, #808080);
+        }
+        .podium-item.third .podium-base {
+            background: linear-gradient(180deg, #cd7f32, #8b4513);
+        }
+        .leaderboard-table-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+        .leaderboard-table th {
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        .leaderboard-table tr {
+            border-top: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+        .leaderboard-table tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+        .leaderboard-table tr.current-user {
+            background: rgba(139, 92, 246, 0.1);
+        }
+        .rank-cell {
+            width: 60px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .rank-1 { color: #ffd700; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--level-purple), #6366f1);
+        }
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .user-name {
+            font-weight: 600;
+        }
+        .user-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .score-cell {
+            font-weight: bold;
+            color: var(--xp-gold);
+        }
+        .level-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .level-badge-small {
+            padding: 4px 10px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--level-purple-light);
+        }
+        .trend {
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .trend.up {
+            color: var(--success-green);
+            background: rgba(34, 197, 94, 0.1);
+        }
+        .trend.down {
+            color: var(--boss-red);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-secondary);
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏-->
+    <nav class="challenge-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">犀燃闯关</span>
+           </a>
+            <div class="nav-center">
+                <a href="index.html" class="nav-link">🎮 首页</a>
+                <a href="level-map.html" class="nav-link">🗺️ 关卡地图</a>
+                <a href="problems.html" class="nav-link">📋 题库</a>
+                <a href="leaderboard.html" class="nav-link active">🏆 排行</a>
+                <a href="daily.html" class="nav-link">📅 日常</a>
+           </div>
+            <div class="nav-stats">
+                <div class="stat-item xp">
+                    <span>💎</span>
+                    <span class="nav-xp">0</span>
+               </div>
+                <div class="stat-item streak">
+                    <span>🔥</span>
+                    <span class="nav-streak">0</span>
+               </div>
+                <div class="user-avatar" onclick="location.href='profile.html'">
+                    <span id="navAvatar">👤</span>
+               </div>
+           </div>
+       </div>
+    </nav>
+    <!-- 主内容区 -->
+    <div class="challenge-container">
+        <div class="card" style="text-align: center; margin-bottom: 24px;">
+            <h1 style="font-size: 28px; margin-bottom: 8px;">🏆 全站排行榜</h1>
+            <p style="color: var(--text-secondary);">查看你在所有学习者中的排名</p>
+       </div>
+        <!-- 标签切换 -->
+        <div class="leaderboard-tabs">
+            <div class="leaderboard-tab active" onclick="switchTab('total')">📊 总榜</div>
+            <div class="leaderboard-tab" onclick="switchTab('weekly')">📅 周榜</div>
+            <div class="leaderboard-tab" onclick="switchTab('monthly')">📈 月榜</div>
+            <div class="leaderboard-tab" onclick="switchTab('problems')">📝 解题数</div>
+       </div>
+        <!-- 领奖台-->
+        <div class="podium" id="podium">
+            <!-- 动态生成-->
+       </div>
+        <!-- 排行榜表格-->
+        <div class="leaderboard-table-container">
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>用户</th>
+                        <th>等级</th>
+                        <th>解题数</th>
+                        <th>连续打卡</th>
+                        <th>总分</th>
+                        <th>趋势</th>
+                   </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- 动态生成-->
+                </tbody>
+            </table>
+       </div>
+   </div>
+    <script src="../../js/challenge/user-system.js"></script>
+    <script>
+        let currentTab = 'total';
+        let leaderboardData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟执行以确保POJ数据加载完成
+            setTimeout(() => {
+                initLeaderboard();
+            }, 200);
+        });
+
+        function initLeaderboard() {
+            generateMockData();
+            renderLeaderboard();
+            userSystem.updateNavDisplay();
+        }
+
+        function generateMockData() {
+            const currentUser = userSystem.getUser();
+            // 生成模拟用户数据
+            const mockUsers = [
+                { name: '算法大师', level: 45, xp: 12500, solved: 89, streak: 56, title: '问题解决者' },
+                { name: 'CodeMaster', level: 42, xp: 11800, solved: 82, streak: 43, title: '问题解决者' },
+                { name: '编程狂人', level: 38, xp: 10500, solved: 76, streak: 38, title: '逻辑思考者' },
+                { name: 'Debug达人', level: 35, xp: 9200, solved: 68, streak: 31, title: '逻辑思考者' },
+                { name: '算法能手', level: 28, xp: 7800, solved: 55, streak: 24, title: '算法新星' },
+                { name: '代码小白', level: 25, xp: 6500, solved: 48, streak: 18, title: '算法新星' },
+                { name: '学习达人', level: 22, xp: 5800, solved: 42, streak: 21, title: '代码学徒' },
+                { name: '勤学学子', level: 18, xp: 4200, solved: 35, streak: 15, title: '代码学徒' },
+                { name: '努力学员', level: 15, xp: 3200, solved: 28, streak: 12, title: '代码学徒' },
+                { name: '编程新手', level: 12, xp: 2500, solved: 22, streak: 8, title: '编程小白' },
+            ];
+            // 添加当前用户
+            const userEntry = {
+                name: currentUser.username,
+                level: currentUser.level || 1,
+                xp: currentUser.xp,
+                solved: currentUser.totalSolved,
+                streak: currentUser.streakDays,
+                title: currentUser.title || '编程小白',
+                isCurrentUser: true
+            };
+            // 合并并排序
+            leaderboardData = [...mockUsers, userEntry];
+            // 根据不同榜单排序
+            sortLeaderboard();
+        }
+
+        function sortLeaderboard() {
+            switch(currentTab) {
+                case 'total':
+                    leaderboardData.sort((a, b) => b.xp - a.xp);
+                    break;
+                case 'weekly':
+                    // 模拟周榜数据
+                    leaderboardData.sort((a, b) => (b.xp * 0.3 + b.solved * 10) - (a.xp * 0.3 + a.solved * 10));
+                    break;
+                case 'monthly':
+                    leaderboardData.sort((a, b) => (b.xp * 0.5) - (a.xp * 0.5));
+                    break;
+                case 'problems':
+                    leaderboardData.sort((a, b) => b.solved - a.solved);
+                    break;
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.leaderboard-tab').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            sortLeaderboard();
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            // 渲染领奖台（前三名）
+            const podium = document.getElementById('podium');
+            const top3 = leaderboardData.slice(0, 3);
+            podium.innerHTML = [
+                { user: top3[1], rank: 2, class: 'second' },
+                { user: top3[0], rank: 1, class: 'first' },
+                { user: top3[2], rank: 3, class: 'third' }
+            ].map(({ user, rank, class: className }) => `
+                <div class="podium-item ${className}">
+                    <div class="podium-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                    <div class="podium-rank">${rank}</div>
+                    <div class="podium-name">${user.name}</div>
+                    <div class="podium-score">${currentTab === 'problems' ? user.solved : user.xp}</div>
+                    <div class="podium-base"></div>
+               </div>
+            `).join('');
+            // 渲染表格
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = leaderboardData.map((user, index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                const isCurrentUser = user.isCurrentUser;
+                const trend = Math.random() > 0.5 ? 'up' : 'down';
+                const trendValue = Math.floor(Math.random() * 5) + 1;
+                return `
+                    <tr class="${isCurrentUser ? 'current-user' : ''}">
+                        <td class="rank-cell ${rankClass}">${rank}</td>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-small">${user.name.charAt(0).toUpperCase()}</div>
+                                <div class="user-info">
+                                    <div class="user-name">${user.name} ${isCurrentUser ? '(你)' : ''}</div>
+                                    <div class="user-title">${user.title}</div>
+                               </div>
+                           </div>
+                       </td>
+                        <td>
+                            <div class="level-cell">
+                                <span class="level-badge-small">Lv.${user.level}</span>
+                           </div>
+                       </td>
+                        <td>${user.solved}</td>
+                        <td>${user.streak}</td>
+                        <td class="score-cell">${currentTab === 'problems' ? user.solved : user.xp}</td>
+                        <td>
+                            <span class="trend ${trend}">
+                                ${trend === 'up' ? '↑' : '↓'} ${trendValue}
+                           </span>
+                       </td>
+                   </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

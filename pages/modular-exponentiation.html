@@ -1,0 +1,760 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>快速模幂运算法| 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .mod-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 400px;
+
+ }
+
+ .formula-display {
+
+ background: rgba(59, 130, 246, 0.1);
+
+ border: 2px solid rgba(59, 130, 246, 0.3);
+
+ border-radius: 16px;
+
+ padding: 30px;
+
+ text-align: center;
+
+ margin-bottom: 24px;
+
+ }
+
+ .formula-main {
+
+ font-size: 32px;
+
+ font-weight: bold;
+
+ color: white;
+
+ margin-bottom: 12px;
+
+ }
+
+ .formula-sub {
+
+ font-size: 16px;
+
+ color: #9ca3af;
+
+ }
+
+ .calculation-steps {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin: 24px 0;
+
+ }
+
+ .step-row {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 16px;
+
+ padding: 12px 0;
+
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+
+ }
+
+ .step-row:last-child {
+
+ border-bottom: none;
+
+ }
+
+ .step-bit {
+
+ width: 40px;
+
+ height: 40px;
+
+ border-radius: 8px;
+
+ background: #1f2937;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-weight: bold;
+
+ color: white;
+
+ flex-shrink: 0;
+
+ }
+
+ .step-bit.active {
+
+ background: #22c55e;
+
+ }
+
+ .step-calc {
+
+ flex: 1;
+
+ font-family: 'Courier New', monospace;
+
+ font-size: 14px;
+
+ color: #d1d5db;
+
+ }
+
+ .step-result {
+
+ font-weight: bold;
+
+ color: #f59e0b;
+
+ min-width: 60px;
+
+ text-align: right;
+
+ }
+
+ .binary-display {
+
+ display: flex;
+
+ gap: 8px;
+
+ justify-content: center;
+
+ margin: 20px 0;
+
+ }
+
+ .binary-bit {
+
+ width: 45px;
+
+ height: 45px;
+
+ background: #1f2937;
+
+ border: 2px solid #374151;
+
+ border-radius: 8px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 18px;
+
+ font-weight: bold;
+
+ color: white;
+
+ transition: all 0.3s;
+
+ }
+
+ .binary-bit.active {
+
+ background: #3b82f6;
+
+ border-color: #60a5fa;
+
+ }
+
+ .binary-bit.current {
+
+ background: #f59e0b;
+
+ border-color: #fbbf24;
+
+ transform: scale(1.1);
+
+ }
+
+ .input-grid {
+
+ display: grid;
+
+ grid-template-columns: repeat(3, 1fr);
+
+ gap: 16px;
+
+ margin: 24px 0;
+
+ }
+
+ .input-group {
+
+ text-align: center;
+
+ }
+
+ .input-label {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 8px;
+
+ }
+
+ .input-value {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: white;
+
+ }
+
+ .app-grid {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .app-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .app-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .app-desc {
+
+ font-size: 13px;
+
+ color: var(--gray-600);
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="domain.html">问题领域</a>
+ <span>/</span>
+ <span>快速模幂运算法</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">问题领域</div>
+ <a href="domain.html" class="algo-item">问题领域概览</a>
+ <a href="gcd.html" class="algo-item">数论与组合</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">快速模幂运算法</h1>
+ <p class="algo-subtitle">高效计算大数幂模 - 密码学基础算法</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(log e)</span>
+ <span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 快速模幂运算法（Modular Exponentiation）用于高效计？a^e mod m
+
+ 其中a是底数，e是指数，m是模数。这是密码学中重要的基础算法之一
+
+ RSA加密Diffie-Hellman密钥交换等算法都依赖它。通过"平方-乘算法
+
+ 将指数视为二进制数，从高位到低位处理，把O(e)的复杂度降到O(log e)
+
+ 可以轻松处理指数达到10^9甚至大的情况？
+</p>
+</div>
+ <!-- 可视化演示-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">快速幂算法演示</h2>
+</div>
+ <div class="mod-container">
+ <div class="formula-display">
+ <div class="formula-main" id="formulaDisplay">3^13 mod 7 =</div>
+ <div class="formula-sub">计算 3 13 次方？7 的</div>
+</div>
+ <div class="input-section">
+ <div class="input-row" style="justify-content: center; gap: 24px;">
+ <div class="input-group">
+ <div class="input-label">底数 a</div>
+ <input type="number" class="text-input" id="baseInput" value="3" style="width: 80px; text-align: center;">
+</div>
+ <div class="input-group">
+ <div class="input-label">指数 e</div>
+ <input type="number" class="text-input" id="expInput" value="13" style="width: 80px; text-align: center;">
+</div>
+ <div class="input-group">
+ <div class="input-label">模数 m</div>
+ <input type="number" class="text-input" id="modInput" value="7" style="width: 80px; text-align: center;">
+</div>
+</div>
+ <div class="input-row" style="justify-content: center; margin-top: 16px;">
+ <button class="btn btn-primary" id="btnCalculate">▶ 计算</button>
+</div>
+</div>
+ <div style="text-align: center; margin: 20px 0;">
+ <div style="color: var(--gray-400); font-size: 14px; margin-bottom: 8px;">
+
+ 指数的二进制表示
+</div>
+ <div class="binary-display" id="binaryDisplay"></div>
+</div>
+ <div class="calculation-steps" id="calcSteps">
+ <div style="color: var(--gray-500); text-align: center; padding: 20px;">
+
+ 点击"计算"查看快速模幂算法的详细步骤
+</div>
+</div>
+ <div class="result-display" id="resultDisplay" style="display: none;">
+ <div style="font-size: 14px; color: #22c55e; margin-bottom: 8px;">计算结果</div>
+ <div style="font-size: 36px; font-weight: bold; color: #22c55e;" id="finalResult"></div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">输入数值并点击计算，快速模幂算法的执行过程</div>
+</div>
+ <!-- 实际应用 -->
+ <div class="card">
+ <h2 class="card-title">实际应用场景</h2>
+ <div class="app-grid">
+ <div class="app-card">
+ <div class="app-title">RSA加密算法</div>
+ <div class="app-desc">
+
+ RSA的核心操作是计算大数的幂模，快速模幂使得RSA加密/解密
+
+ 计算上行？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">Diffie-Hellman密钥交换</div>
+ <div class="app-desc">
+
+ 安全地共享密钥，依赖模幂运算的单向性保证了安全性？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">伪数生成</div>
+ <div class="app-desc">
+
+ 线性同余生成器等伪数算法使用模幂运算法产生统计特性良好的序列？
+</div>
+</div>
+ <div class="app-card">
+ <div class="app-title">大数运算法</div>
+ <div class="app-desc">
+
+ 处理超大整数的场景（如科学计算密码学）中？
+
+ 模幂运算法是基础组件？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现（二进制快速幂</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">modular_exponentiation</span>(a, e, m):</div>
+ <div class="code-line">result = <span class="code-number">1</span></div>
+ <div class="code-line">a = a % m <span class="code-comment"># 先模防止溢</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">while</span> e > <span class="code-number">0</span>:</div>
+ <div class="code-line"><span class="code-comment"># 如e是奇数，乘上当前的a</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> e & <span class="code-number">1</span>:</div>
+ <div class="code-line">result = (result * a) % m</div>
+ <div class="code-line"><span class="code-comment"># a平方，e移一</span></div>
+ <div class="code-line">a = (a * a) % m</div>
+ <div class="code-line">e >>= <span class="code-number">1</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">return</span> result</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>核心想：平方乘算法</h3>
+ <p>利用指数的二进制表示，将乘法分解为一系列平方和条条件乘法</p>
+ <h3>数学理</h3>
+ <p>设 e = 13 = 1101₂，则：</p>
+ <div style="background: var(--gray-100); padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace;">
+
+ a^13 = a^(8+4+1) = a^8 a^4 a^1<br><br>
+
+ 从高位到低位？br>
+
+ 1): result = 1 a^1 = a<br>
+
+ 1): result = a a^2 = a^3 (同时a = a^2)<br>
+
+ 0): result不 (a = a^4)<br>
+
+ 1): result = a^3 a^4 = a^7 (a = a^8)<br>
+ <br>
+
+ 实实际上从低位到高位自然？br>
+
+ a^13 = a^1 (a^2)^2 (a^4)^0 (a^8)^1
+</div>
+ <h3>为什么模以一步行</h3>
+ <p>(a b) mod m = [(a mod m) (b mod m)] mod m</p>
+ <p>这味我们以次乘法后即模，防止数字过大溢输出</p>
+ <h3>与传方法的对比</h3>
+ <ul>
+ <li>接计算：a^e e 次乘法，O(e)</li>
+ <li>快速幂：O(log e)，指数级升效率</li>
+ <li>如 e=10^9，接？0亿次，快速幂？0</li>
+ </ul>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">modular_exp</span>(a, e, m):</div>
+<div class="code-line">result = <span class="code-number">1</span></div>
+<div class="code-line">a = a % m</div>
+<div class="code-line"><span class="code-keyword">while</span> e > <span class="code-number">0</span>:</div>
+<div class="code-line"><span class="code-keyword">if</span> e & <span class="code-number">1</span>:</div>
+<div class="code-line">result = (result * a) % m</div>
+<div class="code-line">a = (a * a) % m</div>
+<div class="code-line">e >>= <span class="code-number">1</span></div>
+<div class="code-line"><span class="code-keyword">return</span> result</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // 快速模幂可视化？
+
+ class ModularExponentiationVisualizer {
+
+ constructor() {
+
+ this.bindEvents();
+
+ setTimeout(() => this.initialize(), 0);
+
+ }
+
+ initialize() {
+
+ // 初始化完成
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnCalculate').addEventListener('click', () => {
+
+ this.calculate();
+
+ });
+
+ }
+
+ calculate() {
+
+ const a = parseInt(document.getElementById('baseInput').value);
+
+ const e = parseInt(document.getElementById('expInput').value);
+
+ const m = parseInt(document.getElementById('modInput').value);
+
+ if (isNaN(a) || isNaN(e) || isNaN(m) || m <= 0) {
+
+ document.getElementById('stepInfo').textContent = '请输入效的数';
+
+ return;
+
+ }
+
+ // 新公显示例
+
+ document.getElementById('formulaDisplay').textContent = 
+
+ `${a}^${e} mod ${m} = `;
+
+ // 显示例二叉树
+
+ const binaryStr = e.toString(2).padStart(8, '0');
+
+ const binaryDisplay = document.getElementById('binaryDisplay');
+
+ binaryDisplay.innerHTML = '';
+
+ for (let bit of binaryStr) {
+
+ const div = document.createElement('div');
+
+ div.className = 'binary-bit';
+
+ div.textContent = bit;
+
+ binaryDisplay.appendChild(div);
+
+ }
+
+ // 计算步骤
+
+ const steps = [];
+
+ let result = 1;
+
+ let base = a % m;
+
+ let exp = e;
+
+ let bitIndex = 0;
+
+ steps.push({
+
+ type: 'init',
+
+ result,
+
+ base,
+
+ exp,
+
+ description: ` result=1, base=${a} mod ${m}=${base}`
+
+ });
+
+ while (exp > 0) {
+
+ const bit = exp & 1;
+
+ const oldResult = result;
+
+ if (bit === 1) {
+
+ result = (result * base) % m;
+
+ steps.push({
+
+ type: 'multiply',
+
+ bit,
+
+ bitIndex,
+
+ oldResult,
+
+ base,
+
+ result,
+
+ exp,
+
+ description: `e的低位？: result = ${oldResult} ${base} mod ${m} = ${result}`
+
+ });
+
+ } else {
+
+ steps.push({
+
+ type: 'skip',
+
+ bit,
+
+ bitIndex,
+
+ result,
+
+ base,
+
+ exp,
+
+ description: `e的低位？: result不 = ${result}`
+
+ });
+
+ }
+
+ base = (base * base) % m;
+
+ exp >>= 1;
+
+ bitIndex++;
+
+ steps.push({
+
+ type: 'square',
+
+ base,
+
+ exp,
+
+ description: `base平方: base = ${base}, e移之一= ${exp}`
+
+ });
+
+ }
+
+ // 显示例步骤
+
+ const stepsContainer = document.getElementById('calcSteps');
+
+ stepsContainer.innerHTML = '';
+
+ steps.forEach((step, index) => {
+
+ const row = document.createElement('div');
+
+ row.className = 'step-row';
+
+ row.innerHTML = `
+ <div class="step-bit ${step.type === 'multiply' 'active' : ''}">
+
+ ${step.bit !== undefined step.bit : '-'}
+</div>
+ <div class="step-calc">${step.description}</div>
+ <div class="step-result">${step.result !== undefined step.result : ''}</div>
+
+ `;
+
+ stepsContainer.appendChild(row);
+
+ // 高亮对应的二进制？
+
+ if (step.bitIndex !== undefined) {
+
+ const bits = binaryDisplay.querySelectorAll('.binary-bit');
+
+ const bitPos = bits.length - 1 - step.bitIndex;
+
+ if (bits[bitPos]) {
+
+ setTimeout(() => {
+
+ bits[bitPos].classList.add('current');
+
+ }, index * 100);
+
+ }
+
+ }
+
+ });
+
+ // 显示例终结果？
+
+ document.getElementById('resultDisplay').style.display = 'block';
+
+ document.getElementById('finalResult').textContent = `${a}^${e} ${steps[steps.length-1].result} (mod ${m})`;
+
+ document.getElementById('stepInfo').textContent = `计算完成？{a}^${e} mod ${m} = ${steps[steps.length-1].result}`;
+
+ }
+
+ }
+
+ const visualizer = new ModularExponentiationVisualizer();
+ </script>
+</body>
+</html>
+

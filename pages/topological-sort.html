@@ -1,0 +1,1083 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>拓拓扑排序 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .graph-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ min-height: 450px;
+
+ }
+
+ #graphCanvas {
+
+ width: 100%;
+
+ height: 350px;
+
+ }
+
+ .sort-display {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 8px;
+
+ padding: 16px;
+
+ margin-top: 16px;
+
+ }
+
+ .sort-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .sort-sequence {
+
+ display: flex;
+
+ gap: 12px;
+
+ align-items: center;
+
+ flex-wrap: wrap;
+
+ }
+
+ .sort-node {
+
+ width: 45px;
+
+ height: 45px;
+
+ border-radius: 50%;
+
+ background: #22c55e;
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 16px;
+
+ font-weight: bold;
+
+ animation: popIn 0.3s ease;
+
+ }
+
+ @keyframes popIn {
+
+ from { transform: scale(0); }
+
+ to { transform: scale(1); }
+
+ }
+
+ .sort-arrow {
+
+ color: #22c55e;
+
+ font-size: 20px;
+
+ }
+
+ .indegree-panel {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+
+ gap: 12px;
+
+ margin-top: 16px;
+
+ }
+
+ .indegree-item {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 8px;
+
+ padding: 12px;
+
+ text-align: center;
+
+ }
+
+ .indegree-label {
+
+ font-size: 12px;
+
+ color: var(--gray-500);
+
+ }
+
+ .indegree-value {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: #3b82f6;
+
+ }
+
+ .indegree-value.ready {
+
+ color: #22c55e;
+
+ }
+
+ .example-cards {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .example-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .example-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .example-content {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="paradigm.html">设计范式</a>
+ <span>/</span>
+ <a href="paradigm.html#graph">论算法</a>
+ <span>/</span>
+ <span>拓拓扑排序</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+ <a href="paradigm.html#graph" class="algo-item active">论算法</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">论算法</div>
+ <a href="bfs.html" class="algo-item">广度优先搜索</a>
+ <a href="dfs.html" class="algo-item">深度优先搜索</a>
+ <a href="dijkstra.html" class="algo-item">Dijkstra算法</a>
+ <a href="topological-sort.html" class="algo-item active">拓拓扑排序</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">拓拓扑排序</h1>
+ <p class="algo-subtitle">对向无环（DAG）的顶点行线性排</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(V + E)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 拓拓扑排序是对向无环（DAG）的顶点行排，使得对于中的一向边 (u, v)
+
+ 顶点 u 排中总是位于顶点 v 的前。拓拓扑排序常用于任务调度课先修关系编译顺确定等景？
+
+ 常用的算法包Kahn算法（于输入度）和于DFS的算法？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">Kahn算法执行过</h2>
+</div>
+ <div class="graph-container">
+ <canvas id="graphCanvas"></canvas>
+ <div class="sort-display">
+ <div class="sort-title">拓拓扑排序结</div>
+ <div class="sort-sequence" id="sortSequence">
+ <span style="color: var(--gray-500);">排结将显示这里...</span>
+</div>
+</div>
+ <div class="indegree-panel" id="indegreePanel">
+ <!-- 动成输入度显-->
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"开拓拓扑排序演</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="input-row">
+ <button class="btn btn-secondary" id="btnExample1">课先修</button>
+ <button class="btn btn-secondary" id="btnExample2">任务调度</button>
+ <button class="btn btn-primary" id="btnGenerate">▶ 成演示</button>
+</div>
+</div>
+</div>
+ <!-- 际应用 -->
+ <div class="card">
+ <h2 class="card-title">际应用景</h2>
+ <div class="example-cards">
+ <div class="example-card">
+ <div class="example-title">课学习计划</div>
+ <div class="example-content">
+
+ 大学课先修求，数据结构"先？编础"。拓拓扑排序成合理的选课顺？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title">项管理</div>
+ <div class="example-content">
+
+ 软件开任务赖关系，如"试"赖"开？完成。拓拓扑排序确定任务执行顺？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title">编译顺</div>
+ <div class="example-content">
+
+ 源文件间赖关系，如C++头文件包含。编译器使用拓拓扑排序确定编译顺？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title"></div>
+ <div class="example-content">
+
+ DNA片段根据重关系行组装，拓拓扑排序帮助确定正确的列顺？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现（Kahn算法</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">from</span> collections <span class="code-keyword">import</span> deque</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">topological_sort</span>(n, graph):</div>
+ <div class="code-line"><span class="code-comment"># 计算输入度</span></div>
+ <div class="code-line">indeg = [<span class="code-number">0</span>] * n</div>
+ <div class="code-line"><span class="code-keyword">for</span> u <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+ <div class="code-line"><span class="code-keyword">for</span> v <span class="code-keyword">in</span> graph[u]:</div>
+ <div class="code-line">indeg[v] += <span class="code-number">1</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 输入度？的顶点输入</span></div>
+ <div class="code-line">queue = deque([i <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(n) <span class="code-keyword">if</span> indeg[i] == <span class="code-number">0</span>])</div>
+ <div class="code-line">result = []</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">while</span> queue:</div>
+ <div class="code-line">u = queue.popleft()</div>
+ <div class="code-line">result.append(u)</div>
+ <div class="code-line"><span class="code-keyword">for</span> v <span class="code-keyword">in</span> graph[u]:</div>
+ <div class="code-line">indeg[v] -= <span class="code-number">1</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> indeg[v] == <span class="code-number">0</span>:</div>
+ <div class="code-line">queue.append(v)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 检是否存环</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> <span class="code-function">len</span>(result) != n:</div>
+ <div class="code-line"><span class="code-keyword">return</span> [] <span class="code-comment"># 中环</span></div>
+ <div class="code-line"><span class="code-keyword">return</span> result</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>Kahn算法步骤</h3>
+ <ol class="step-list">
+ <li>计算所顶点的输入度（指向该顶点的边数）</li>
+ <li>将所输入度为0的顶点加输入</li>
+ <li>从列中输出一个顶点，加输入扑列</li>
+ <li>删除该顶点的所输出边，新邻接顶点的输入</li>
+ <li>如邻接顶点输入度为0，加输入</li>
+ <li>重复步骤3-5到列为空</li>
+ <li>检是否所顶点都加输入列（判断是否环）</li>
+ </ol>
+ <h3>于DFS的算</h3>
+ <p>一种方法是使用DFS</p>
+ <ol class="step-list">
+ <li>对行DFS历</li>
+ <li>DFS溯时，将顶点加输入栈</li>
+ <li>历结后，从栈顶到栈底即为扑</li>
+ </ol>
+ <h3>算法特</h3>
+ <p><strong>存性：</strong>当为向无环（DAG）时才存拓拓扑排序</p>
+ <p><strong>唯一性：</strong>拓拓扑排序通常不唯一，当存多个输入度？的顶点时多种选</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">from</span> collections <span class="code-keyword">import</span> deque</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">topological_sort</span>(n, graph):</div>
+<div class="code-line">indeg = [<span class="code-number">0</span>] * n</div>
+<div class="code-line"><span class="code-keyword">for</span> u <span class="code-keyword">in</span> <span class="code-function">range</span>(n):</div>
+<div class="code-line"><span class="code-keyword">for</span> v <span class="code-keyword">in</span> graph[u]: indeg[v] += <span class="code-number">1</span></div>
+<div class="code-line">queue = deque([i <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(n) <span class="code-keyword">if</span> indeg[i] == <span class="code-number">0</span>])</div>
+<div class="code-line">result = []</div>
+<div class="code-line"><span class="code-keyword">while</span> queue:</div>
+<div class="code-line">u = queue.popleft()</div>
+<div class="code-line">result.append(u)</div>
+<div class="code-line"><span class="code-keyword">for</span> v <span class="code-keyword">in</span> graph[u]:</div>
+<div class="code-line">indeg[v] -= <span class="code-number">1</span></div>
+<div class="code-line"><span class="code-keyword">if</span> indeg[v] == <span class="code-number">0</span>: queue.append(v)</div>
+<div class="code-line"><span class="code-keyword">return</span> result <span class="code-keyword">if</span> <span class="code-function">len</span>(result) == n <span class="code-keyword">else</span> []</div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">topologicalSort</span>(n, graph) {</div>
+<div class="code-line"><span class="code-keyword">const</span> indeg = <span class="code-keyword">new</span> Array(n).fill(<span class="code-number">0</span>);</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> u = <span class="code-number">0</span>; u < n; u++)</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> v <span class="code-keyword">of</span> graph[u]) indeg[v]++;</div>
+<div class="code-line"><span class="code-keyword">const</span> queue = [];</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">0</span>; i < n; i++)</div>
+<div class="code-line"><span class="code-keyword">if</span> (indeg[i] === <span class="code-number">0</span>) queue.push(i);</div>
+<div class="code-line"><span class="code-keyword">const</span> result = [];</div>
+<div class="code-line"><span class="code-keyword">while</span> (queue.length > <span class="code-number">0</span>) {</div>
+<div class="code-line"><span class="code-keyword">const</span> u = queue.shift();</div>
+<div class="code-line">result.push(u);</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> v <span class="code-keyword">of</span> graph[u]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (--indeg[v] === <span class="code-number">0</span>) queue.push(v);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">return</span> result.length === n result : [];</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // 拓拓扑排序可视化器
+
+ class TopologicalSortVisualizer {
+
+ constructor() {
+
+ this.canvas = document.getElementById('graphCanvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.nodes = [];
+
+ this.graph = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.speed = 600;
+
+ this.timer = null;
+
+ this.initCanvas();
+
+ this.generateCourseGraph();
+
+ this.generateSteps();
+
+ this.bindEvents();
+
+ this.render();
+
+ }
+
+ initCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth - 40;
+
+ this.canvas.height = 350;
+
+ }
+
+ generateCourseGraph() {
+
+ this.nodes = [
+
+ {id: 0, label: '数学', x: 100, y: 80},
+
+ {id: 1, label: '编', x: 300, y: 80},
+
+ {id: 2, label: '算法', x: 200, y: 180},
+
+ {id: 3, label: '数据结构', x: 400, y: 180},
+
+ {id: 4, label: '数据？, x: 500, y: 280},
+
+ {id: 5, label: 'Web开？, x: 300, y: 280}
+
+ ];
+
+ // 邻接？
+
+ this.graph = [
+
+ [2], // 数学 -> 算法
+
+ [2, 3, 5], // 编 -> 算法, 数据结构, Web
+
+ [], // 算法
+
+ [4, 5], // 数据结构 -> 数据？ Web
+
+ [], // 数据？
+
+ [] // Web
+
+ ];
+
+ }
+
+ generateTaskGraph() {
+
+ this.nodes = [
+
+ {id: 0, label: '求分？, x: 100, y: 80},
+
+ {id: 1, label: '设计', x: 300, y: 80},
+
+ {id: 2, label: '编', x: 300, y: 180},
+
+ {id: 3, label: '试', x: 500, y: 180},
+
+ {id: 4, label: '部署', x: 500, y: 280},
+
+ {id: 5, label: '文档', x: 100, y: 280}
+
+ ];
+
+ this.graph = [
+
+ [1, 5], // -> 设计, 文档
+
+ [2], // 设计 -> 编
+
+ [3], // 编 -> 试
+
+ [4], // 试 -> 部署
+
+ [], // 部署
+
+ [] // 文档
+
+ ];
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const n = this.nodes.length;
+
+ // 计算输入度
+
+ const indeg = new Array(n).fill(0);
+
+ for (let u = 0; u < n; u++) {
+
+ for (let v of this.graph[u]) {
+
+ indeg[v]++;
+
+ }
+
+ }
+
+ const queue = [];
+
+ for (let i = 0; i < n; i++) {
+
+ if (indeg[i] === 0) queue.push(i);
+
+ }
+
+ const result = [];
+
+ const processed = new Set();
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [...queue],
+
+ result: [],
+
+ processed: new Set(),
+
+ current: null,
+
+ description: '化：计算所顶点的输入度，输入度为0的顶点加插输入
+
+ });
+
+ while (queue.length > 0) {
+
+ const u = queue.shift();
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [...queue, u],
+
+ result: [...result],
+
+ processed: new Set(processed),
+
+ current: u,
+
+ description: `选顶点 "${this.nodes[u].label}" (输入度？)`
+
+ });
+
+ result.push(u);
+
+ processed.add(u);
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [...queue],
+
+ result: [...result],
+
+ processed: new Set(processed),
+
+ current: null,
+
+ description: `"${this.nodes[u].label}" 加输入扑列`
+
+ });
+
+ for (let v of this.graph[u]) {
+
+ indeg[v]--;
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [...queue],
+
+ result: [...result],
+
+ processed: new Set(processed),
+
+ updating: v,
+
+ description: `"${this.nodes[u].label}" "${this.nodes[v].label}": 输入度-1，现为${indeg[v]}`
+
+ });
+
+ if (indeg[v] === 0) {
+
+ queue.push(v);
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [...queue],
+
+ result: [...result],
+
+ processed: new Set(processed),
+
+ addedToQueue: v,
+
+ description: `"${this.nodes[v].label}" 输入度，加输入列`
+
+ });
+
+ }
+
+ }
+
+ }
+
+ this.steps.push({
+
+ indeg: [...indeg],
+
+ queue: [],
+
+ result: [...result],
+
+ processed: new Set(processed),
+
+ description: result.length === n 
+
+ '拓拓扑排序完成列为: ' + result.map(i => this.nodes[i].label).join(' ') :
+
+ '中存环，无法行拓拓扑排序'
+
+ });
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ // 绘制？
+
+ for (let u = 0; u < this.graph.length; u++) {
+
+ for (let v of this.graph[u]) {
+
+ const from = this.nodes[u];
+
+ const to = this.nodes[v];
+
+ // 计算箭头方向
+
+ const dx = to.x - from.x;
+
+ const dy = to.y - from.y;
+
+ const dist = Math.sqrt(dx * dx + dy * dy);
+
+ const ndx = dx / dist;
+
+ const ndy = dy / dist;
+
+ const startX = from.x + ndx * 30;
+
+ const startY = from.y + ndy * 30;
+
+ const endX = to.x - ndx * 30;
+
+ const endY = to.y - ndy * 30;
+
+ this.ctx.strokeStyle = step.processed.has(u) '#22c55e' : '#6b7280';
+
+ this.ctx.lineWidth = step.processed.has(u) 3 : 2;
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(startX, startY);
+
+ this.ctx.lineTo(endX, endY);
+
+ this.ctx.stroke();
+
+ // 箭头
+
+ const angle = Math.atan2(dy, dx);
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(endX, endY);
+
+ this.ctx.lineTo(
+
+ endX - 12 * Math.cos(angle - Math.PI/6),
+
+ endY - 12 * Math.sin(angle - Math.PI/6)
+
+ );
+
+ this.ctx.moveTo(endX, endY);
+
+ this.ctx.lineTo(
+
+ endX - 12 * Math.cos(angle + Math.PI/6),
+
+ endY - 12 * Math.sin(angle + Math.PI/6)
+
+ );
+
+ this.ctx.stroke();
+
+ }
+
+ }
+
+ // 绘制节点
+
+ for (let node of this.nodes) {
+
+ let color = '#3b82f6';
+
+ if (step.processed.has(node.id)) color = '#22c55e';
+
+ else if (step.queue.includes(node.id)) color = '#f59e0b';
+
+ else if (step.current === node.id) color = '#ef4444';
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(node.x, node.y, 30, 0, 2 * Math.PI);
+
+ this.ctx.fillStyle = color;
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 3;
+
+ this.ctx.stroke();
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = 'bold 13px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(node.label, node.x, node.y);
+
+ }
+
+ // 新排结显示
+
+ const sortSeq = document.getElementById('sortSequence');
+
+ if (step.result.length === 0) {
+
+ sortSeq.innerHTML = '<span style="color: var(--gray-500);">排结将显示这里...</span>';
+
+ } else {
+
+ sortSeq.innerHTML = step.result.map((id, idx) => `
+ <div class="sort-node">${this.nodes[id].label}</div>
+
+ ${idx < step.result.length - 1 '<span class="sort-arrow"></span>' : ''}
+
+ `).join('');
+
+ }
+
+ // 新输入度显示
+
+ const indegPanel = document.getElementById('indegreePanel');
+
+ indegPanel.innerHTML = this.nodes.map(node => `
+ <div class="indegree-item">
+ <div class="indegree-label">${node.label}</div>
+ <div class="indegree-value ${step.indeg[node.id] === 0 && !step.processed.has(node.id) 'ready' : ''}">
+
+ ${step.indeg[node.id]}
+</div>
+</div>
+
+ `).join('');
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('btnGenerate').addEventListener('click', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('btnExample1').addEventListener('click', () => {
+
+ this.generateCourseGraph();
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('btnExample2').addEventListener('click', () => {
+
+ this.generateTaskGraph();
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - (parseInt(e.target.value) * 100);
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ window.addEventListener('resize', () => {
+
+ this.initCanvas();
+
+ this.render();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ }
+
+ const visualizer = new TopologicalSortVisualizer();
+ </script>
+</body>
+</html>
+

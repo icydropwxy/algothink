@@ -1,0 +1,492 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0/1背包问题 - 动态规划 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.knapsack-container { background: var(--gray-900); border-radius: 12px; padding: 30px; min-height: 400px; }
+.items-row { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+.item-box { width: 80px; background: #1f2937; border: 2px solid #374151; border-radius: 8px; padding: 12px; text-align: center; transition: all 0.3s; }
+.item-box.selected { background: #22c55e; border-color: #4ade80; transform: scale(1.1); }
+.item-box.considering { background: #f59e0b; border-color: #fbbf24; }
+.item-id { font-size: 12px; color: #9ca3af; }
+.item-weight { font-size: 14px; color: #60a5fa; margin-top: 4px; }
+.item-value { font-size: 18px; font-weight: bold; color: white; margin-top: 4px; }
+.dp-grid { display: grid; gap: 2px; margin-top: 20px; justify-content: center; }
+.dp-cell { width: 50px; height: 40px; background: #1f2937; border: 1px solid #374151; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #d1d5db; transition: all 0.3s; }
+.dp-cell.header { background: #374151; font-weight: bold; color: white; }
+.dp-cell.active { background: #3b82f6; color: white; transform: scale(1.1); }
+.dp-cell.considering { background: #f59e0b; color: white; }
+.dp-cell.selected { background: #22c55e; color: white; }
+.status-bar { display: flex; justify-content: space-around; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; margin-top: 20px; }
+.status-item { text-align: center; }
+.status-label { font-size: 12px; color: #9ca3af; }
+.status-value { font-size: 20px; font-weight: bold; color: white; margin-top: 4px; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../paradigm.html">算法设计范式</a><span>/</span>
+<a href="../paradigm.html#dp">动态规划</a><span>/</span>
+<span>0/1背包问题</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item active">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">0/1背包问题 (0/1 Knapsack)</h1>
+<p class="algo-subtitle">经典的组合优化问题，在容量限制下选择最优物品组合</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(nW)</span>
+<span class="badge badge-space">空间: O(nW)</span>
+</div>
+</div>
+<p class="algo-description">
+给定 n 个物品，每个物品有重量和价值，在不超过背包容量的情况下，选择物品使得总价值最大。
+每个物品只能选择0个或1个（0/1背包）。使用动态规划，dp[i][w] 表示前i个物品，容量为w时的最大价值。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">动态规划填表过程</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background: #3b82f6;"></div><span>当前计算</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>考虑中</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #22c55e;"></div><span>已选择</span></div>
+</div>
+</div>
+
+<div class="knapsack-container">
+<div class="items-row" id="itemsRow"></div>
+<div class="dp-grid" id="dpGrid"></div>
+<div class="status-bar">
+<div class="status-item">
+<div class="status-label">背包容量</div>
+<div class="status-value" id="capacityDisplay">10</div>
+</div>
+<div class="status-item">
+<div class="status-label">当前重量</div>
+<div class="status-value" id="currentWeight">0</div>
+</div>
+<div class="status-item">
+<div class="status-label">当前价值</div>
+<div class="status-value" id="currentValue">0</div>
+</div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始演示0/1背包问题求解过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现（空间优化版）</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def knapsack(weights, values, W):
+    n = len(weights)
+    dp = [0] * (W + 1)
+    for i in range(n):
+        for w in range(W, weights[i] - 1, -1):
+            dp[w] = max(dp[w], dp[w - weights[i]] + values[i])
+    return dp[W]
+</pre>
+</div>
+
+<div class="card">
+<h2 class="card-title">算法详解</h2>
+<div class="explanation-content">
+<h3>状态定义</h3>
+<p>dp[i][w] 表示前 i 个物品，背包容量为 w 时的最大价值</p>
+<h3>状态转移方程</h3>
+<div style="background: var(--gray-100); padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace;">
+对于第 i 个物品（重量 weight[i]，价值 value[i]）：<br><br>
+如果不选：dp[i][w] = dp[i-1][w]<br>
+如果选：dp[i][w] = dp[i-1][w-weight[i]] + value[i]<br><br>
+dp[i][w] = max(不选，选)
+</div>
+<h3>空间优化</h3>
+<p>由于 dp[i] 只依赖于 dp[i-1]，可以使用滚动数组将空间复杂度从 O(nW) 优化到 O(W)。</p>
+<p>注意需要倒序遍历容量，避免重复选择同一物品。</p>
+<h3>应用场景</h3>
+<p>资源分配问题、投资组合优化、任务调度（有限时间内选最高收益任务）</p>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def knapsack(weights, values, W):
+    n = len(weights)
+    dp = [0] * (W + 1)
+    for i in range(n):
+        for w in range(W, weights[i] - 1, -1):
+            dp[w] = max(dp[w], dp[w - weights[i]] + values[i])
+    return dp[W]`;
+        } else {
+            block.textContent = `function knapsack(weights, values, W) {
+    const dp = new Array(W + 1).fill(0);
+    for (let i = 0; i < weights.length; i++) {
+        for (let w = W; w >= weights[i]; w--) {
+            dp[w] = Math.max(dp[w], dp[w - weights[i]] + values[i]);
+        }
+    }
+    return dp[W];
+}`;
+        }
+    });
+});
+
+class KnapsackVisualizer {
+    constructor() {
+        this.items = [
+            { id: 1, weight: 2, value: 3 },
+            { id: 2, weight: 3, value: 4 },
+            { id: 3, weight: 4, value: 5 },
+            { id: 4, weight: 5, value: 8 }
+        ];
+        this.capacity = 10;
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 600;
+        this.timer = null;
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.itemsRow = document.getElementById('itemsRow');
+        this.dpGrid = document.getElementById('dpGrid');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+        this.capacityDisplay = document.getElementById('capacityDisplay');
+        this.currentWeightDisplay = document.getElementById('currentWeight');
+        this.currentValueDisplay = document.getElementById('currentValue');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) {
+                this.stop();
+                this.play();
+            }
+        });
+    }
+
+    initialize() {
+        this.capacityDisplay.textContent = this.capacity;
+        this.generateSteps();
+        this.renderItems();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const n = this.items.length;
+        const W = this.capacity;
+        
+        // 初始化DP表
+        const dp = Array(n + 1).fill(null).map(() => Array(W + 1).fill(0));
+        
+        this.steps.push({
+            dp: dp.map(row => [...row]),
+            i: null, w: null,
+            selected: [],
+            description: '初始化DP表，dp[i][w]表示前i个物品，容量w时的最大价值'
+        });
+
+        for (let i = 1; i <= n; i++) {
+            for (let w = 1; w <= W; w++) {
+                const item = this.items[i-1];
+                
+                // 不考虑当前物品
+                dp[i][w] = dp[i-1][w];
+                
+                this.steps.push({
+                    dp: dp.map(row => [...row]),
+                    i, w,
+                    item: i-1,
+                    selected: [],
+                    decision: 'checking',
+                    description: `考虑物品${i}（重量${item.weight}，价值${item.value}），容量${w}`
+                });
+
+                // 如果可以放入且更优
+                if (item.weight <= w) {
+                    const withItem = dp[i-1][w - item.weight] + item.value;
+                    if (withItem > dp[i][w]) {
+                        dp[i][w] = withItem;
+                        this.steps.push({
+                            dp: dp.map(row => [...row]),
+                            i, w,
+                            item: i-1,
+                            selected: [],
+                            decision: 'take',
+                            description: `选择物品${i}，优化dp[${i}][${w}] = ${withItem}`
+                        });
+                    } else {
+                        this.steps.push({
+                            dp: dp.map(row => [...row]),
+                            i, w,
+                            item: i-1,
+                            selected: [],
+                            decision: 'skip',
+                            description: `不选择物品${i}，dp[${i}][${w}] = ${dp[i][w]}`
+                        });
+                    }
+                }
+            }
+        }
+
+        // 回溯找出选择的物品
+        let w = W;
+        const selected = [];
+        for (let i = n; i > 0; i--) {
+            if (dp[i][w] !== dp[i-1][w]) {
+                selected.push(i-1);
+                w -= this.items[i-1].weight;
+            }
+        }
+
+        this.steps.push({
+            dp: dp.map(row => [...row]),
+            i: null, w: null,
+            selected,
+            decision: 'final',
+            description: `最优解：总价值${dp[n][W]}，选中物品${selected.map(i => i+1).join(', ')}`
+        });
+    }
+
+    renderItems() {
+        this.itemsRow.innerHTML = '';
+        this.items.forEach((item, index) => {
+            const box = document.createElement('div');
+            box.className = 'item-box';
+            box.id = `item-${index}`;
+            box.innerHTML = `
+                <div class="item-id">物品 ${item.id}</div>
+                <div class="item-weight">重量: ${item.weight}</div>
+                <div class="item-value">价值: ${item.value}</div>
+            `;
+            this.itemsRow.appendChild(box);
+        });
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        // 渲染DP表
+        this.dpGrid.innerHTML = '';
+        const n = this.items.length;
+        const W = this.capacity;
+        this.dpGrid.style.gridTemplateColumns = `repeat(${W + 1}, 50px)`;
+        
+        // 表头
+        this.dpGrid.appendChild(this.createCell('物品\容量', 'header'));
+        for (let w = 0; w <= W; w++) {
+            this.dpGrid.appendChild(this.createCell(w, 'header'));
+        }
+        
+        // 数据行
+        for (let i = 0; i <= n; i++) {
+            this.dpGrid.appendChild(this.createCell(i === 0 ? '-' : i, 'header'));
+            for (let w = 0; w <= W; w++) {
+                let cellClass = '';
+                if (step.i === i && step.w === w) {
+                    cellClass = 'active';
+                }
+                this.dpGrid.appendChild(this.createCell(step.dp[i][w], cellClass));
+            }
+        }
+
+        // 更新物品高亮
+        document.querySelectorAll('.item-box').forEach((box, idx) => {
+            box.classList.remove('selected', 'considering');
+            if (step.selected && step.selected.includes(idx)) {
+                box.classList.add('selected');
+            } else if (step.item === idx) {
+                box.classList.add('considering');
+            }
+        });
+
+        // 更新状态栏
+        if (step.decision === 'final') {
+            const totalWeight = step.selected.reduce((sum, idx) => sum + this.items[idx].weight, 0);
+            const totalValue = step.selected.reduce((sum, idx) => sum + this.items[idx].value, 0);
+            this.currentWeightDisplay.textContent = totalWeight;
+            this.currentValueDisplay.textContent = totalValue;
+        }
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description;
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    createCell(content, className) {
+        const cell = document.createElement('div');
+        cell.className = 'dp-cell' + (className ? ' ' + className : '');
+        cell.textContent = content;
+        return cell;
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.currentWeightDisplay.textContent = '0';
+        this.currentValueDisplay.textContent = '0';
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new KnapsackVisualizer();
+</script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>汉诺塔问题 - 递归经典 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .hanoi-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 20px;
+ min-height: 400px;
+ position: relative;
+ overflow: hidden;
+ }
+ #hanoiCanvas {
+ display: block;
+ margin: 0 auto;
+ }
+ .hanoi-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: center;
+ margin-top: 16px;
+ }
+ .disk-input {
+ width: 80px;
+ padding: 10px 14px;
+ border: 1px solid var(--gray-300);
+ border-radius: 8px;
+ font-size: 14px;
+ text-align: center;
+ }
+ .speed-control {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+ .speed-slider {
+ width: 120px;
+ }
+ .legend-hanoi {
+ display: flex;
+ gap: 16px;
+ font-size: 12px;
+ flex-wrap: wrap;
+ margin-bottom: 16px;
+ justify-content: center;
+ }
+ .legend-item {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+ .legend-disk {
+ width: 30px;
+ height: 12px;
+ border-radius: 3px;
+ }
+ .stats-panel {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 16px;
+ margin-top: 16px;
+ }
+ .stat-box {
+ background: rgba(255,255,255,0.05);
+ border-radius: 8px;
+ padding: 12px;
+ text-align: center;
+ }
+ .stat-label {
+ font-size: 11px;
+ color: var(--gray-500);
+ margin-bottom: 4px;
+ }
+ .stat-value {
+ font-size: 20px;
+ font-weight: bold;
+ color: white;
+ }
+ .move-list {
+ background: rgba(0,0,0,0.3);
+ border-radius: 8px;
+ padding: 12px;
+ margin-top: 16px;
+ max-height: 150px;
+ overflow-y: auto;
+ font-family: monospace;
+ font-size: 12px;
+ color: #9ca3af;
+ }
+ .move-item {
+ padding: 2px 0;
+ }
+ .move-item.highlight {
+ color: #f59e0b;
+ }
+ .theory-box {
+ background: rgba(59, 130, 246, 0.1);
+ border: 1px solid rgba(59, 130, 246, 0.3);
+ border-radius: 8px;
+ padding: 16px;
+ margin-top: 12px;
+ }
+ .theory-box h4 {
+ color: #3b82f6;
+ margin-bottom: 12px;
+ }
+ .theory-box p, .theory-box li {
+ font-size: 13px;
+ color: var(--gray-600);
+ line-height: 1.8;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="paradigm.html">设计范式</a>
+ <span>/</span>
+ <span>汉诺塔问题</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">递归与分治</div>
+ <a href="quick-sort.html" class="algo-item">快速排序</a>
+ <a href="merge-sort.html" class="algo-item">归并排序</a>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ <a href="hanoi.html" class="algo-item active">汉诺塔问题</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">汉诺塔问题 (Tower of Hanoi)</h1>
+ <p class="algo-subtitle">递归思想的经典示例，分治策略的完美诠释</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(2^n)</span>
+ <span class="badge badge-space">空间: O(n)</span>
+ <span class="badge badge-space">移动次数: 2^n - 1</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ 汉诺塔问题是计算机科学中最经典的递归问题之一。传说在古印度的寺庙里，僧侣们有三根柱子和64个大小不同的金盘，
+ 任务是将所有盘子从第一根柱子移动到第三根柱子，规则是每次只能移动一个盘子，且大盘不能放在小盘上面。
+ 当所有盘子移动完成时，世界将会毁灭。根据计算，移动64个盘子需要 2^64 - 1 步，即使每秒移动一步，也需要约5850亿年！
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ <div class="legend-hanoi">
+ <div class="legend-item">
+ <div class="legend-disk" style="background: linear-gradient(90deg, #ef4444, #f87171);"></div>
+ <span>盘子（红色=大盘）</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-disk" style="background: linear-gradient(90deg, #22c55e, #4ade80);"></div>
+ <span>当前移动的盘子</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-disk" style="background: linear-gradient(90deg, #6b7280, #9ca3af);"></div>
+ <span>柱子</span>
+ </div>
+ </div>
+ </div>
+ <div class="hanoi-container">
+ <canvas id="hanoiCanvas" width="700" height="300"></canvas>
+ </div>
+ <div class="stats-panel">
+ <div class="stat-box">
+ <div class="stat-label">最少移动次数</div>
+ <div class="stat-value" id="minMoves">7</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">当前移动步数</div>
+ <div class="stat-value" id="currentMoves">0</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">剩余步数</div>
+ <div class="stat-value" id="remainingMoves">7</div>
+ </div>
+ </div>
+ <div class="step-info" id="stepInfo">选择盘子数量，点击开始演示汉诺塔解法</div>
+ <div class="hanoi-controls">
+ <span style="color: var(--gray-600);">盘子数量:</span>
+ <input type="number" class="disk-input" id="diskCount" value="3" min="1" max="8">
+ <button class="btn btn-primary" id="btnStart">开始</button>
+ <button class="btn btn-secondary" id="btnPause">暂停</button>
+ <button class="btn btn-secondary" id="btnReset">重置</button>
+ <div class="speed-control">
+ <span style="color: var(--gray-600); font-size: 12px;">速度:</span>
+ <input type="range" class="speed-slider" id="speedSlider" min="100" max="2000" value="800">
+ </div>
+ </div>
+ <div class="move-list" id="moveList"></div>
+ <div class="theory-box">
+ <h4>递归解法原理</h4>
+ <p>要将 n 个盘子从 A 柱移动到 C 柱：</p>
+ <ol style="margin-left: 20px; line-height: 2;">
+ <li>将上面的 n-1 个盘子从 A 移动到 B（借助 C）</li>
+ <li>将第 n 个（最大的）盘子从 A 移动到 C</li>
+ <li>将 n-1 个盘子从 B 移动到 C（借助 A）</li>
+ </ol>
+ <p style="margin-top: 12px;"><strong>递推公式：</strong>T(n) = 2 × T(n-1) + 1，其中 T(1) = 1</p>
+ <p><strong>通项公式：</strong>T(n) = 2^n - 1</p>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-comment"># 汉诺塔递归解法</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">hanoi</span>(n, source, auxiliary, target):</div>
+ <div class="code-line"> <span class="code-string">"""</span></div>
+ <div class="code-line"><span class="code-string"> n: 盘子数量</span></div>
+ <div class="code-line"><span class="code-string"> source: 源柱</span></div>
+ <div class="code-line"><span class="code-string"> auxiliary: 辅助柱</span></div>
+ <div class="code-line"><span class="code-string"> target: 目标柱</span></div>
+ <div class="code-line"><span class="code-string"> """</span></div>
+ <div class="code-line"> <span class="code-keyword">if</span> n == 1:</div>
+ <div class="code-line"> print(<span class="code-string">f"将盘子 1 从 {source} 移动到 {target}"</span>)</div>
+ <div class="code-line"> <span class="code-keyword">return</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-comment"># 1. 将 n-1 个盘子从源柱移到辅助柱</span></div>
+ <div class="code-line"> hanoi(n - 1, source, target, auxiliary)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-comment"># 2. 将第 n 个盘子从源柱移到目标柱</span></div>
+ <div class="code-line"> print(<span class="code-string">f"将盘子 {n} 从 {source} 移动到 {target}"</span>)</div>
+ <div class="code-line"></div>
+ <div class="code-line"> <span class="code-comment"># 3. 将 n-1 个盘子从辅助柱移到目标柱</span></div>
+ <div class="code-line"> hanoi(n - 1, auxiliary, source, target)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 调用示例例</span></div>
+ <div class="code-line">hanoi(3, <span class="code-string">'A'</span>, <span class="code-string">'B'</span>, <span class="code-string">'C'</span>)</div>
+ <div class="code-line"><span class="code-comment"># 输出: 共 7 步移动</span></div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>问题规则</h3>
+ <ol class="step-list">
+ <li>有三根柱子（A、B、C），初始时所有盘子按大小顺序叠放在 A 柱上，最小的在上</li>
+ <li>每次只能移动最上面的一个盘子</li>
+ <li>任何时候大盘子不能放在小盘子上面</li>
+ <li>目标是将所有盘子从 A 柱移动到 C 柱</li>
+ </ol>
+ 
+ <h3>递归思路分析</h3>
+ <p>解决汉诺塔问题的关键在于<strong>分解问题</strong>。假设我们能把 n-1 个盘子处理好，那么处理 n 个盘子就简单了：</p>
+ <div style="background: rgba(59, 130, 246, 0.1); border-radius: 8px; padding: 16px; margin: 16px 0;">
+ <p><strong>基准情况：</strong>如果只有一个盘子，直接移动即可。</p>
+ <p><strong>递归步骤：</strong></p>
+ <ol style="margin-left: 20px; line-height: 1.8;">
+ <li>先把上面的 n-1 个盘子从 A 移到 B（C 作为辅助）</li>
+ <li>把最底下的第 n 个盘子从 A 移到 C</li>
+ <li>把 B 上的 n-1 个盘子移到 C（A 作为辅助）</li>
+ </ol>
+ </div>
+ 
+ <h3>复杂度分析</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>盘子数 n</th>
+ <th>最少步数 2^n - 1</th>
+ <th>所需时间（1步/秒）</th>
+ </tr>
+ <tr>
+ <td>1</td>
+ <td>1</td>
+ <td>1 秒</td>
+ </tr>
+ <tr>
+ <td>3</td>
+ <td>7</td>
+ <td>7 秒</td>
+ </tr>
+ <tr>
+ <td>5</td>
+ <td>31</td>
+ <td>31 秒</td>
+ </tr>
+ <tr>
+ <td>10</td>
+ <td>1,023</td>
+ <td>约 17 分钟</td>
+ </tr>
+ <tr>
+ <td>20</td>
+ <td>1,048,575</td>
+ <td>约 12 天</td>
+ </tr>
+ <tr>
+ <td>64</td>
+ <td>约 1.84 × 10^19</td>
+ <td>约 5850 亿年</td>
+ </tr>
+ </table>
+ 
+ <h3>变种问题</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>变种</th>
+ <th>描述</th>
+ <th>解法</th>
+ </tr>
+ <tr>
+ <td>双柱汉诺塔</td>
+ <td>允许使用两个辅助柱</td>
+ <td>标准递归解法</td>
+ </tr>
+ <tr>
+ <td>相邻移动</td>
+ <td>只能移动到相邻柱子</td>
+ <td>3^n - 1 步</td>
+ </tr>
+ <tr>
+ <td>循环汉诺塔</td>
+ <td>柱子排成环形，只能顺时针移动</td>
+ <td>更复杂的递归</td>
+ </tr>
+ <tr>
+ <td>四柱汉诺塔</td>
+ <td>增加第四根柱子</td>
+ <td>Frame-Stewart 算法</td>
+ </tr>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // 汉诺塔可视化类
+ class HanoiVisualizer {
+ constructor() {
+ this.canvas = document.getElementById('hanoiCanvas');
+ this.ctx = this.canvas.getContext('2d');
+ this.numDisks = 3;
+ this.towers = [[], [], []];
+ this.towerNames = ['A', 'B', 'C'];
+ this.moves = [];
+ this.currentMove = 0;
+ this.isRunning = false;
+ this.isPaused = false;
+ this.animationSpeed = 800;
+ this.movingDisk = null;
+ this.movingFrom = -1;
+ this.movingTo = -1;
+ this.movingProgress = 0;
+ this.stepInfo = document.getElementById('stepInfo');
+ setTimeout(() => this.initialize(), 0);
+ }
+ initialize() {
+ this.bindEvents();
+ this.reset();
+ }
+ bindEvents() {
+ document.getElementById('btnStart').addEventListener('click', () => this.start());
+ document.getElementById('btnPause').addEventListener('click', () => this.pause());
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+ document.getElementById('diskCount').addEventListener('change', () => this.reset());
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+ this.animationSpeed = 2100 - parseInt(e.target.value);
+ });
+ }
+ reset() {
+ this.isRunning = false;
+ this.isPaused = false;
+ this.currentMove = 0;
+ this.moves = [];
+ this.movingDisk = null;
+ this.numDisks = parseInt(document.getElementById('diskCount').value) || 3;
+ if (this.numDisks < 1) this.numDisks = 1;
+ if (this.numDisks > 8) this.numDisks = 8;
+ // 初始化柱子：所有盘子在A柱
+ this.towers = [[], [], []];
+ for (let i = this.numDisks; i >= 1; i--) {
+ this.towers[0].push(i);
+ }
+ this.updateStats();
+ this.updateMoveList();
+ this.stepInfo.textContent = `准备就绪，${this.numDisks} 个盘子的汉诺塔需要 ${Math.pow(2, this.numDisks) - 1} 步`;
+ this.draw();
+ }
+ updateStats() {
+ const minMoves = Math.pow(2, this.numDisks) - 1;
+ document.getElementById('minMoves').textContent = minMoves;
+ document.getElementById('currentMoves').textContent = this.currentMove;
+ document.getElementById('remainingMoves').textContent = minMoves - this.currentMove;
+ }
+ updateMoveList() {
+ const container = document.getElementById('moveList');
+ container.innerHTML = '';
+ this.moves.forEach((move, index) => {
+ const item = document.createElement('div');
+ item.className = 'move-item';
+ if (index === this.currentMove - 1) item.classList.add('highlight');
+ item.textContent = `${index + 1}. ${move}`;
+ container.appendChild(item);
+ });
+ if (this.currentMove > 0) {
+ container.scrollTop = container.scrollHeight;
+ }
+ }
+ async start() {
+ if (this.isRunning) return;
+ if (this.currentMove > 0) {
+ // 继续
+ this.isPaused = false;
+ this.runMoves();
+ return;
+ }
+ this.isRunning = true;
+ this.isPaused = false;
+ this.moves = [];
+ this.solve(this.numDisks, 0, 1, 2);
+ this.updateMoveList();
+ await this.runMoves();
+ }
+ pause() {
+ this.isPaused = !this.isPaused;
+ document.getElementById('btnPause').textContent = this.isPaused ? '继续' : '暂停';
+ if (!this.isPaused) {
+ this.runMoves();
+ }
+ }
+ solve(n, source, auxiliary, target) {
+ if (n === 1) {
+ this.moves.push(`将盘子 1 从 ${this.towerNames[source]} 移动到 ${this.towerNames[target]}`);
+ return;
+ }
+ this.solve(n - 1, source, target, auxiliary);
+ this.moves.push(`将盘子 ${n} 从 ${this.towerNames[source]} 移动到 ${this.towerNames[target]}`);
+ this.solve(n - 1, auxiliary, source, target);
+ }
+ async runMoves() {
+ while (this.currentMove < this.moves.length && this.isRunning && !this.isPaused) {
+ await this.executeMove(this.moves[this.currentMove]);
+ this.currentMove++;
+ this.updateStats();
+ this.updateMoveList();
+ }
+ if (this.currentMove >= this.moves.length) {
+ this.isRunning = false;
+ this.stepInfo.textContent = '完成！所有盘子已移动到目标柱';
+ }
+ }
+ async executeMove(moveStr) {
+ const match = moveStr.match(/将盘子 (\d+) 从 (.) 移动到 (.)/);
+ if (!match) return;
+ const diskSize = parseInt(match[1]);
+ const fromTower = this.towerNames.indexOf(match[2]);
+ const toTower = this.towerNames.indexOf(match[3]);
+ this.stepInfo.textContent = moveStr;
+ // 动画：抬起
+ this.movingDisk = diskSize;
+ this.movingFrom = fromTower;
+ this.movingTo = toTower;
+ this.movingProgress = 0;
+ // 实际移动数据
+ this.towers[fromTower].pop();
+ await this.animateMove();
+ this.towers[toTower].push(diskSize);
+ this.movingDisk = null;
+ this.draw();
+ }
+ async animateMove() {
+ const steps = 20;
+ const stepDelay = this.animationSpeed / steps;
+ for (let i = 0; i <= steps; i++) {
+ this.movingProgress = i / steps;
+ this.draw();
+ await this.sleep(stepDelay);
+ }
+ }
+ draw() {
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+ const towerX = [150, 350, 550];
+ const baseY = 260;
+ const towerHeight = 180;
+ // 绘制柱子
+ this.ctx.fillStyle = '#4b5563';
+ towerX.forEach((x, i) => {
+ // 柱身
+ this.ctx.fillRect(x - 8, baseY - towerHeight, 16, towerHeight);
+ // 柱底
+ this.ctx.fillRect(x - 60, baseY, 120, 12);
+ // 标签
+ this.ctx.fillStyle = '#9ca3af';
+ this.ctx.font = 'bold 18px sans-serif';
+ this.ctx.textAlign = 'center';
+ this.ctx.fillText(this.towerNames[i], x, baseY + 35);
+ this.ctx.fillStyle = '#4b5563';
+ });
+ // 绘制静止的盘子
+ this.towers.forEach((tower, towerIndex) => {
+ tower.forEach((diskSize, diskIndex) => {
+ this.drawDisk(towerX[towerIndex], baseY - 10 - diskIndex * 20, diskSize);
+ });
+ });
+ // 绘制移动中的盘子
+ if (this.movingDisk !== null) {
+ const fromX = towerX[this.movingFrom];
+ const toX = towerX[this.movingTo];
+ const currentX = fromX + (toX - fromX) * this.movingProgress;
+ // 抛物线运动
+ const height = 100 * Math.sin(this.movingProgress * Math.PI);
+ const currentY = baseY - 10 - (this.towers[this.movingFrom].length) * 20 - height;
+ this.drawDisk(currentX, currentY, this.movingDisk, true);
+ }
+ }
+ drawDisk(x, y, size, isMoving = false) {
+ const diskWidth = 40 + size * 25;
+ const diskHeight = 18;
+ // 渐变色
+ const gradient = this.ctx.createLinearGradient(x - diskWidth/2, y, x + diskWidth/2, y);
+ if (isMoving) {
+ gradient.addColorStop(0, '#22c55e');
+ gradient.addColorStop(0.5, '#4ade80');
+ gradient.addColorStop(1, '#22c55e');
+ } else {
+ const hue = 0 + (size - 1) * 30;
+ gradient.addColorStop(0, `hsl(${hue}, 70%, 50%)`);
+ gradient.addColorStop(0.5, `hsl(${hue}, 70%, 60%)`);
+ gradient.addColorStop(1, `hsl(${hue}, 70%, 50%)`);
+ }
+ this.ctx.fillStyle = gradient;
+ this.roundRect(x - diskWidth/2, y - diskHeight, diskWidth, diskHeight, 6);
+ this.ctx.fill();
+ // 边框
+ this.ctx.strokeStyle = isMoving ? '#16a34a' : 'rgba(0,0,0,0.3)';
+ this.ctx.lineWidth = 2;
+ this.ctx.stroke();
+ // 盘子上的数字
+ this.ctx.fillStyle = 'white';
+ this.ctx.font = 'bold 12px sans-serif';
+ this.ctx.textAlign = 'center';
+ this.ctx.textBaseline = 'middle';
+ this.ctx.fillText(size, x, y - diskHeight/2);
+ }
+ roundRect(x, y, width, height, radius) {
+ this.ctx.beginPath();
+ this.ctx.moveTo(x + radius, y);
+ this.ctx.lineTo(x + width - radius, y);
+ this.ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+ this.ctx.lineTo(x + width, y + height - radius);
+ this.ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+ this.ctx.lineTo(x + radius, y + height);
+ this.ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+ this.ctx.lineTo(x, y + radius);
+ this.ctx.quadraticCurveTo(x, y, x + radius, y);
+ this.ctx.closePath();
+ }
+ sleep(ms) {
+ return new Promise(resolve => setTimeout(resolve, ms));
+ }
+ }
+ // 初始化
+ const visualizer = new HanoiVisualizer();
+ </script>
+</body>
+</html>

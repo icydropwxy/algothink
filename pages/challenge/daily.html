@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日挑战 - 犀燃闯关</title>
+    <link rel="stylesheet" href="../../css/challenge/challenge.css">
+    <style>
+        .daily-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .calendar-day:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        .calendar-day.completed {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid var(--success-green);
+        }
+        .calendar-day.today {
+            background: rgba(251, 191, 36, 0.2);
+            border: 2px solid var(--xp-gold);
+            animation: pulse 2s infinite;
+        }
+        .calendar-day.missed {
+            background: rgba(239, 68, 68, 0.1);
+            opacity: 0.5;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+        }
+        .day-number {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .day-icon {
+            font-size: 20px;
+            margin-top: 4px;
+        }
+        .today-challenge {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .today-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .today-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .today-badge {
+            padding: 8px 16px;
+            background: rgba(251, 191, 36, 0.2);
+            border-radius: 20px;
+            color: var(--xp-gold);
+            font-weight: 600;
+        }
+        .challenge-card-large {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+        .challenge-card-large:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            border-color: var(--level-purple);
+        }
+        .streak-reward {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .reward-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .reward-item.claimed {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--success-green);
+        }
+        .reward-item.locked {
+            opacity: 0.5;
+        }
+        .reward-day {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .reward-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .reward-xp {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--xp-gold);
+        }
+        .history-list {
+            margin-top: 20px;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .history-date {
+            width: 60px;
+            text-align: center;
+        }
+        .history-day {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .history-month {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .history-content {
+            flex: 1;
+        }
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .history-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .history-xp {
+            color: var(--xp-gold);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏-->
+    <nav class="challenge-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">犀燃闯关</span>
+           </a>
+            <div class="nav-center">
+                <a href="index.html" class="nav-link">🎮 首页</a>
+                <a href="level-map.html" class="nav-link">🗺️ 关卡地图</a>
+                <a href="problems.html" class="nav-link">📋 题库</a>
+                <a href="leaderboard.html" class="nav-link">🏆 排行</a>
+                <a href="daily.html" class="nav-link active">📅 日常</a>
+           </div>
+            <div class="nav-stats">
+                <div class="stat-item xp">
+                    <span>💎</span>
+                    <span class="nav-xp">0</span>
+               </div>
+                <div class="stat-item streak">
+                    <span>🔥</span>
+                    <span class="nav-streak">0</span>
+               </div>
+                <div class="user-avatar" onclick="location.href='profile.html'">
+                    <span id="navAvatar">👤</span>
+               </div>
+           </div>
+       </div>
+    </nav>
+    <!-- 主内容区 -->
+    <div class="challenge-container">
+        <div class="card" style="text-align: center; margin-bottom: 24px;">
+            <h1 style="font-size: 28px; margin-bottom: 8px;">📅 日常挑战</h1>
+            <p style="color: var(--text-secondary);">每日打卡，获取丰厚奖励</p>
+       </div>
+        <!-- 打卡日历 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📆 打卡日历</div>
+                <div style="color: var(--text-secondary);">
+                    已连续打卡<span id="streakCount" style="color: var(--streak-orange); font-weight: bold;">0</span> 天
+               </div>
+           </div>
+            <div class="daily-calendar" id="calendar">
+                <!-- 动态生成-->
+           </div>
+       </div>
+        <!-- 今日挑战 -->
+        <div class="today-challenge">
+            <div class="today-header">
+                <div class="today-title">🎯 今日挑战</div>
+                <div class="today-badge">+20 XP</div>
+           </div>
+            <div class="challenge-card-large" onclick="startDailyChallenge()">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="font-size: 48px;">📋</div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 20px; font-weight: bold; margin-bottom: 8px;" id="dailyTitle">加载中...</div>
+                        <div style="color: var(--text-secondary); margin-bottom: 12px;" id="dailyDesc">...</div>
+                        <div style="display: flex; gap: 8px;">
+                            <span class="difficulty medium" id="dailyDifficulty">中等</span>
+                            <span class="tag" id="dailyTag">数组</span>
+                       </div>
+                   </div>
+                    <div style="font-size: 32px;">➡️</div>
+               </div>
+           </div>
+       </div>
+        <!-- 连续打卡奖励 -->
+        <div class="card">
+            <div class="card-title">🎁 连续打卡奖励</div>
+            <div class="streak-reward">
+                <div class="reward-item claimed">
+                    <div class="reward-day">3天</div>
+                    <div class="reward-icon">💎</div>
+                    <div class="reward-xp">+10 XP</div>
+               </div>
+                <div class="reward-item claimed">
+                    <div class="reward-day">7天</div>
+                    <div class="reward-icon">💎</div>
+                    <div class="reward-xp">+20 XP</div>
+               </div>
+                <div class="reward-item" id="reward14">
+                    <div class="reward-day">14天</div>
+                    <div class="reward-icon">🔒</div>
+                    <div class="reward-xp">+50 XP</div>
+               </div>
+                <div class="reward-item locked" id="reward30">
+                    <div class="reward-day">30天</div>
+                    <div class="reward-icon">🔒</div>
+                    <div class="reward-xp">+100 XP</div>
+               </div>
+           </div>
+       </div>
+        <!-- 历史记录 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📜 打卡历史</div>
+           </div>
+            <div class="history-list" id="historyList">
+                <!-- 动态生成-->
+           </div>
+       </div>
+   </div>
+    <script src="../../js/challenge/user-system.js"></script>
+    <script src="../../data/problems.js"></script>
+    <script src="../../data/poj_problems.js"></script>
+    <script src="../../data/poj_problems_extended.js"></script>
+    <script src="../../js/challenge/merge-poj.js"></script>
+    <script>
+        let dailyProblem = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟执行以确保POJ数据加载完成
+            setTimeout(() => {
+                initDailyPage();
+            }, 200);
+        });
+
+        function initDailyPage() {
+            const user = userSystem.getUser();
+            // 更新连续打卡天数
+            document.getElementById('streakCount').textContent = user.streakDays;
+            // 渲染日历
+            renderCalendar(user);
+            // 生成今日挑战
+            generateDailyChallenge();
+            // 更新奖励状态
+            updateRewardStatus(user.streakDays);
+            // 渲染历史
+            renderHistory(user);
+            // 更新导航显示
+            userSystem.updateNavDisplay();
+        }
+
+        function renderCalendar(user) {
+            const calendar = document.getElementById('calendar');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            // 获取打卡历史
+            const loginHistory = user.loginHistory || [];
+            let html = '';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = day === today.getDate();
+                const isCompleted = loginHistory.includes(dateStr);
+                const isPast = day < today.getDate();
+                let className = '';
+                let icon = '';
+                if (isToday) {
+                    className = 'today';
+                    icon = '🎯';
+                } else if (isCompleted) {
+                    className = 'completed';
+                    icon = '✓';
+                } else if (isPast) {
+                    className = 'missed';
+                    icon = '✗';
+                } else {
+                    icon = '○'
+                }
+                html += `
+                    <div class="calendar-day ${className}">
+                        <div class="day-number">${day}</div>
+                        <div class="day-icon">${icon}</div>
+                   </div>
+                `;
+            }
+            calendar.innerHTML = html;
+        }
+
+        function generateDailyChallenge() {
+            // 根据日期生成固定的每日挑战
+            const today = new Date().toDateString();
+            const allProblems = getAllProblems();
+            // 使用日期为种子选题
+            const seed = today.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+            const index = seed % allProblems.length;
+            dailyProblem = allProblems[index];
+            // 渲染今日挑战
+            document.getElementById('dailyTitle').textContent = dailyProblem.title;
+            document.getElementById('dailyDesc').textContent = dailyProblem.description.substring(0, 50) + '...';
+            document.getElementById('dailyDifficulty').textContent = getDifficultyText(dailyProblem.difficulty);
+            document.getElementById('dailyDifficulty').className = 'difficulty ' + dailyProblem.difficulty;
+            document.getElementById('dailyTag').textContent = dailyProblem.tags[0];
+        }
+
+        function updateRewardStatus(streakDays) {
+            if (streakDays >= 14) {
+                document.getElementById('reward14').classList.add('claimed');
+                document.getElementById('reward14').querySelector('.reward-icon').textContent = '✓';
+            }
+            if (streakDays >= 30) {
+                document.getElementById('reward30').classList.remove('locked');
+                document.getElementById('reward30').classList.add('claimed');
+                document.getElementById('reward30').querySelector('.reward-icon').textContent = '✓';
+            }
+        }
+
+        function renderHistory(user) {
+            const historyList = document.getElementById('historyList');
+            const history = user.loginHistory || [];
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 40px;">还没有打卡记录</p>';
+                return;
+            }
+            // 显示最近7天的记录
+            const recentHistory = history.slice(-7).reverse();
+            historyList.innerHTML = recentHistory.map(dateStr => {
+                const date = new Date(dateStr);
+                const day = date.getDate();
+                const month = date.getMonth() + 1;
+                return `
+                    <div class="history-item">
+                        <div class="history-date">
+                            <div class="history-day">${day}</div>
+                            <div class="history-month">${month}月</div>
+                       </div>
+                        <div class="history-content">
+                            <div class="history-title">每日打卡</div>
+                            <div class="history-desc">坚持学习，持续进步</div>
+                       </div>
+                        <div class="history-xp">+5 XP</div>
+                   </div>
+                `;
+            }).join('');
+        }
+
+        function startDailyChallenge() {
+            if (dailyProblem) {
+                window.location.href = `problem.html?id=${dailyProblem.id}`;
+            }
+        }
+
+        function getDifficultyText(difficulty) {
+            const map = {
+                'easy': '简单',
+                'medium': '中等',
+                'hard': '困难',
+                'expert': '专家'
+            };
+            return map[difficulty] || difficulty;
+        }
+    </script>
+</body>
+</html>

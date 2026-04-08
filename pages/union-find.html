@@ -1,0 +1,1239 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>并查集(Union-Find) | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .uf-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 400px;
+
+ }
+
+ .forest-display {
+
+ display: flex;
+
+ flex-wrap: wrap;
+
+ gap: 40px;
+
+ justify-content: center;
+
+ margin-bottom: 30px;
+
+ min-height: 250px;
+
+ }
+
+ .tree-container {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ }
+
+ .tree-label {
+
+ color: var(--gray-400);
+
+ font-size: 12px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .uf-tree {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ gap: 16px;
+
+ }
+
+ .tree-level {
+
+ display: flex;
+
+ gap: 12px;
+
+ align-items: center;
+
+ }
+
+ .uf-node {
+
+ width: 50px;
+
+ height: 50px;
+
+ border-radius: 50%;
+
+ background: #3b82f6;
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 18px;
+
+ font-weight: bold;
+
+ position: relative;
+
+ transition: all 0.3s;
+
+ }
+
+ .uf-node.root {
+
+ background: #22c55e;
+
+ box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+
+ }
+
+ .uf-node.highlight {
+
+ background: #f59e0b;
+
+ transform: scale(1.15);
+
+ }
+
+ .uf-node.path {
+
+ background: #8b5cf6;
+
+ animation: pulse 1s infinite;
+
+ }
+
+ @keyframes pulse {
+
+ 0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+
+ 50% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+
+ }
+
+ .parent-arrow {
+
+ width: 2px;
+
+ height: 20px;
+
+ background: #6b7280;
+
+ position: relative;
+
+ }
+
+ .parent-arrow::after {
+
+ content: '';
+
+ position: absolute;
+
+ bottom: -6px;
+
+ left: 50%;
+
+ transform: translateX(-50%);
+
+ border-left: 5px solid transparent;
+
+ border-right: 5px solid transparent;
+
+ border-top: 6px solid #6b7280;
+
+ }
+
+ .array-display {
+
+ display: flex;
+
+ gap: 8px;
+
+ justify-content: center;
+
+ margin: 20px 0;
+
+ flex-wrap: wrap;
+
+ }
+
+ .array-item {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ }
+
+ .array-index {
+
+ font-size: 12px;
+
+ color: var(--gray-500);
+
+ margin-bottom: 4px;
+
+ }
+
+ .array-value {
+
+ width: 45px;
+
+ height: 45px;
+
+ background: #1f2937;
+
+ border: 2px solid #374151;
+
+ border-radius: 8px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 16px;
+
+ color: white;
+
+ font-weight: bold;
+
+ transition: all 0.3s;
+
+ }
+
+ .array-value.root {
+
+ background: #22c55e;
+
+ border-color: #4ade80;
+
+ }
+
+ .array-value.highlight {
+
+ background: #f59e0b;
+
+ border-color: #fbbf24;
+
+ }
+
+ .operation-demo {
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ margin-top: 20px;
+
+ }
+
+ .operation-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 16px;
+
+ }
+
+ .social-graph {
+
+ display: grid;
+
+ grid-template-columns: repeat(6, 1fr);
+
+ gap: 12px;
+
+ max-width: 400px;
+
+ margin: 0 auto;
+
+ }
+
+ .person-node {
+
+ aspect-ratio: 1;
+
+ border-radius: 50%;
+
+ background: #374151;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 20px;
+
+ cursor: pointer;
+
+ transition: all 0.3s;
+
+ border: 3px solid transparent;
+
+ }
+
+ .person-node:hover {
+
+ transform: scale(1.1);
+
+ }
+
+ .person-node.connected {
+
+ border-color: #22c55e;
+
+ background: #166534;
+
+ }
+
+ .person-node.selected {
+
+ border-color: #f59e0b;
+
+ background: #92400e;
+
+ }
+
+ .app-scenarios {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .scenario-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .scenario-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 8px;
+
+ }
+
+ .scenario-desc {
+
+ font-size: 13px;
+
+ color: var(--gray-600);
+
+ line-height: 1.6;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>并查集</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">数据结构</div>
+ <a href="structure.html" class="algo-item">数据结构概览</a>
+ <a href="bst.html" class="algo-item">二叉搜搜索树</a>
+ <a href="union-find.html" class="algo-item active">并查集</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">贪心算法</div>
+ <a href="prim.html" class="algo-item">Prim算法</a>
+ <a href="kruskal.html" class="algo-item">Kruskal算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">并查集(Union-Find)</h1>
+ <p class="algo-subtitle">处理不交合的合并与询问</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">Find: O(α(n))</span>
+ <span class="badge badge-space">Union: O(α(n))</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 并（Disjoint Set Union, DSU）是一种处理不交合的数据结构，支两种核心操？
+
+ Find（找元素所合）Union（合并两个合）。通过路径缩和按秩合并优化后？
+
+ 单次操的时时间复杂度接近常数 O(α(n))，其？α 是阿函数的函数，际应用中视为常数？
+
+ 并广应用于通性判断生成树（Kruskal算法）社交网分等景？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">并操可视化</h2>
+</div>
+ <div class="uf-container">
+ <div class="forest-display" id="forestDisplay"></div>
+ <div class="operation-demo">
+ <div class="operation-title">parent 数组表示</div>
+ <div class="array-display" id="arrayDisplay"></div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"并操演</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <button class="btn btn-secondary" id="btnUnion">合并操</button>
+ <button class="btn btn-secondary" id="btnFind">找操</button>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="input-row">
+ <div class="input-group">
+ <label class="input-label">节点数</label>
+ <input type="number" class="text-input" id="inputSize" value="8" min="4" max="12">
+</div>
+ <button class="btn btn-primary" id="btnGenerate">▶ 成演示</button>
+</div>
+</div>
+</div>
+ <!-- 应用景：社交网-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">应用：社交网好推</h2>
+</div>
+ <p style="color: var(--gray-600); margin-bottom: 20px;">
+
+ 社交网中，并用于判断两个人是否于同一个社交子（好通）
+
+ 点击节点选两个人，他们是否共同好链？
+</p>
+ <div class="social-graph" id="socialGraph"></div>
+ <div class="step-info" id="socialInfo">选两个人他们是否</div>
+</div>
+ <!-- 核心应用景 -->
+ <div class="card">
+ <h2 class="card-title">核心应用景</h2>
+ <div class="app-scenarios">
+ <div class="scenario-card">
+ <div class="scenario-title">网通</div>
+ <div class="scenario-desc">
+
+ 判断计算网中两主是否达，用于网故诊断和路由优化？
+
+ 并快维护网中的通分？
+</div>
+</div>
+ <div class="scenario-card">
+ <div class="scenario-title">区合并</div>
+ <div class="scenario-desc">
+
+ 游中判断两个区是否通（如《部落冲中的墙通性检）
+
+ 或处理中的通区标记？
+</div>
+</div>
+ <div class="scenario-card">
+ <div class="scenario-title">生成树</div>
+ <div class="scenario-desc">
+
+ Kruskal算法赖并判断添加边是否会形成环，是并典的应用下一题
+</div>
+</div>
+ <div class="scenario-card">
+ <div class="scenario-title">社交网分</div>
+ <div class="scenario-desc">
+
+ 现社交子计算通分数推荐能认识的人（于共同好数）
+</div>
+</div>
+ <div class="scenario-card">
+ <div class="scenario-title">迷宫成</div>
+ <div class="scenario-desc">
+
+ Kruskal算法使用并成完美迷宫，确起点和终点且仅一路径？
+</div>
+</div>
+ <div class="scenario-card">
+ <div class="scenario-title">病毒传播模</div>
+ <div class="scenario-desc">
+
+ 模疫情传播时，判断人群是否处于同一传播链，计算隔离的群体数？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现（路径？+ 按秩合并查集</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">UnionFind</span>:</div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, n):</div>
+ <div class="code-line">self.parent = <span class="code-function">list</span>(<span class="code-function">range</span>(n)) <span class="code-comment"># 父节点数</span></div>
+ <div class="code-line">self.rank = [<span class="code-number">0</span>] * n <span class="code-comment"># 秩（树高估计</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">find</span>(self, x): <span class="code-comment"># 找根节点（带路径缩）</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> self.parent[x] != x:</div>
+ <div class="code-line">self.parent[x] = self.<span class="code-function">find</span>(self.parent[x])</div>
+ <div class="code-line"><span class="code-keyword">return</span> self.parent[x]</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">union</span>(self, x, y): <span class="code-comment"># 合并两个合（按秩合并）</span></div>
+ <div class="code-line">px, py = self.<span class="code-function">find</span>(x), self.<span class="code-function">find</span>(y)</div>
+ <div class="code-line"><span class="code-keyword">if</span> px == py: <span class="code-keyword">return</span> <span class="code-keyword">False</span> <span class="code-comment"># 已同一合</span></div>
+ <div class="code-line"><span class="code-comment"># 将秩较的树合并到秩较大的树</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> self.rank[px] < self.rank[py]:</div>
+ <div class="code-line">px, py = py, px</div>
+ <div class="code-line">self.parent[py] = px</div>
+ <div class="code-line"><span class="code-keyword">if</span> self.rank[px] == self.rank[py]:</div>
+ <div class="code-line">self.rank[px] += <span class="code-number">1</span></div>
+ <div class="code-line"><span class="code-keyword">return</span> <span class="code-keyword">True</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">connected</span>(self, x, y): <span class="code-comment"># 判断是否</span></div>
+ <div class="code-line"><span class="code-keyword">return</span> self.<span class="code-function">find</span>(x) == self.<span class="code-function">find</span>(y)</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>核心操</h3>
+ <p><strong>Find(x):</strong> 找元素 x 所合的根节点（代表元）</p>
+ <p><strong>Union(x, y):</strong> 将包？x y 的两个合合</p>
+ <p><strong>Connected(x, y):</strong> 判断 x y 是否于同一合</p>
+ <h3>两种优化策略</h3>
+ <p><strong>1. 路径缩 (Path Compression)</strong></p>
+ <p>Find 操中，将访问路径上的所节点接指向根节点，大幅降低后续询深度</p>
+ <p><strong>2. 按秩合并 (Union by Rank)</strong></p>
+ <p>合并时总是将较浅的树合并到较深的树，免树过高。这里的"是树高的上界估计</p>
+ <h3>时时间复杂度分析</h3>
+ <p>使用两种优化后，单次操的摊时时间复杂度？O(α(n))，其？α 是阿函数的函数</p>
+ <p>对于任何际应用中的 n，n) 4，此以认为操时间是常数级别</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">class</span> <span class="code-function">UnionFind</span>:</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, n):</div>
+<div class="code-line">self.parent = <span class="code-function">list</span>(<span class="code-function">range</span>(n))</div>
+<div class="code-line">self.rank = [<span class="code-number">0</span>] * n</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">find</span>(self, x):</div>
+<div class="code-line"><span class="code-keyword">if</span> self.parent[x] != x:</div>
+<div class="code-line">self.parent[x] = self.<span class="code-function">find</span>(self.parent[x])</div>
+<div class="code-line"><span class="code-keyword">return</span> self.parent[x]</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">union</span>(self, x, y):</div>
+<div class="code-line">px, py = self.<span class="code-function">find</span>(x), self.<span class="code-function">find</span>(y)</div>
+<div class="code-line"><span class="code-keyword">if</span> px == py: <span class="code-keyword">return</span> <span class="code-keyword">False</span></div>
+<div class="code-line"><span class="code-keyword">if</span> self.rank[px] < self.rank[py]: px, py = py, px</div>
+<div class="code-line">self.parent[py] = px</div>
+<div class="code-line"><span class="code-keyword">if</span> self.rank[px] == self.rank[py]: self.rank[px] += <span class="code-number">1</span></div>
+<div class="code-line"><span class="code-keyword">return</span> <span class="code-keyword">True</span></div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">class</span> UnionFind {</div>
+<div class="code-line"><span class="code-function">constructor</span>(n) {</div>
+<div class="code-line"><span class="code-keyword">this</span>.parent = Array(n).fill(<span class="code-number">0</span>).map((_, i) => i);</div>
+<div class="code-line"><span class="code-keyword">this</span>.rank = Array(n).fill(<span class="code-number">0</span>);</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-function">find</span>(x) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (<span class="code-keyword">this</span>.parent[x] !== x)</div>
+<div class="code-line"><span class="code-keyword">this</span>.parent[x] = <span class="code-keyword">this</span>.find(<span class="code-keyword">this</span>.parent[x]);</div>
+<div class="code-line"><span class="code-keyword">return</span> <span class="code-keyword">this</span>.parent[x];</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-function">union</span>(x, y) {</div>
+<div class="code-line"><span class="code-keyword">let</span> px = <span class="code-keyword">this</span>.find(x), py = <span class="code-keyword">this</span>.find(y);</div>
+<div class="code-line"><span class="code-keyword">if</span> (px === py) <span class="code-keyword">return</span> <span class="code-keyword">false</span>;</div>
+<div class="code-line"><span class="code-keyword">if</span> (<span class="code-keyword">this</span>.rank[px] < <span class="code-keyword">this</span>.rank[py]) [px, py] = [py, px];</div>
+<div class="code-line"><span class="code-keyword">this</span>.parent[py] = px;</div>
+<div class="code-line"><span class="code-keyword">if</span> (<span class="code-keyword">this</span>.rank[px] === <span class="code-keyword">this</span>.rank[py]) <span class="code-keyword">this</span>.rank[px]++;</div>
+<div class="code-line"><span class="code-keyword">return</span> <span class="code-keyword">true</span>;</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // 并可视化？
+
+ class UnionFindVisualizer {
+
+ constructor() {
+
+ this.n = 8;
+
+ this.parent = [];
+
+ this.rank = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.timer = null;
+
+ this.init();
+
+ this.bindEvents();
+
+ }
+
+ init() {
+
+ this.resetData();
+
+ this.generateSteps();
+
+ this.render();
+
+ this.initSocialGraph();
+
+ }
+
+ resetData() {
+
+ this.parent = Array(this.n).fill(0).map((_, i) => i);
+
+ this.rank = Array(this.n).fill(0);
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const unions = [[0,1], [2,3], [4,5], [6,7], [0,2], [4,6], [0,4]];
+
+ this.steps.push({
+
+ parent: [...this.parent],
+
+ rank: [...this.rank],
+
+ description: '化：个元素自成一个合，parent[i] = i',
+
+ operation: 'init'
+
+ });
+
+ for (let [x, y] of unions) {
+
+ const px = this.findRoot(x);
+
+ const py = this.findRoot(y);
+
+ this.steps.push({
+
+ parent: [...this.parent],
+
+ rank: [...this.rank],
+
+ description: `找 ${x} ${y} 的根节点：find(${x})=${px}, find(${y})=${py}`,
+
+ operation: 'find',
+
+ findNodes: [x, y],
+
+ roots: [px, py]
+
+ });
+
+ if (px !== py) {
+
+ // 合并
+
+ let rx = px, ry = py;
+
+ if (this.rank[rx] < this.rank[ry]) [rx, ry] = [ry, rx];
+
+ this.parent[ry] = rx;
+
+ if (this.rank[rx] === this.rank[ry]) this.rank[rx]++;
+
+ this.steps.push({
+
+ parent: [...this.parent],
+
+ rank: [...this.rank],
+
+ description: `合并合：将 ${ry} 的父节点设为 ${rx}（按秩合并）`,
+
+ operation: 'union',
+
+ unionNodes: [rx, ry]
+
+ });
+
+ } else {
+
+ this.steps.push({
+
+ parent: [...this.parent],
+
+ rank: [...this.rank],
+
+ description: `${x} ${y} 已同一合，无合并`,
+
+ operation: 'skip'
+
+ });
+
+ }
+
+ }
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ findRoot(x) {
+
+ let root = x;
+
+ while (this.parent[root] !== root) {
+
+ root = this.parent[root];
+
+ }
+
+ return root;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep] || this.steps[0];
+
+ if (!step) return;
+
+ // 渲森
+
+ const forestEl = document.getElementById('forestDisplay');
+
+ forestEl.innerHTML = '';
+
+ // 建树结结构？
+
+ const children = Array(this.n).fill(null).map(() => []);
+
+ const roots = [];
+
+ for (let i = 0; i < this.n; i++) {
+
+ if (step.parent[i] === i) {
+
+ roots.push(i);
+
+ } else {
+
+ children[step.parent[i]].push(i);
+
+ }
+
+ }
+
+ // 渲棵？
+
+ for (let root of roots) {
+
+ const treeContainer = document.createElement('div');
+
+ treeContainer.className = 'tree-container';
+
+ treeContainer.innerHTML = `<div class="tree-label">合 ${root}</div>`;
+
+ const treeEl = document.createElement('div');
+
+ treeEl.className = 'uf-tree';
+
+ this.renderTree(treeEl, root, children, step);
+
+ treeContainer.appendChild(treeEl);
+
+ forestEl.appendChild(treeContainer);
+
+ }
+
+ // 渲数组
+
+ const arrayEl = document.getElementById('arrayDisplay');
+
+ arrayEl.innerHTML = '';
+
+ for (let i = 0; i < this.n; i++) {
+
+ const item = document.createElement('div');
+
+ item.className = 'array-item';
+
+ let valueClass = '';
+
+ if (step.parent[i] === i) valueClass = 'root';
+
+ item.innerHTML = `
+ <div class="array-index">${i}</div>
+ <div class="array-value ${valueClass}">${step.parent[i]}</div>
+
+ `;
+
+ arrayEl.appendChild(item);
+
+ }
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ renderTree(container, node, children, step) {
+
+ const nodeEl = document.createElement('div');
+
+ nodeEl.className = 'uf-node';
+
+ if (step.parent[node] === node) nodeEl.classList.add('root');
+
+ nodeEl.textContent = node;
+
+ container.appendChild(nodeEl);
+
+ if (children[node].length > 0) {
+
+ const levelEl = document.createElement('div');
+
+ levelEl.className = 'tree-level';
+
+ for (let child of children[node]) {
+
+ const childContainer = document.createElement('div');
+
+ childContainer.className = 'uf-tree';
+
+ this.renderTree(childContainer, child, children, step);
+
+ levelEl.appendChild(childContainer);
+
+ }
+
+ container.appendChild(levelEl);
+
+ }
+
+ }
+
+ initSocialGraph() {
+
+ const graphEl = document.getElementById('socialGraph');
+
+ graphEl.innerHTML = '';
+
+ const emojis = ['', '', '', '', '', '', '', ''];
+
+ for (let i = 0; i < 6; i++) {
+
+ const node = document.createElement('div');
+
+ node.className = 'person-node';
+
+ node.textContent = emojis[i];
+
+ node.dataset.id = i;
+
+ node.addEventListener('click', () => this.selectPerson(i, node));
+
+ graphEl.appendChild(node);
+
+ }
+
+ this.selected = [];
+
+ this.socialUF = new SocialUF(6);
+
+ // 预设下一题
+
+ this.socialUF.union(0, 1);
+
+ this.socialUF.union(1, 2);
+
+ this.socialUF.union(3, 4);
+
+ this.updateSocialDisplay();
+
+ }
+
+ selectPerson(id, el) {
+
+ if (this.selected.includes(id)) {
+
+ this.selected = this.selected.filter(s => s !== id);
+
+ el.classList.remove('selected');
+
+ } else if (this.selected.length < 2) {
+
+ this.selected.push(id);
+
+ el.classList.add('selected');
+
+ }
+
+ if (this.selected.length === 2) {
+
+ const [a, b] = this.selected;
+
+ const connected = this.socialUF.connected(a, b);
+
+ const rootA = this.socialUF.find(a);
+
+ const rootB = this.socialUF.find(b);
+
+ document.getElementById('socialInfo').textContent = 
+
+ connected 
+
+ `${a} ${b} 于同一社交（根节点：${rootA}）`
+
+ : `${a} ${b} 不同一社交（根节点：${rootA} vs ${rootB}）`;
+
+ } else {
+
+ document.getElementById('socialInfo').textContent = '选两个人他们是否？;
+
+ }
+
+ }
+
+ updateSocialDisplay() {
+
+ const nodes = document.querySelectorAll('.person-node');
+
+ const groups = {};
+
+ for (let i = 0; i < 6; i++) {
+
+ const root = this.socialUF.find(i);
+
+ if (!groups[root]) groups[root] = [];
+
+ groups[root].push(i);
+
+ }
+
+ const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'];
+
+ let colorIdx = 0;
+
+ for (let [root, members] of Object.entries(groups)) {
+
+ for (let m of members) {
+
+ nodes[m].style.background = colors[colorIdx % colors.length];
+
+ if (members.length > 1) {
+
+ nodes[m].classList.add('connected');
+
+ }
+
+ }
+
+ colorIdx++;
+
+ }
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('btnGenerate').addEventListener('click', () => {
+
+ this.n = parseInt(document.getElementById('inputSize').value) || 8;
+
+ this.init();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, 1000);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ }
+
+ // 简化版并用于社交
+
+ class SocialUF {
+
+ constructor(n) {
+
+ this.parent = Array(n).fill(0).map((_, i) => i);
+
+ }
+
+ find(x) {
+
+ if (this.parent[x] !== x) {
+
+ this.parent[x] = this.find(this.parent[x]);
+
+ }
+
+ return this.parent[x];
+
+ }
+
+ union(x, y) {
+
+ const px = this.find(x), py = this.find(y);
+
+ if (px !== py) this.parent[py] = px;
+
+ }
+
+ connected(x, y) {
+
+ return this.find(x) === this.find(y);
+
+ }
+
+ }
+
+ const visualizer = new UnionFindVisualizer();
+ </script>
+</body>
+</html>
+

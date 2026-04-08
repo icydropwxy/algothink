@@ -1,0 +1,674 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>双指针技巧 - 线性数据结构高效算法 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+ .tp-container {
+ background: var(--gray-900);
+ border-radius: 12px;
+ padding: 30px;
+ min-height: 350px;
+ }
+ .problem-tabs {
+ display: flex;
+ gap: 12px;
+ margin-bottom: 24px;
+ flex-wrap: wrap;
+ }
+ .problem-tab {
+ padding: 12px 24px;
+ background: rgba(255,255,255,0.05);
+ border: 2px solid transparent;
+ border-radius: 10px;
+ color: #d1d5db;
+ cursor: pointer;
+ transition: all 0.2s;
+ font-size: 14px;
+ }
+ .problem-tab:hover {
+ background: rgba(255,255,255,0.1);
+ }
+ .problem-tab.active {
+ background: #3b82f6;
+ color: white;
+ border-color: #60a5fa;
+ }
+ .array-display {
+ display: flex;
+ gap: 8px;
+ justify-content: center;
+ margin: 30px 0;
+ flex-wrap: wrap;
+ }
+ .array-item {
+ width: 55px;
+ height: 65px;
+ background: #1f2937;
+ border: 2px solid #374151;
+ border-radius: 10px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ transition: all 0.3s;
+ position: relative;
+ }
+ .array-value {
+ font-size: 20px;
+ font-weight: bold;
+ color: white;
+ }
+ .array-index {
+ font-size: 10px;
+ color: #6b7280;
+ margin-top: 2px;
+ }
+ .array-item.pointer-left {
+ border-color: #3b82f6;
+ box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+ }
+ .array-item.pointer-right {
+ border-color: #ef4444;
+ box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+ }
+ .array-item.target-sum {
+ background: #22c55e;
+ border-color: #4ade80;
+ transform: scale(1.1);
+ }
+ .array-item.visited {
+ background: rgba(139, 92, 246, 0.3);
+ border-color: #8b5cf6;
+ }
+ .pointer-label {
+ position: absolute;
+ top: -28px;
+ font-size: 12px;
+ font-weight: bold;
+ padding: 2px 8px;
+ border-radius: 4px;
+ white-space: nowrap;
+ }
+ .pointer-label.left {
+ background: #3b82f6;
+ color: white;
+ }
+ .pointer-label.right {
+ background: #ef4444;
+ color: white;
+ }
+ .stats-panel {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 16px;
+ margin: 30px 0;
+ }
+ .stat-box {
+ background: rgba(255,255,255,0.05);
+ border-radius: 12px;
+ padding: 16px;
+ text-align: center;
+ }
+ .stat-label {
+ font-size: 12px;
+ color: var(--gray-500);
+ margin-bottom: 8px;
+ }
+ .stat-value {
+ font-size: 24px;
+ font-weight: bold;
+ color: white;
+ }
+ .tp-controls {
+ display: flex;
+ gap: 12px;
+ flex-wrap: wrap;
+ justify-content: center;
+ margin-top: 20px;
+ }
+ .tp-input {
+ width: 100px;
+ padding: 10px 14px;
+ border: 1px solid var(--gray-300);
+ border-radius: 8px;
+ font-size: 14px;
+ }
+ .pattern-info {
+ background: rgba(59, 130, 246, 0.1);
+ border: 1px solid rgba(59, 130, 246, 0.3);
+ border-radius: 8px;
+ padding: 16px;
+ margin-top: 20px;
+ }
+ .pattern-info h4 {
+ color: #3b82f6;
+ margin-bottom: 12px;
+ }
+ .pattern-info ul {
+ margin-left: 20px;
+ line-height: 1.8;
+ color: var(--gray-600);
+ font-size: 13px;
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+ <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+ <div style="display: flex; flex-direction: column;">
+ <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+ <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+ </div>
+ </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+ </div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经典算法讲解</a>
+ <span>/</span>
+ <a href="structure.html">数据结构</a>
+ <span>/</span>
+ <span>双指针技巧</span>
+ </div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">算法技巧</div>
+ <a href="sliding-window.html" class="algo-item">滑动窗口</a>
+ <a href="two-pointers.html" class="algo-item active">双指针技巧</a>
+ <a href="prefix-sum.html" class="algo-item">前缀和与差分</a>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ </li>
+ </ul>
+ </aside>
+ <!-- 内容 -->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">双指针技巧 (Two Pointers)</h1>
+ <p class="algo-subtitle">线性数据结构的经典算法技巧，空间复杂度 O(1)</p>
+ </div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(n)</span>
+ <span class="badge badge-space">空间: O(1)</span>
+ </div>
+ </div>
+ <p class="algo-description">
+ 双指针技巧是处理数组和链表问题的经典方法，通过维护两个指针（索引）来遍历数据结构，
+ 根据问题特点，指针可以从两端向中间移动（对撞指针），也可以同向移动（快慢指针）。
+ 双指针技巧能够将暴力解法的 O(n²) 优化到 O(n)，且不需要额外空间，是解决数组、链表问题的利器。
+ </p>
+ </div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ </div>
+ <div class="problem-tabs">
+ <button class="problem-tab active" data-problem="two-sum">两数之和</button>
+ <button class="problem-tab" data-problem="move-zeroes">移动零</button>
+ <button class="problem-tab" data-problem="remove-duplicates">删除重复项</button>
+ <button class="problem-tab" data-problem="palindrome">验证回文</button>
+ </div>
+ <div class="tp-container">
+ <div class="array-display" id="arrayDisplay"></div>
+ <div class="stats-panel">
+ <div class="stat-box">
+ <div class="stat-label">左指针</div>
+ <div class="stat-value" id="leftPointerVal" style="color: #3b82f6;">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">右指针</div>
+ <div class="stat-value" id="rightPointerVal" style="color: #ef4444;">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-label">当前和/状态</div>
+ <div class="stat-value" id="currentStatus" style="color: #22c55e;">-</div>
+ </div>
+ </div>
+ </div>
+ <div class="step-info" id="stepInfo">选择一个问题类型并开始演示</div>
+ <div class="tp-controls">
+ <input type="text" class="tp-input" id="arrayInput" placeholder="数组值" value="2,7,11,15">
+ <input type="number" class="tp-input" id="targetInput" placeholder="目标值" value="9">
+ <button class="btn btn-primary" id="btnStart">开始</button>
+ <button class="btn btn-secondary" id="btnReset">重置</button>
+ </div>
+ <div class="pattern-info" id="patternInfo">
+ <h4>对撞指针模式 (Two Sum)</h4>
+ <ul>
+ <li>适用于<strong>已排序数组</strong>中寻找满足条件的两个数</li>
+ <li>左指针从左向右移动，右指针从右向左移动</li>
+ <li>根据当前和与目标值的大小关系决定移动哪个指针</li>
+ <li>当前和 &lt; 目标值：左指针右移（需要更大的数）</li>
+ <li>当前和 &gt; 目标值：右指针左移（需要更小的数）</li>
+ <li>时间复杂度 O(n)，空间复杂度 O(1)</li>
+ </ul>
+ </div>
+ </div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ </div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">two_sum</span>(nums, target):</div>
+ <div class="code-line"> left, right = 0, len(nums) - 1</div>
+ <div class="code-line"> <span class="code-keyword">while</span> left < right:</div>
+ <div class="code-line"> current_sum = nums[left] + nums[right]</div>
+ <div class="code-line"> <span class="code-keyword">if</span> current_sum == target:</div>
+ <div class="code-line"> <span class="code-keyword">return</span> [left, right]</div>
+ <div class="code-line"> <span class="code-keyword">elif</span> current_sum < target:</div>
+ <div class="code-line"> left += 1  <span class="code-comment"># 和太小，左指针右移</span></div>
+ <div class="code-line"> <span class="code-keyword">else</span>:</div>
+ <div class="code-line"> right -= 1  <span class="code-comment"># 和太大，右指针左移</span></div>
+ <div class="code-line"> <span class="code-keyword">return</span> []  <span class="code-comment"># 无解</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">move_zeroes</span>(nums):</div>
+ <div class="code-line"> slow = 0  <span class="code-comment"># 指向下一个非零元素该放的位置</span></div>
+ <div class="code-line"> <span class="code-keyword">for</span> fast <span class="code-keyword">in</span> range(len(nums)):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> nums[fast] != 0:</div>
+ <div class="code-line"> nums[slow], nums[fast] = nums[fast], nums[slow]</div>
+ <div class="code-line"> slow += 1</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">remove_duplicates</span>(nums):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> not nums: <span class="code-keyword">return</span> 0</div>
+ <div class="code-line"> slow = 1</div>
+ <div class="code-line"> <span class="code-keyword">for</span> fast <span class="code-keyword">in</span> range(1, len(nums)):</div>
+ <div class="code-line"> <span class="code-keyword">if</span> nums[fast] != nums[fast - 1]:</div>
+ <div class="code-line"> nums[slow] = nums[fast]</div>
+ <div class="code-line"> slow += 1</div>
+ <div class="code-line"> <span class="code-keyword">return</span> slow</div>
+ </div>
+ </div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>双指针模式分类</h3>
+ 
+ <h4>1. 对撞指针（相向而行）</h4>
+ <p>两个指针从数组两端向中间移动，适用于有序数组问题。</p>
+ <table class="complexity-table">
+ <tr>
+ <th>问题</th>
+ <th>描述</th>
+ </tr>
+ <tr>
+ <td>Two Sum</td>
+ <td>有序数组中寻找和为目标值的两个数</td>
+ </tr>
+ <tr>
+ <td>盛最多水的容器</td>
+ <td>找到两条线使得盛水最多</td>
+ </tr>
+ <tr>
+ <td>三数之和</td>
+ <td>找到所有和为0的三元组</td>
+ </tr>
+ <tr>
+ <td>验证回文串</td>
+ <td>判断字符串是否为回文</td>
+ </tr>
+ </table>
+ 
+ <h4>2. 快慢指针（同向移动）</h4>
+ <p>两个指针同向移动，但速度不同，或根据条件选择性移动。</p>
+ <table class="complexity-table">
+ <tr>
+ <th>问题</th>
+ <th>描述</th>
+ </tr>
+ <tr>
+ <td>移动零</td>
+ <td>将所有零移到数组末尾</td>
+ </tr>
+ <tr>
+ <td>删除重复项</td>
+ <td>原地删除排序数组中的重复项</td>
+ </tr>
+ <tr>
+ <td>移除元素</td>
+ <td>原地移除所有指定值的元素</td>
+ </tr>
+ <tr>
+ <td>环形链表</td>
+ <td>检测链表是否有环</td>
+ </tr>
+ <tr>
+ <td>寻找重复数</td>
+ <td>将数组视为链表，找入口点</td>
+ </tr>
+ </table>
+ 
+ <h3>经典问题对比</h3>
+ <table class="complexity-table">
+ <tr>
+ <th>问题</th>
+ <th>暴力解法</th>
+ <th>双指针</th>
+ </tr>
+ <tr>
+ <td>Two Sum</td>
+ <td>O(n²)</td>
+ <td>O(n) + O(1)</td>
+ </tr>
+ <tr>
+ <td>盛最多水的容器</td>
+ <td>O(n²)</td>
+ <td>O(n) + O(1)</td>
+ </tr>
+ <tr>
+ <td>三数之和</td>
+ <td>O(n³)</td>
+ <td>O(n²) + O(1)</td>
+ </tr>
+ <tr>
+ <td>验证回文串</td>
+ <td>O(n) + O(n)</td>
+ <td>O(n) + O(1)</td>
+ </tr>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+ <script>
+ // 双指针可视化类
+ class TwoPointersVisualizer {
+ constructor() {
+ this.array = [];
+ this.left = 0;
+ this.right = 0;
+ this.slow = 0;
+ this.fast = 0;
+ this.currentProblem = 'two-sum';
+ this.isAnimating = false;
+ this.stepInfo = document.getElementById('stepInfo');
+ this.init();
+ }
+ init() {
+ this.bindEvents();
+ this.reset();
+ }
+ bindEvents() {
+ document.querySelectorAll('.problem-tab').forEach(tab => {
+ tab.addEventListener('click', () => {
+ document.querySelectorAll('.problem-tab').forEach(t => t.classList.remove('active'));
+ tab.classList.add('active');
+ this.currentProblem = tab.dataset.problem;
+ this.updatePatternInfo();
+ this.reset();
+ });
+ });
+ document.getElementById('btnStart').addEventListener('click', () => this.start());
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+ }
+ updatePatternInfo() {
+ const info = document.getElementById('patternInfo');
+ const targetInput = document.getElementById('targetInput');
+ const configs = {
+ 'two-sum': {
+ html: `<h4>对撞指针模式 (Two Sum)</h4>
+ <ul>
+ <li>适用于<strong>已排序数组</strong>中寻找满足条件的两个数</li>
+ <li>左指针从左向右移动，右指针从右向左移动</li>
+ <li>当前和 &lt; 目标值：左指针右移（需要更大的数）</li>
+ <li>当前和 &gt; 目标值：右指针左移（需要更小的数）</li>
+ </ul>`,
+ target: 9,
+ array: '2,7,11,15'
+ },
+ 'move-zeroes': {
+ html: `<h4>快慢指针模式 (Move Zeroes)</h4>
+ <ul>
+ <li>慢指针指向下一个非零元素应该放置的位置</li>
+ <li>快指针遍历数组寻找非零元素</li>
+ <li>当快指针找到非零元素时，与慢指针交换</li>
+ <li>最后将慢指针之后的所有位置置零</li>
+ </ul>`,
+ target: '',
+ array: '0,1,0,3,12'
+ },
+ 'remove-duplicates': {
+ html: `<h4>快慢指针模式 (Remove Duplicates)</h4>
+ <ul>
+ <li>慢指针指向新数组的下一个写入位置</li>
+ <li>快指针遍历原数组</li>
+ <li>当快指针遇到与前面不同的元素时，写入慢指针位置</li>
+ <li>适用于已排序数组去重</li>
+ </ul>`,
+ target: '',
+ array: '1,1,2,2,3,3,3,4'
+ },
+ 'palindrome': {
+ html: `<h4>对撞指针模式 (Valid Palindrome)</h4>
+ <ul>
+ <li>左指针从开头，右指针从结尾同时遍历</li>
+ <li>跳过非字母数字字符</li>
+ <li>比较左右指针指向的字符是否相等</li>
+ <li>如果都相等则是回文</li>
+ </ul>`,
+ target: '',
+ array: 'A,man,a,plan,a,canal,Panama'
+ }
+ };
+ const config = configs[this.currentProblem];
+ info.innerHTML = config.html;
+ document.getElementById('arrayInput').value = config.array;
+ if (config.target !== '') {
+ targetInput.value = config.target;
+ targetInput.style.display = 'inline-block';
+ } else {
+ targetInput.style.display = 'none';
+ }
+ }
+ parseArray() {
+ const input = document.getElementById('arrayInput').value;
+ return input.split(',').map(s => s.trim()).filter(s => s !== '');
+ }
+ reset() {
+ if (this.isAnimating) return;
+ this.array = this.parseArray();
+ this.left = 0;
+ this.right = this.array.length - 1;
+ this.slow = 0;
+ this.fast = 0;
+ this.stepInfo.textContent = '准备就绪，点击开始运行算法';
+ this.render();
+ document.getElementById('leftPointerVal').textContent = '-';
+ document.getElementById('rightPointerVal').textContent = '-';
+ document.getElementById('currentStatus').textContent = '-';
+ }
+ async start() {
+ if (this.isAnimating) return;
+ this.isAnimating = true;
+ this.reset();
+ switch (this.currentProblem) {
+ case 'two-sum':
+ await this.runTwoSum();
+ break;
+ case 'move-zeroes':
+ await this.runMoveZeroes();
+ break;
+ case 'remove-duplicates':
+ await this.runRemoveDuplicates();
+ break;
+ case 'palindrome':
+ await this.runPalindrome();
+ break;
+ }
+ this.isAnimating = false;
+ }
+ async runTwoSum() {
+ const target = parseInt(document.getElementById('targetInput').value) || 0;
+ this.left = 0;
+ this.right = this.array.length - 1;
+ while (this.left < this.right) {
+ const sum = parseInt(this.array[this.left]) + parseInt(this.array[this.right]);
+ this.updateStats(this.array[this.left], this.array[this.right], sum);
+ this.stepInfo.textContent = `计算 ${this.array[this.left]} + ${this.array[this.right]} = ${sum}`;
+ this.render();
+ await this.sleep(800);
+ if (sum === target) {
+ this.stepInfo.textContent = `找到答案！索引 [${this.left}, ${this.right}]`;
+ this.render(true);
+ return;
+ } else if (sum < target) {
+ this.stepInfo.textContent = `${sum} < ${target}，左指针右移`;
+ this.left++;
+ } else {
+ this.stepInfo.textContent = `${sum} > ${target}，右指针左移`;
+ this.right--;
+ }
+ this.render();
+ await this.sleep(600);
+ }
+ this.stepInfo.textContent = '未找到满足条件的两个数';
+ }
+ async runMoveZeroes() {
+ this.slow = 0;
+ for (this.fast = 0; this.fast < this.array.length; this.fast++) {
+ this.updateStats(this.slow, this.fast, this.array[this.fast]);
+ this.stepInfo.textContent = `快指针在位置 ${this.fast}，值为 ${this.array[this.fast]}`;
+ this.render();
+ await this.sleep(600);
+ if (this.array[this.fast] !== '0') {
+ if (this.slow !== this.fast) {
+ this.stepInfo.textContent = `交换位置 ${this.slow} 和 ${this.fast}`;
+ [this.array[this.slow], this.array[this.fast]] = [this.array[this.fast], this.array[this.slow]];
+ }
+ this.slow++;
+ }
+ this.render();
+ await this.sleep(600);
+ }
+ this.stepInfo.textContent = `完成！非零元素移动到前 ${this.slow} 个位置`;
+ }
+ async runRemoveDuplicates() {
+ if (this.array.length === 0) return;
+ this.slow = 1;
+ for (this.fast = 1; this.fast < this.array.length; this.fast++) {
+ this.updateStats(this.slow, this.fast, `${this.array[this.fast]} vs ${this.array[this.fast-1]}`);
+ this.stepInfo.textContent = `比较 ${this.array[this.fast]} 和 ${this.array[this.fast-1]}`;
+ this.render();
+ await this.sleep(600);
+ if (this.array[this.fast] !== this.array[this.fast - 1]) {
+ this.array[this.slow] = this.array[this.fast];
+ this.stepInfo.textContent = `不同，写入位置 ${this.slow}`;
+ this.slow++;
+ } else {
+ this.stepInfo.textContent = '相同，跳过';
+ }
+ this.render();
+ await this.sleep(600);
+ }
+ this.stepInfo.textContent = `去重完成，新长度为 ${this.slow}`;
+ }
+ async runPalindrome() {
+ this.left = 0;
+ this.right = this.array.length - 1;
+ const cleanArray = this.array.map(s => s.toLowerCase().replace(/[^a-z0-9]/g, ''));
+ while (this.left < this.right) {
+ // 跳过空字符串
+ while (this.left < this.right && cleanArray[this.left] === '') this.left++;
+ while (this.left < this.right && cleanArray[this.right] === '') this.right--;
+ if (this.left >= this.right) break;
+ this.updateStats(this.array[this.left], this.array[this.right], `${cleanArray[this.left]} vs ${cleanArray[this.right]}`);
+ this.stepInfo.textContent = `比较 '${cleanArray[this.left]}' 和 '${cleanArray[this.right]}'`;
+ this.render();
+ await this.sleep(800);
+ if (cleanArray[this.left] !== cleanArray[this.right]) {
+ this.stepInfo.textContent = '不相同，不是回文';
+ return;
+ }
+ this.left++;
+ this.right--;
+ }
+ this.stepInfo.textContent = '是回文！';
+ this.render(true);
+ }
+ updateStats(left, right, status) {
+ document.getElementById('leftPointerVal').textContent = left;
+ document.getElementById('rightPointerVal').textContent = right;
+ document.getElementById('currentStatus').textContent = status;
+ }
+ render(found = false) {
+ const container = document.getElementById('arrayDisplay');
+ container.innerHTML = '';
+ this.array.forEach((val, i) => {
+ const item = document.createElement('div');
+ item.className = 'array-item';
+ if (this.currentProblem === 'two-sum' || this.currentProblem === 'palindrome') {
+ if (i === this.left) item.classList.add('pointer-left');
+ if (i === this.right) item.classList.add('pointer-right');
+ } else {
+ if (i === this.slow) item.classList.add('pointer-left');
+ if (i === this.fast) item.classList.add('pointer-right');
+ }
+ if (found && (i === this.left || i === this.right)) {
+ item.classList.add('target-sum');
+ }
+ item.innerHTML = `<span class="array-value">${val}</span><span class="array-index">${i}</span>`;
+ // 添加指针标签
+ if (this.currentProblem === 'two-sum' || this.currentProblem === 'palindrome') {
+ if (i === this.left) {
+ const label = document.createElement('span');
+ label.className = 'pointer-label left';
+ label.textContent = 'L';
+ item.appendChild(label);
+ }
+ if (i === this.right) {
+ const label = document.createElement('span');
+ label.className = 'pointer-label right';
+ label.textContent = 'R';
+ item.appendChild(label);
+ }
+ } else {
+ if (i === this.slow) {
+ const label = document.createElement('span');
+ label.className = 'pointer-label left';
+ label.textContent = 'slow';
+ item.appendChild(label);
+ }
+ if (i === this.fast) {
+ const label = document.createElement('span');
+ label.className = 'pointer-label right';
+ label.textContent = 'fast';
+ item.appendChild(label);
+ }
+ }
+ container.appendChild(item);
+ });
+ }
+ sleep(ms) {
+ return new Promise(resolve => setTimeout(resolve, ms));
+ }
+ }
+ // 初始化
+ const visualizer = new TwoPointersVisualizer();
+ </script>
+</body>
+</html>

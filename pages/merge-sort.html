@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>归并排序 - 互动演示 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.visualizer-container { background: var(--gray-900); border-radius: 12px; padding: 20px; min-height: 350px; }
+#visualizer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 320px; padding: 20px; }
+.bar { background: #3b82f6; border-radius: 4px 4px 0 0; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5px; min-width: 20px; }
+.bar-value { color: white; font-size: 12px; font-weight: bold; }
+.bar-index { color: rgba(255,255,255,0.7); font-size: 10px; margin-top: 2px; }
+.bar-default { background: #3b82f6; }
+.bar-comparing { background: #f59e0b; }
+.bar-pivot { background: #8b5cf6; }
+.bar-swapping { background: #ef4444; }
+.bar-sorted { background: #22c55e; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+.input-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-label { font-size: 13px; color: var(--gray-600); }
+.text-input { padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; min-width: 200px; }
+.size-slider { width: 120px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../index.html#algorithms">经典算法讲解</a><span>/</span>
+<a href="../index.html#sorting">排序算法</a><span>/</span>
+<span>归并排序</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">排序算法</div>
+<a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+<a href="selection-sort.html" class="algo-item">选择排序</a>
+<a href="insertion-sort.html" class="algo-item">插入排序</a>
+<a href="quick-sort.html" class="algo-item">快速排序</a>
+<a href="merge-sort.html" class="algo-item active">归并排序</a>
+<a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">归并排序 (Merge Sort)</h1>
+<p class="algo-subtitle">分治法经典算法，稳定且时间复杂度始终为 O(n log n)</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n log n)</span>
+<span class="badge badge-space">空间: O(n)</span>
+</div>
+</div>
+<p class="algo-description">
+归并排序是建立在归并操作上的一种有效的排序算法。该算法是采用分治法（Divide and Conquer）的一个非常典型的应用。
+归并排序是一种稳定的排序方法。将已有序的子序列合并，得到完全有序的序列；即先使每个子序列有序，再使子序列段间有序。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">互动可视化演示</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color bar-default"></div><span>未排序</span></div>
+<div class="legend-item"><div class="legend-color bar-comparing"></div><span>比较中</span></div>
+<div class="legend-item"><div class="legend-color bar-pivot"></div><span>合并区间</span></div>
+<div class="legend-item"><div class="legend-color bar-sorted"></div><span>已排序</span></div>
+</div>
+</div>
+
+<div class="visualizer-container">
+<div id="visualizer"></div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始演示归并排序过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<div class="input-row">
+<div class="input-group" style="flex: 2;">
+<label class="input-label">自定义数组（用逗号分隔数字）</label>
+<input type="text" class="text-input" id="arrayInput" placeholder="例如: 12, 11, 13, 5, 6, 7">
+</div>
+<div class="input-group">
+<label class="input-label">数组大小: <span id="sizeValue">10</span></label>
+<input type="range" class="size-slider" id="sizeSlider" min="5" max="30" value="10">
+</div>
+</div>
+<div class="input-row" style="margin-top: 12px;">
+<button class="btn btn-secondary" id="btnExample">加载示例</button>
+<button class="btn btn-secondary" id="btnRandom">随机生成</button>
+<button class="btn btn-primary" id="btnGenerate">生成演示</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+</pre>
+</div>
+</main>
+</div>
+
+<script src="../js/visualizer-core.js"></script>
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)`;
+        } else {
+            block.textContent = `function mergeSort(arr) {
+    if (arr.length <= 1) return arr;
+    const mid = Math.floor(arr.length / 2);
+    const left = mergeSort(arr.slice(0, mid));
+    const right = mergeSort(arr.slice(mid));
+    return merge(left, right);
+}`;
+        }
+    });
+});
+
+class MergeSortVisualizer extends SortVisualizer {
+    constructor() {
+        super({ algorithmType: 'merge' });
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const arr = [...this.array];
+        const n = arr.length;
+        const sorted = new Set();
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: [],
+            description: '开始归并排序'
+        });
+
+        this.mergeSort(arr, 0, n - 1, sorted);
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            swapping: [],
+            sorted: Array.from({length: n}, (_, i) => i),
+            description: '排序完成'
+        });
+    }
+
+    mergeSort(arr, left, right, sorted) {
+        if (left < right) {
+            const mid = Math.floor((left + right) / 2);
+
+            this.steps.push({
+                array: [...arr],
+                pivot: [mid],
+                sorted: Array.from(sorted),
+                description: '分解: 区间 [' + left + ', ' + right + ']，中点 ' + mid
+            });
+
+            this.mergeSort(arr, left, mid, sorted);
+            this.mergeSort(arr, mid + 1, right, sorted);
+            this.merge(arr, left, mid, right, sorted);
+        }
+    }
+
+    merge(arr, left, mid, right, sorted) {
+        const leftArr = arr.slice(left, mid + 1);
+        const rightArr = arr.slice(mid + 1, right + 1);
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            sorted: Array.from(sorted),
+            description: '合并: 左[' + left + '-' + mid + '] 右[' + (mid+1) + '-' + right + ']'
+        });
+
+        let i = 0, j = 0, k = left;
+
+        while (i < leftArr.length && j < rightArr.length) {
+            this.steps.push({
+                array: [...arr],
+                comparing: [left + i, mid + 1 + j],
+                sorted: Array.from(sorted),
+                description: '比较 ' + leftArr[i] + ' 和 ' + rightArr[j]
+            });
+
+            if (leftArr[i] <= rightArr[j]) {
+                arr[k] = leftArr[i];
+                this.steps.push({
+                    array: [...arr],
+                    swapping: [k],
+                    sorted: Array.from(sorted),
+                    description: leftArr[i] + ' 放入位置 ' + k
+                });
+                i++;
+            } else {
+                arr[k] = rightArr[j];
+                this.steps.push({
+                    array: [...arr],
+                    swapping: [k],
+                    sorted: Array.from(sorted),
+                    description: rightArr[j] + ' 放入位置 ' + k
+                });
+                j++;
+            }
+            k++;
+        }
+
+        while (i < leftArr.length) {
+            arr[k] = leftArr[i];
+            this.steps.push({
+                array: [...arr],
+                swapping: [k],
+                sorted: Array.from(sorted),
+                description: leftArr[i] + ' 放入位置 ' + k
+            });
+            i++;
+            k++;
+        }
+
+        while (j < rightArr.length) {
+            arr[k] = rightArr[j];
+            this.steps.push({
+                array: [...arr],
+                swapping: [k],
+                sorted: Array.from(sorted),
+                description: rightArr[j] + ' 放入位置 ' + k
+            });
+            j++;
+            k++;
+        }
+
+        // 标记已排序区间
+        for (let idx = left; idx <= right; idx++) {
+            sorted.add(idx);
+        }
+
+        this.steps.push({
+            array: [...arr],
+            comparing: [],
+            sorted: Array.from(sorted),
+            description: '合并完成 [' + left + ', ' + right + ']'
+        });
+    }
+
+    render() {
+        if (!this.steps || this.steps.length === 0) return;
+        const step = this.steps[this.currentStep];
+        if (!step) return;
+
+        this.visualizer.innerHTML = '';
+        const maxValue = Math.max(...step.array) || 1;
+        const barWidth = Math.max(20, Math.min(60, 800 / step.array.length));
+
+        const swapping = step.swapping || [];
+        const comparing = step.comparing || [];
+        const sorted = step.sorted || [];
+        const pivot = step.pivot || [];
+
+        step.array.forEach((value, index) => {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = ((value / maxValue) * this.config.barHeight) + 'px';
+            bar.style.width = barWidth + 'px';
+            bar.style.minWidth = '20px';
+
+            if (swapping.includes(index)) {
+                bar.classList.add('bar-pivot');
+            } else if (comparing.includes(index)) {
+                bar.classList.add('bar-comparing');
+            } else if (sorted.includes(index)) {
+                bar.classList.add('bar-sorted');
+            } else {
+                bar.classList.add('bar-default');
+            }
+
+            bar.innerHTML = '<span class="bar-value">' + value + '</span><span class="bar-index">' + index + '</span>';
+            this.visualizer.appendChild(bar);
+        });
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description || '';
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+}
+
+const visualizer = new MergeSortVisualizer();
+</script>
+</body>
+</html>

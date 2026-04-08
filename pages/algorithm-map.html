@@ -1,0 +1,1612 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>算法全景图 - 计算科学核心算法体系 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ * {
+
+ margin: 0;
+
+ padding: 0;
+
+ box-sizing: border-box;
+
+ }
+
+ :root {
+
+ --paradigm-color: #f59e0b;
+
+ --structure-color: #3b82f6;
+
+ --domain-color: #8b5cf6;
+
+ --advanced-color: #22c55e;
+
+ --bg-light: #faf9f6;
+
+ --bg-card: #ffffff;
+
+ --text-primary: #1e293b;
+
+ --text-secondary: #64748b;
+
+ }
+
+ body {
+
+ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+ background: var(--bg-light);
+
+ color: #1e293b;
+
+ min-height: 100vh;
+
+ overflow-x: hidden;
+
+ }
+
+ /* 导航栏 */
+
+ .navbar {
+
+ background: rgba(15, 23, 42, 0.95);
+
+ backdrop-filter: blur(10px);
+
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+
+ position: sticky;
+
+ top: 0;
+
+ z-index: 1000;
+
+ }
+
+ .nav-container {
+
+ max-width: 1800px;
+
+ margin: 0 auto;
+
+ padding: 0 24px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: space-between;
+
+ height: 64px;
+
+ }
+
+ .logo {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+
+ -webkit-background-clip: text;
+
+ -webkit-text-fill-color: transparent;
+
+ text-decoration: none;
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 8px;
+
+ }
+
+ .nav-links {
+
+ display: flex;
+
+ gap: 32px;
+
+ list-style: none;
+
+ }
+
+ .nav-links a {
+
+ color: #64748b;
+
+ text-decoration: none;
+
+ font-weight: 500;
+
+ transition: color 0.2s;
+
+ }
+
+ .nav-links a:hover,
+
+ .nav-links a.active {
+
+ color: #1e293b;
+
+ }
+
+ /* 头部 */
+
+ .hero {
+
+ text-align: center;
+
+ padding: 60px 20px 40px;
+
+ background: linear-gradient(180deg, rgba(59,130,246,0.1) 0%, transparent 100%);
+
+ }
+
+ .hero-title {
+
+ font-size: 48px;
+
+ font-weight: bold;
+
+ margin-bottom: 16px;
+
+ background: linear-gradient(135deg, #fff, #94a3b8);
+
+ -webkit-background-clip: text;
+
+ -webkit-text-fill-color: transparent;
+
+ }
+
+ .hero-subtitle {
+
+ font-size: 20px;
+
+ color: #64748b;
+
+ max-width: 600px;
+
+ margin: 0 auto;
+
+ }
+
+ .stats-bar {
+
+ display: flex;
+
+ justify-content: center;
+
+ gap: 60px;
+
+ margin-top: 40px;
+
+ padding: 24px;
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 16px;
+
+ max-width: 800px;
+
+ margin-left: auto;
+
+ margin-right: auto;
+
+ }
+
+ .stat-item {
+
+ text-align: center;
+
+ }
+
+ .stat-number {
+
+ font-size: 36px;
+
+ font-weight: bold;
+
+ color: #3b82f6;
+
+ }
+
+ .stat-label {
+
+ font-size: 14px;
+
+ color: #64748b;
+
+ margin-top: 4px;
+
+ }
+
+ /* 主内容区 */
+
+ .main-container {
+
+ max-width: 1800px;
+
+ margin: 0 auto;
+
+ padding: 40px 24px;
+
+ }
+
+ /* 图例 */
+
+ .legend-bar {
+
+ display: flex;
+
+ justify-content: center;
+
+ gap: 32px;
+
+ margin-bottom: 40px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .legend-item {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 8px;
+
+ font-size: 14px;
+
+ color: #64748b;
+
+ }
+
+ .legend-dot {
+
+ width: 12px;
+
+ height: 12px;
+
+ border-radius: 50%;
+
+ }
+
+ .legend-dot.available {
+
+ background: #22c55e;
+
+ box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+
+ }
+
+ .legend-dot.coming {
+
+ background: var(--text-secondary);
+
+ }
+
+ /* 思维导图容器 */
+
+ .mindmap-container {
+
+ position: relative;
+
+ min-height: 1200px;
+
+ background: radial-gradient(circle at center, rgba(59,130,246,0.05) 0%, transparent 70%);
+
+ border-radius: 24px;
+
+ padding: 40px;
+
+ overflow: auto;
+
+ }
+
+ .mindmap {
+
+ display: flex;
+
+ flex-direction: column;
+
+ align-items: center;
+
+ gap: 60px;
+
+ }
+
+ /* 中心节点 */
+
+ .center-node {
+
+ background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+
+ padding: 24px 48px;
+
+ border-radius: 50px;
+
+ font-size: 28px;
+
+ font-weight: bold;
+
+ box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
+
+ position: relative;
+
+ z-index: 10;
+
+ }
+
+ /* 四大分类 */
+
+ .categories-row {
+
+ display: grid;
+
+ grid-template-columns: repeat(4, 1fr);
+
+ gap: 40px;
+
+ width: 100%;
+
+ max-width: 1600px;
+
+ }
+
+ @media (max-width: 1400px) {
+
+ .categories-row {
+
+ grid-template-columns: repeat(2, 1fr);
+
+ }
+
+ }
+
+ @media (max-width: 768px) {
+
+ .categories-row {
+
+ grid-template-columns: 1fr;
+
+ }
+
+ }
+
+ /* 分类卡片 */
+
+ .category-branch {
+
+ background: var(--bg-card);
+
+ border-radius: 20px;
+
+ padding: 24px;
+
+ border: 2px solid transparent;
+
+ transition: all 0.3s;
+
+ position: relative;
+
+ }
+
+ .category-branch:hover {
+
+ transform: translateY(-4px);
+
+ }
+
+ .category-branch.paradigm {
+
+ border-color: var(--paradigm-color);
+
+ }
+
+ .category-branch.structure {
+
+ border-color: var(--structure-color);
+
+ }
+
+ .category-branch.domain {
+
+ border-color: var(--domain-color);
+
+ }
+
+ .category-branch.advanced {
+
+ border-color: var(--advanced-color);
+
+ }
+
+ .category-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin-bottom: 20px;
+
+ padding-bottom: 16px;
+
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+
+ }
+
+ .category-icon {
+
+ width: 48px;
+
+ height: 48px;
+
+ border-radius: 12px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 24px;
+
+ }
+
+ .category-branch.paradigm .category-icon {
+
+ background: rgba(245, 158, 11, 0.2);
+
+ }
+
+ .category-branch.structure .category-icon {
+
+ background: rgba(59, 130, 246, 0.2);
+
+ }
+
+ .category-branch.domain .category-icon {
+
+ background: rgba(139, 92, 246, 0.2);
+
+ }
+
+ .category-branch.advanced .category-icon {
+
+ background: rgba(34, 197, 94, 0.2);
+
+ }
+
+ .category-title {
+
+ font-size: 20px;
+
+ font-weight: bold;
+
+ }
+
+ .category-branch.paradigm .category-title {
+
+ color: var(--paradigm-color);
+
+ }
+
+ .category-branch.structure .category-title {
+
+ color: var(--structure-color);
+
+ }
+
+ .category-branch.domain .category-title {
+
+ color: var(--domain-color);
+
+ }
+
+ .category-branch.advanced .category-title {
+
+ color: var(--advanced-color);
+
+ }
+
+ .category-count {
+
+ font-size: 12px;
+
+ color: #64748b;
+
+ background: rgba(255,255,255,0.1);
+
+ padding: 4px 10px;
+
+ border-radius: 20px;
+
+ margin-left: auto;
+
+ }
+
+ /* 子分类 */
+
+ .subcategory {
+
+ margin-bottom: 16px;
+
+ }
+
+ .subcategory-title {
+
+ font-size: 14px;
+
+ font-weight: 600;
+
+ color: #64748b;
+
+ margin-bottom: 10px;
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .subcategory-title::before {
+
+ content: '';
+
+ width: 4px;
+
+ height: 16px;
+
+ border-radius: 2px;
+
+ }
+
+ .category-branch.paradigm .subcategory-title::before {
+
+ background: var(--paradigm-color);
+
+ }
+
+ .category-branch.structure .subcategory-title::before {
+
+ background: var(--structure-color);
+
+ }
+
+ .category-branch.domain .subcategory-title::before {
+
+ background: var(--domain-color);
+
+ }
+
+ .category-branch.advanced .subcategory-title::before {
+
+ background: var(--advanced-color);
+
+ }
+
+ /* 算法列表 */
+
+ .algo-list {
+
+ display: flex;
+
+ flex-direction: column;
+
+ gap: 8px;
+
+ }
+
+ .algo-node {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 10px;
+
+ padding: 10px 14px;
+
+ background: rgba(255,255,255,0.05);
+
+ border-radius: 10px;
+
+ font-size: 13px;
+
+ transition: all 0.2s;
+
+ cursor: pointer;
+
+ text-decoration: none;
+
+ color: #1e293b;
+
+ }
+
+ .algo-node:hover {
+
+ background: rgba(255,255,255,0.1);
+
+ transform: translateX(4px);
+
+ }
+
+ .algo-node.available {
+
+ border-left: 3px solid #22c55e;
+
+ }
+
+ .algo-node.coming {
+
+ border-left: 3px solid var(--text-secondary);
+
+ opacity: 0.7;
+
+ }
+
+ .algo-status {
+
+ width: 8px;
+
+ height: 8px;
+
+ border-radius: 50%;
+
+ flex-shrink: 0;
+
+ }
+
+ .algo-status.available {
+
+ background: #22c55e;
+
+ box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+
+ }
+
+ .algo-status.coming {
+
+ background: var(--text-secondary);
+
+ }
+
+ .algo-name {
+
+ flex: 1;
+
+ }
+
+ .algo-complexity {
+
+ font-family: monospace;
+
+ font-size: 11px;
+
+ color: #64748b;
+
+ background: rgba(0,0,0,0.3);
+
+ padding: 2px 6px;
+
+ border-radius: 4px;
+
+ }
+
+ /* 连接线动画 */
+
+ .connection-line {
+
+ position: absolute;
+
+ background: linear-gradient(180deg, rgba(59,130,246,0.3), transparent);
+
+ width: 2px;
+
+ height: 60px;
+
+ left: 50%;
+
+ transform: translateX(-50%);
+
+ top: -60px;
+
+ }
+
+ /* 底部信息 */
+
+ .footer-info {
+
+ text-align: center;
+
+ padding: 60px 20px;
+
+ color: #64748b;
+
+ }
+
+ .footer-info p {
+
+ margin-bottom: 12px;
+
+ }
+
+ .quick-links {
+
+ display: flex;
+
+ justify-content: center;
+
+ gap: 20px;
+
+ margin-top: 24px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .quick-link {
+
+ padding: 12px 24px;
+
+ background: var(--bg-card);
+
+ border-radius: 10px;
+
+ color: #1e293b;
+
+ text-decoration: none;
+
+ font-weight: 500;
+
+ transition: all 0.2s;
+
+ border: 1px solid rgba(255,255,255,0.1);
+
+ }
+
+ .quick-link:hover {
+
+ background: rgba(59, 130, 246, 0.2);
+
+ border-color: #3b82f6;
+
+ }
+
+ /* 选择器 */
+
+ .filter-bar {
+
+ display: flex;
+
+ justify-content: center;
+
+ gap: 16px;
+
+ margin-bottom: 40px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .filter-btn {
+
+ padding: 10px 20px;
+
+ background: var(--bg-card);
+
+ border: 1px solid rgba(255,255,255,0.1);
+
+ border-radius: 10px;
+
+ color: #64748b;
+
+ cursor: pointer;
+
+ font-weight: 500;
+
+ transition: all 0.2s;
+
+ }
+
+ .filter-btn:hover,
+
+ .filter-btn.active {
+
+ color: #1e293b;
+
+ border-color: #3b82f6;
+
+ background: rgba(59, 130, 246, 0.2);
+
+ }
+
+ /* 搜索框 */
+
+ .search-box {
+
+ max-width: 500px;
+
+ margin: 0 auto 40px;
+
+ position: relative;
+
+ }
+
+ .search-input {
+
+ width: 100%;
+
+ padding: 16px 24px 16px 48px;
+
+ background: var(--bg-card);
+
+ border: 1px solid rgba(255,255,255,0.1);
+
+ border-radius: 12px;
+
+ color: #1e293b;
+
+ font-size: 16px;
+
+ outline: none;
+
+ transition: all 0.2s;
+
+ }
+
+ .search-input:focus {
+
+ border-color: #3b82f6;
+
+ box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+
+ }
+
+ .search-icon {
+
+ position: absolute;
+
+ left: 16px;
+
+ top: 50%;
+
+ transform: translateY(-50%);
+
+ color: #64748b;
+
+ }
+
+ /* 高亮效果 */
+
+ .highlight {
+
+ animation: highlight 2s ease;
+
+ }
+
+ @keyframes highlight {
+
+ 0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+
+ 50% { box-shadow: 0 0 30px 10px rgba(59, 130, 246, 0.3); }
+
+ }
+
+ .hidden {
+
+ display: none !important;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航栏 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html" class="active">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="paradigm.html">设计范式</a></li>
+ <li><a href="challenge/index.html">🎮 编程闯关</a></li>
+                <li><a href="community/index.html">💬 社区</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 头部 -->
+ <section class="hero">
+ <h1 class="hero-title">计算科学核心算法体系</h1>
+ <p class="hero-subtitle">完整的算法知识谱系，从基础到前沿，系统掌握计算科学核心算法</p>
+ <div class="stats-bar">
+ <div class="stat-item">
+ <div class="stat-number">4</div>
+ <div class="stat-label">大分类</div>
+</div>
+ <div class="stat-item">
+ <div class="stat-number">18</div>
+ <div class="stat-label">子领域</div>
+</div>
+ <div class="stat-item">
+ <div class="stat-number">60+</div>
+ <div class="stat-label">算法覆盖</div>
+</div>
+ <div class="stat-item">
+ <div class="stat-number">41+</div>
+ <div class="stat-label">可视化</div>
+</div>
+</div>
+ </section>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 搜索框 -->
+ <div class="search-box">
+ <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <circle cx="11" cy="11" r="8"></circle>
+ <path d="m21 21-4.35-4.35"></path>
+ </svg>
+ <input type="text" class="search-input" id="searchInput" placeholder="搜索算法...">
+</div>
+ <!-- -->
+ <div class="legend-bar">
+ <div class="legend-item">
+ <div class="legend-dot available"></div>
+ <span>可视化</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-dot coming"></div>
+ <span>即将上线</span>
+</div>
+ <div class="legend-item">
+ <span style="color: var(--paradigm-color);"></span>
+ <span>设计范式</span>
+</div>
+ <div class="legend-item">
+ <span style="color: var(--structure-color);"></span>
+ <span>数据结构</span>
+</div>
+ <div class="legend-item">
+ <span style="color: var(--domain-color);"></span>
+ <span>问题领域</span>
+</div>
+ <div class="legend-item">
+ <span style="color: var(--advanced-color);"></span>
+ <span>高级体系</span>
+</div>
+</div>
+ <!-- 选器 -->
+ <div class="filter-bar">
+ <button class="filter-btn active" data-filter="all">全部显示</button>
+ <button class="filter-btn" data-filter="available">仅可视化</button>
+ <button class="filter-btn" data-filter="paradigm">设计范式</button>
+ <button class="filter-btn" data-filter="structure">数据结构</button>
+ <button class="filter-btn" data-filter="domain">问题领域</button>
+ <button class="filter-btn" data-filter="advanced">高级体系</button>
+</div>
+ <!-- 思维导图 -->
+ <div class="mindmap-container">
+ <div class="mindmap">
+ <!-- 中心节点 -->
+ <div class="center-node">
+
+ 计算科学的核心
+</div>
+ <!-- 大分类 -->
+ <div class="categories-row">
+ <!-- 设计范式 -->
+ <div class="category-branch paradigm" data-category="paradigm">
+ <div class="category-header">
+ <div class="category-icon"></div>
+ <div class="category-title">设计范式</div>
+ <div class="category-count">14 算法</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">递归与分治</div>
+ <div class="algo-list">
+ <a href="quick-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">快速排序</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+ <a href="merge-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">归并排序</span>
+ <span class="algo-complexity">Θ(n log n)</span>
+</a>
+ <a href="binary-search.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">二分查找</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Karatsuba乘法</span>
+ <span class="algo-complexity">O(n^1.585)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Strassen矩阵乘法</span>
+ <span class="algo-complexity">O(n^2.807)</span>
+</div>
+ <a href="hanoi.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">汉诺塔问题</span>
+ <span class="algo-complexity">O(2^n)</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">动态规划</div>
+ <div class="algo-list">
+ <a href="fibonacci.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">斐波那契优化</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="knapsack.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">0/1背包问题</span>
+ <span class="algo-complexity">O(nW)</span>
+</a>
+ <a href="lcs.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">最长公共子序列</span>
+ <span class="algo-complexity">O(mn)</span>
+</a>
+ <a href="floyd-warshall.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">Floyd-Warshall</span>
+ <span class="algo-complexity">O(V)</span>
+</a>
+ <a href="edit-distance.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">编辑距离</span>
+ <span class="algo-complexity">O(mn)</span>
+</a>
+ <a href="matrix-chain.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">矩阵链乘法</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">贪心算法</div>
+ <div class="algo-list">
+ <a href="huffman.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">霍夫曼编码</span>
+ <span class="algo-complexity">最优前缀</span>
+</a>
+ <a href="prim.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">Prim算法</span>
+ <span class="algo-complexity">O(E log V)</span>
+</a>
+ <a href="kruskal.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">Kruskal算法</span>
+ <span class="algo-complexity">O(E log E)</span>
+</a>
+ <a href="activity-selection.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">活动选择问题</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">回溯与分支限界</div>
+ <div class="algo-list">
+ <a href="n-queens.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">N皇后问题</span>
+ <span class="algo-complexity">NP问题</span>
+</a>
+ <a href="sudoku.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">数独求解</span>
+ <span class="algo-complexity">NP完全</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">子集和问题</span>
+ <span class="algo-complexity">NP完全</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">旅行商问题TSP</span>
+ <span class="algo-complexity">NP</span>
+</div>
+</div>
+</div>
+</div>
+ <!-- 数据结构驱动 -->
+ <div class="category-branch structure" data-category="structure">
+ <div class="category-header">
+ <div class="category-icon"></div>
+ <div class="category-title">数据结构驱动</div>
+ <div class="category-count">16 算法</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">线性结构</div>
+ <div class="algo-list">
+ <a href="two-pointers.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">双指针技巧</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="sliding-window.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">滑动窗口</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="prefix-sum.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">前缀和与差分数组</span>
+ <span class="algo-complexity">O(1)查询</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">树结构</div>
+ <div class="algo-list">
+ <a href="bst.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">二叉搜索树BST</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+ <a href="heap.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">堆/优先队列</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+ <a href="union-find.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">并查集Union-Find</span>
+ <span class="algo-complexity">O(α(n))</span>
+</a>
+ <a href="segment-tree.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">线段树</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+ <a href="trie.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">Trie前缀树</span>
+ <span class="algo-complexity">O(m)</span>
+</a>
+ <a href="avl-tree.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">AVL树自平衡</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+ <a href="red-black-tree.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">红黑树</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">图结构</div>
+ <div class="algo-list">
+ <a href="bfs.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">BFS广度优先搜索</span>
+ <span class="algo-complexity">O(V+E)</span>
+</a>
+ <a href="dfs.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">DFS深度优先搜索</span>
+ <span class="algo-complexity">O(V+E)</span>
+</a>
+ <a href="topological-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">拓扑排序</span>
+ <span class="algo-complexity">O(V+E)</span>
+</a>
+ <a href="tarjan.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">强连通分量Tarjan</span>
+ <span class="algo-complexity">O(V+E)</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">网络流Dinic</span>
+ <span class="algo-complexity">O(VE)</span>
+</div>
+ <a href="dijkstra.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">Dijkstra最短路</span>
+ <span class="algo-complexity">O((V+E)log V)</span>
+</a>
+</div>
+</div>
+</div>
+ <!-- 问题领域 -->
+ <div class="category-branch domain" data-category="domain">
+ <div class="category-header">
+ <div class="category-icon"></div>
+ <div class="category-title">问题领域</div>
+ <div class="category-count">18 算法</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">排序与搜索</div>
+ <div class="algo-list">
+ <a href="bubble-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">冒泡排序</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="selection-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">选择排序</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="insertion-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">插入排序</span>
+ <span class="algo-complexity">O(n)</span>
+</a>
+ <a href="quick-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">快速排序</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+ <a href="merge-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">归并排序</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+ <a href="heap-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">堆排序</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+ <a href="counting-sort.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">计数/基数/桶排序</span>
+ <span class="algo-complexity">O(n+k)</span>
+</a>
+ <a href="b-tree.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">B树/B+树</span>
+ <span class="algo-complexity">O(log n)</span>
+</a>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">字符串算法</div>
+ <div class="algo-list">
+ <a href="kmp.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">KMP模式匹配</span>
+ <span class="algo-complexity">O(m+n)</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Boyer-Moore</span>
+ <span class="algo-complexity">启发式</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">后缀数组/后缀树</span>
+ <span class="algo-complexity">O(n log n)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Manacher回文</span>
+ <span class="algo-complexity">O(n)</span>
+</div>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">计算几何</div>
+ <div class="algo-list">
+ <a href="convex-hull.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">凸包Graham扫</span>
+ <span class="algo-complexity">O(n log n)</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">线段交点扫描</span>
+ <span class="algo-complexity">O((n+k)log n)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">最近点对分治</span>
+ <span class="algo-complexity">O(n log n)</span>
+</div>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">数论与组合</div>
+ <div class="algo-list">
+ <a href="gcd.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">欧几里得算法GCD</span>
+ <span class="algo-complexity">O(log min(a,b))</span>
+</a>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Miller-Rabin素性</span>
+ <span class="algo-complexity">O(k logn)</span>
+</div>
+ <a href="modular-exponentiation.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">快速模幂运算</span>
+ <span class="algo-complexity">O(log e)</span>
+</a>
+ <a href="chinese-remainder.html" class="algo-node available">
+ <div class="algo-status available"></div>
+ <span class="algo-name">中国剩余定理</span>
+ <span class="algo-complexity">O(k logn)</span>
+</a>
+</div>
+</div>
+</div>
+ <!-- 高级体系 -->
+ <div class="category-branch advanced" data-category="advanced">
+ <div class="category-header">
+ <div class="category-icon"></div>
+ <div class="category-title">高级体系</div>
+ <div class="category-count">14 算法</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">随机化算法</div>
+ <div class="algo-list">
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">快速排序</span>
+ <span class="algo-complexity">O(n log n)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">蒙特卡方法</span>
+ <span class="algo-complexity">概率近似</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">斯维加斯算</span>
+ <span class="algo-complexity">概率</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">跳表 Skip List</span>
+ <span class="algo-complexity">O(log n)</span>
+</div>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">近似启发</div>
+ <div class="algo-list">
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">模拟退火</span>
+ <span class="algo-complexity">启</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">遗传算法</span>
+ <span class="algo-complexity">启</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">蚁群优化</span>
+ <span class="algo-complexity">启</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">粒子群优化</span>
+ <span class="algo-complexity">启</span>
+</div>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">并行分布</div>
+ <div class="algo-list">
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">MapReduce范式</span>
+ <span class="algo-complexity">分布</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">并行排序网络</span>
+ <span class="algo-complexity">O(logn)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">一致性哈希</span>
+ <span class="algo-complexity">O(log n)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Paxos/Raft共识</span>
+ <span class="algo-complexity">分布</span>
+</div>
+</div>
+</div>
+ <div class="subcategory">
+ <div class="subcategory-title">量子算法</div>
+ <div class="algo-list">
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Shor整数分解</span>
+ <span class="algo-complexity">多项式时间</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">Grover搜索</span>
+ <span class="algo-complexity">O(√N)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">量子傅里叶</span>
+ <span class="algo-complexity">O(logN)</span>
+</div>
+ <div class="algo-node coming">
+ <div class="algo-status coming"></div>
+ <span class="algo-name">量子机器学习</span>
+ <span class="algo-complexity">研究方向</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ <!-- 底部信息 -->
+ <div class="footer-info">
+ <p>算法学习路径建议：设计范式 → 数据结构 → 问题领域 → 高级体系</p>
+ <p>点击任算法节点即跳转到详细教页</p>
+ <div class="quick-links">
+ <a href="paradigm.html" class="quick-link">设计范式详解</a>
+ <a href="structure.html" class="quick-link">数据结构详解</a>
+ <a href="domain.html" class="quick-link">问题领域详解</a>
+ <a href="advanced.html" class="quick-link">高级体系详解</a>
+</div>
+</div>
+</div>
+ <script>
+
+ // 搜索功能
+
+ const searchInput = document.getElementById('searchInput');
+
+ searchInput.addEventListener('input', (e) => {
+
+ const searchTerm = e.target.value.toLowerCase();
+
+ const algoNodes = document.querySelectorAll('.algo-node');
+
+ algoNodes.forEach(node => {
+
+ const name = node.querySelector('.algo-name').textContent.toLowerCase();
+
+ if (name.includes(searchTerm)) {
+
+ node.style.display = 'flex';
+
+ if (searchTerm) {
+
+ node.classList.add('highlight');
+
+ setTimeout(() => node.classList.remove('highlight'), 2000);
+
+ }
+
+ } else {
+
+ node.style.display = searchTerm ? 'none' : 'flex';
+
+ }
+
+ });
+
+ });
+
+ // 选中态
+
+ const filterBtns = document.querySelectorAll('.filter-btn');
+
+ filterBtns.forEach(btn => {
+
+ btn.addEventListener('click', () => {
+
+ // 高亮按钮状态
+
+ filterBtns.forEach(b => b.classList.remove('active'));
+
+ btn.classList.add('active');
+
+ const filter = btn.dataset.filter;
+
+ const branches = document.querySelectorAll('.category-branch');
+
+ const algoNodes = document.querySelectorAll('.algo-node');
+
+ if (filter === 'all') {
+
+ branches.forEach(b => b.style.display = 'block');
+
+ algoNodes.forEach(n => n.style.display = 'flex');
+
+ } else if (filter === 'available') {
+
+ branches.forEach(b => {
+
+ const hasAvailable = b.querySelector('.algo-node.available');
+
+ b.style.display = hasAvailable ? 'block' : 'none';
+
+ });
+
+ algoNodes.forEach(n => {
+
+ n.style.display = n.classList.contains('available') ? 'flex' : 'none';
+
+ });
+
+ } else {
+
+ branches.forEach(b => {
+
+ b.style.display = b.dataset.category === filter ? 'block' : 'none';
+
+ });
+
+ algoNodes.forEach(n => n.style.display = 'flex');
+
+ }
+
+ });
+
+ });
+
+ // 平滑滚动
+
+ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+
+ anchor.addEventListener('click', function (e) {
+
+ e.preventDefault();
+
+ const target = document.querySelector(this.getAttribute('href'));
+
+ if (target) {
+
+ target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+ }
+
+ });
+
+ });
+ </script>
+</body>
+</html>
+

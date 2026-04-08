@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>犀燃 Logo 设计 gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        }
+        
+        h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .section {
+            margin-bottom: 60px;
+        }
+        
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #f59e0b;
+            display: inline-block;
+        }
+        
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .logo-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .logo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(245, 158, 11, 0.2);
+        }
+        
+        .logo-card img {
+            width: 100%;
+            max-width: 280px;
+            height: auto;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-card.white-bg {
+            background: #fff;
+            color: #1e293b;
+        }
+        
+        .logo-card.white-bg img {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .logo-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .logo-desc {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+        
+        .logo-card.white-bg .logo-desc {
+            color: #64748b;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .tag-primary {
+            background: #f59e0b;
+            color: #fff;
+        }
+        
+        .tag-cyber {
+            background: #06b6d4;
+            color: #fff;
+        }
+        
+        .tag-mascot {
+            background: #8b5cf6;
+            color: #fff;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔥 犀燃 Logo 设计 gallery</h1>
+        <p class="subtitle">赛博朋克 × 中国水墨 × 未来科技</p>
+    </header>
+    
+    <div class="container">
+        <!-- 主Logo系列 -->
+        <section class="section">
+            <h2 class="section-title">主 Logo 系列</h2>
+            <div class="logo-grid">
+                <div class="logo-card white-bg">
+                    <img src="xiran_logo_white_bg.png" alt="白背景主Logo">
+                    <div class="logo-name">白背景主Logo</div>
+                    <div class="logo-desc">琥珀金火焰犀牛，适合网站导航</div>
+                    <span class="tag tag-primary">推荐</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_logo_main.png" alt="流光主Logo">
+                    <div class="logo-name">流光渐变Logo</div>
+                    <div class="logo-desc">紫色渐变波纹，科技感强烈</div>
+               </div>
+                <div class="logo-card white-bg">
+                    <img src="xiran_logo_circle.png" alt="圆形图标">
+                    <div class="logo-name">圆形图标版</div>
+                    <div class="logo-desc">适合App图标和社交媒体</div>
+                    <span class="tag tag-primary">App</span>
+               </div>
+           </div>
+        </section>
+        
+        <!-- 赛博水墨系列 -->
+        <section class="section">
+            <h2 class="section-title">赛博水墨系列</h2>
+            <div class="logo-grid">
+                <div class="logo-card">
+                    <img src="xiran_cyber_ink_rhino.png" alt="赛博水墨犀牛">
+                    <div class="logo-name">赛博水墨犀牛</div>
+                    <div class="logo-desc">霓虹电路纹理与中国水墨融合</div>
+                    <span class="tag tag-cyber">Cyber-Ink</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_cyber_mountain.png" alt="数字山水">
+                    <div class="logo-name">数字山水</div>
+                    <div class="logo-desc">数据流山峰，Synthwave风格</div>
+                    <span class="tag tag-cyber">场景</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_horn_blade.png" alt="犀角光剑">
+                    <div class="logo-name">犀角光剑</div>
+                    <div class="logo-desc">犀角化为光剑，武侠×科幻</div>
+                    <span class="tag tag-cyber">光剑</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_holo_rhino.png" alt="全息犀牛">
+                    <div class="logo-name">全息犀牛</div>
+                    <div class="logo-desc">多边形全息投影风格</div>
+                    <span class="tag tag-cyber">全息</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_burning_horn.png" alt="燃烧犀角">
+                    <div class="logo-name">燃烧犀角</div>
+                    <div class="logo-desc">火焰粒子效果，燃犀照水意境</div>
+                    <span class="tag tag-cyber">火焰</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_mecha_rhino.png" alt="机甲犀牛">
+                    <div class="logo-name">机甲犀牛</div>
+                    <div class="logo-desc">高达机甲风格，青铜质感</div>
+                    <span class="tag tag-cyber">机甲</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_quantum_rhino.png" alt="量子犀牛">
+                    <div class="logo-name">量子犀牛</div>
+                    <div class="logo-desc">量子叠加态，薛定谔的犀牛</div>
+                    <span class="tag tag-cyber">量子</span>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_zen_neon.png" alt="霓虹Zen">
+                    <div class="logo-name">霓虹Zen</div>
+                    <div class="logo-desc">禅意与霓虹的结合</div>
+                    <span class="tag tag-cyber">禅意</span>
+               </div>
+           </div>
+        </section>
+        
+        <!-- 其他风格 -->
+        <section class="section">
+            <h2 class="section-title">其他风格</h2>
+            <div class="logo-grid">
+                <div class="logo-card">
+                    <img src="xiran_logo_ink.png" alt="水墨山水">
+                    <div class="logo-name">水墨山水</div>
+                    <div class="logo-desc">传统中国山水画风格</div>
+               </div>
+                <div class="logo-card">
+                    <img src="xiran_logo_geometric.png" alt="几何低多边形">
+                    <div class="logo-name">几何低多边形</div>
+                    <div class="logo-desc">现代几何风格，科技感</div>
+               </div>
+                <div class="logo-card white-bg">
+                    <img src="xiran_logo_mascot.png" alt="吉祥物">
+                    <div class="logo-name">吉祥物</div>
+                    <div class="logo-desc">可爱犀牛 mascot，社区专用</div>
+                    <span class="tag tag-mascot">社区</span>
+               </div>
+                <div class="logo-card white-bg">
+                    <img src="xiran_logo_line_art.png" alt="线条艺术">
+                    <div class="logo-name">线条艺术</div>
+                    <div class="logo-desc">简约线条，适合单色印刷</div>
+               </div>
+           </div>
+        </section>
+   </div>
+    
+    <footer>
+        <p>犀燃 Xiran | 点燃算法之光，照见代码幽微</p>
+        <p style="margin-top: 10px; font-size: 14px;">Generated by Qwen-VL (通义万相)</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#F3E5F5', 'primaryTextColor': '#6A1B9A', 'primaryBorderColor': '#9C27B0', 'lineColor': '#78909C', 'fontSize': '13px'}}}%%
+mindmap
+  root((计算机科学核心算法<br/>应用场景))
+    人工智能与机器学习:::ai
+      监督学习
+        决策树 ID3/C4.5/CART
+        支持向量机 SVM
+        神经网络 CNN/RNN/Transformer
+        集成方法 随机森林/XGBoost
+      无监督学习
+        K-means聚类
+        层次聚类
+        主成分分析PCA
+        自编码器 VAE
+      强化学习
+        Q-learning
+        策略梯度 PPO/A3C
+        深度强化学习 DQN
+      优化算法
+        梯度下降 Adam/RMSprop
+        遗传算法优化
+        贝叶斯优化
+    数据处理与分析:::data
+      大数据处理
+        MapReduce
+        Spark核心算法
+        流处理 滑动窗口/水库抽样
+      数据库与检索
+        B树/B+树索引
+        LSM树日志结构
+        倒排索引
+        PageRank算法
+      数据压缩
+        无损压缩 LZ77/DEFLATE
+        有损压缩 JPEG/MP3
+    网络安全与密码学:::security
+      对称加密
+        AES-128/192/256
+        ChaCha20流密码
+      非对称加密
+        RSA算法
+        椭圆曲线密码学ECC
+        Diffie-Hellman密钥交换
+      哈希与完整性
+        SHA-256/SHA-3
+        HMAC消息认证码
+      数字签名与零知识
+        ECDSA/Ed25519
+        zk-SNARKs/zk-STARKs
+    图形与图像处理:::graphics
+      计算机图形学
+        光栅化算法
+        光线追踪
+        光照模型 PBR
+        纹理映射mipmap
+      计算机视觉
+        边缘检测 Canny
+        特征提取 SIFT/ORB
+        目标检测 YOLO/R-CNN
+        图像分割 U-Net/SAM
+      图像处理基础
+        滤波算法 高斯/双边
+        形态学操作
+        几何变换
+    网络与通信:::network
+      路由算法
+        OSPF链路状态
+        BGP路径向量
+      拥塞控制
+        TCP CUBIC/BBR
+        显式拥塞通知ECN
+      网络优化
+        最大流最小割
+        一致性哈希
+    操作系统与系统软件:::system
+      进程调度
+        完全公平调度器CFS
+        多级反馈队列MLFQ
+      内存管理
+        页面置换LRU/Clock
+        伙伴系统
+        slab分配器
+      文件系统
+        写时复制COW
+        日志结构文件系统
+    编译器与程序分析:::compiler
+      词法语法分析
+        正则表达式引擎
+        递归下降解析
+        LL/LR解析器
+      代码优化
+        静态单赋值形式SSA
+        数据流分析
+        循环优化与向量化
+    生物信息学与科学计算:::bio
+      序列分析
+        BLAST快速搜索
+        隐马尔可夫模型HMM
+      结构预测
+        AlphaFold2蛋白质折叠
+      数值计算
+        快速傅里叶变换FFT
+        矩阵分解SVD/QR/LU
+    区块链与分布式系统:::blockchain
+      共识机制
+        权益证明PoS
+        实用拜占庭容错PBFT
+      密码学原语
+        默克尔树
+        零知识证明zk-Rollup
+
+classDef ai fill:#6C5CE7,stroke:#5B4BC4,color:#fff
+classDef data fill:#00B894,stroke:#00A383,color:#fff
+classDef security fill:#D63031,stroke:#B71515,color:#fff
+classDef graphics fill:#E17055,stroke:#D35400,color:#fff
+classDef network fill:#0984E3,stroke:#0770C2,color:#fff
+classDef system fill:#636E72,stroke:#4A5560,color:#fff
+classDef compiler fill:#FD79A8,stroke:#E84393,color:#fff
+classDef bio fill:#00CEC9,stroke:#01A3A4,color:#fff
+classDef blockchain fill:#FDCB6E,stroke:#F39C12,color:#2D3436

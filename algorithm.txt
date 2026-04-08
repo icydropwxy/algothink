@@ -1,0 +1,78 @@
+计算机科学核心算法分类与体系
+    设计范式:::paradigm
+      递归与分治
+        快速排序 O(n log n)
+        归并排序 Θ(n log n)
+        二分查找 O(log n)
+        Karatsuba乘法 O(n^1.585)
+        Strassen矩阵乘法 O(n^2.807)
+        汉诺塔问题
+      动态规划
+        斐波那契优化 O(n)
+        0/1背包问题 O(nW)
+        最长公共子序列LCS
+        Floyd-Warshall O(V³)
+        编辑距离
+      贪心算法
+        霍夫曼编码 最优前缀码
+        Prim算法 O(E log V)
+        Kruskal算法 O(E log E)
+        活动选择问题
+      回溯与分支限界
+        八皇后问题
+        数独求解
+        子集和问题
+        旅行商问题TSP
+    数据结构驱动:::structure
+      线性结构
+        双指针技术
+        滑动窗口 O(n)
+        前缀和与差分数组
+      树结构
+        二叉搜索树BST O(log n)
+        堆 最大/最小堆
+        并查集 Union-Find O(α(n))
+        线段树 O(log n)
+        Trie树 前缀树
+      图结构
+        BFS广度优先搜索
+        DFS深度优先搜索
+        拓扑排序
+        强连通分量Tarjan
+        网络流Dinic O(V²E)
+    问题领域:::domain
+      排序与搜索
+        比较排序 快排/堆排/归并
+        线性时间排序 计数/基数/桶
+        高级搜索 插值/指数/哈希
+      字符串算法
+        KMP模式匹配 O(m+n)
+        Boyer-Moore启发式
+        后缀数组与后缀树
+        Manacher回文算法 O(n)
+      计算几何
+        凸包Graham扫描 O(n log n)
+        线段交点扫描线
+        最近点对分治 O(n log n)
+      数论与组合
+        欧几里得算法 GCD
+        Miller-Rabin素性测试
+        快速模幂运算 O(log e)
+        中国剩余定理
+    高级体系:::advanced
+      随机化算法
+        随机快速排序
+        蒙特卡洛方法
+        拉斯维加斯算法
+      近似启发式
+        模拟退火
+        遗传算法
+        蚁群优化
+      并行分布式
+        MapReduce范式
+        并行排序网络
+        一致性哈希
+      量子算法
+        Shor整数分解算法
+        Grover搜索算法 O(√N)
+        量子傅里叶变换

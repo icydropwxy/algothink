@@ -1,0 +1,1206 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>算法行业应用深度解析 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .industry-hero {
+
+ background: linear-gradient(135deg, #1e3a5f 0%, #3b82f6 50%, #8b5cf6 100%);
+
+ color: white;
+
+ padding: 60px 40px;
+
+ border-radius: 20px;
+
+ margin-bottom: 40px;
+
+ text-align: center;
+
+ }
+
+ .industry-hero h1 {
+
+ font-size: 42px;
+
+ margin-bottom: 16px;
+
+ }
+
+ .industry-hero p {
+
+ font-size: 18px;
+
+ opacity: 0.9;
+
+ max-width: 800px;
+
+ margin: 0 auto;
+
+ }
+
+ .salary-compare-grid {
+
+ display: grid;
+
+ grid-template-columns: 1fr 1fr;
+
+ gap: 24px;
+
+ margin: 24px 0;
+
+ }
+
+ .salary-card {
+
+ background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+
+ border-radius: 16px;
+
+ padding: 24px;
+
+ border: 2px solid transparent;
+
+ transition: all 0.3s;
+
+ }
+
+ .salary-card.china {
+
+ border-color: #dc2626;
+
+ }
+
+ .salary-card.usa {
+
+ border-color: #2563eb;
+
+ }
+
+ .salary-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin-bottom: 20px;
+
+ padding-bottom: 16px;
+
+ border-bottom: 2px solid #e2e8f0;
+
+ }
+
+ .salary-flag {
+
+ font-size: 32px;
+
+ }
+
+ .salary-title {
+
+ font-size: 20px;
+
+ font-weight: bold;
+
+ color: var(--gray-900);
+
+ }
+
+ .salary-subtitle {
+
+ font-size: 13px;
+
+ color: var(--gray-500);
+
+ }
+
+ .job-levels {
+
+ display: flex;
+
+ flex-direction: column;
+
+ gap: 16px;
+
+ }
+
+ .job-level {
+
+ background: white;
+
+ border-radius: 12px;
+
+ padding: 16px;
+
+ box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+
+ }
+
+ .job-level-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 4px;
+
+ }
+
+ .job-level-info {
+
+ font-size: 12px;
+
+ color: var(--gray-500);
+
+ margin-bottom: 12px;
+
+ }
+
+ .salary-range {
+
+ display: flex;
+
+ align-items: baseline;
+
+ gap: 8px;
+
+ }
+
+ .salary-amount {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ }
+
+ .salary-card.china .salary-amount {
+
+ color: #dc2626;
+
+ }
+
+ .salary-card.usa .salary-amount {
+
+ color: #2563eb;
+
+ }
+
+ .salary-unit {
+
+ font-size: 14px;
+
+ color: var(--gray-500);
+
+ }
+
+ .requirements-list {
+
+ margin-top: 12px;
+
+ padding-top: 12px;
+
+ border-top: 1px dashed #e2e8f0;
+
+ }
+
+ .requirement-item {
+
+ font-size: 13px;
+
+ color: var(--gray-600);
+
+ padding: 4px 0;
+
+ display: flex;
+
+ align-items: flex-start;
+
+ gap: 6px;
+
+ }
+
+ .requirement-item::before {
+
+ content: "";
+
+ color: var(--primary);
+
+ font-weight: bold;
+
+ }
+
+ .industry-deep-dive {
+
+ margin: 40px 0;
+
+ }
+
+ .industry-section {
+
+ background: white;
+
+ border-radius: 20px;
+
+ padding: 32px;
+
+ margin-bottom: 32px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .industry-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 20px;
+
+ margin-bottom: 24px;
+
+ }
+
+ .industry-icon-large {
+
+ width: 72px;
+
+ height: 72px;
+
+ border-radius: 20px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 36px;
+
+ }
+
+ .industry-title-group {
+
+ flex: 1;
+
+ }
+
+ .industry-title {
+
+ font-size: 28px;
+
+ font-weight: bold;
+
+ color: var(--gray-900);
+
+ }
+
+ .industry-subtitle {
+
+ color: var(--gray-600);
+
+ margin-top: 4px;
+
+ }
+
+ .use-case-grid {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+
+ gap: 20px;
+
+ margin: 24px 0;
+
+ }
+
+ .use-case-card {
+
+ background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+
+ border-radius: 16px;
+
+ padding: 24px;
+
+ border: 1px solid #e2e8f0;
+
+ }
+
+ .use-case-company {
+
+ display: inline-block;
+
+ background: var(--primary);
+
+ color: white;
+
+ padding: 4px 12px;
+
+ border-radius: 20px;
+
+ font-size: 12px;
+
+ font-weight: 600;
+
+ margin-bottom: 12px;
+
+ }
+
+ .use-case-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .use-case-desc {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ line-height: 1.6;
+
+ margin-bottom: 16px;
+
+ }
+
+ .use-case-algo {
+
+ display: flex;
+
+ flex-wrap: wrap;
+
+ gap: 8px;
+
+ }
+
+ .algo-badge {
+
+ padding: 4px 10px;
+
+ border-radius: 20px;
+
+ font-size: 12px;
+
+ background: #dbeafe;
+
+ color: #1e40af;
+
+ }
+
+ .compare-table-wrap {
+
+ overflow-x: auto;
+
+ border-radius: 12px;
+
+ border: 1px solid #e2e8f0;
+
+ margin: 24px 0;
+
+ }
+
+ .compare-table {
+
+ width: 100%;
+
+ border-collapse: collapse;
+
+ font-size: 14px;
+
+ }
+
+ .compare-table th {
+
+ background: #f8fafc;
+
+ padding: 16px;
+
+ text-align: left;
+
+ font-weight: 600;
+
+ color: var(--gray-700);
+
+ border-bottom: 2px solid #e2e8f0;
+
+ }
+
+ .compare-table td {
+
+ padding: 16px;
+
+ border-bottom: 1px solid #f1f5f9;
+
+ color: var(--gray-700);
+
+ }
+
+ .cn-highlight {
+
+ color: #dc2626;
+
+ font-weight: 600;
+
+ }
+
+ .us-highlight {
+
+ color: #2563eb;
+
+ font-weight: 600;
+
+ }
+
+ .career-path {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin: 24px 0;
+
+ padding: 24px;
+
+ background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+
+ border-radius: 16px;
+
+ overflow-x: auto;
+
+ }
+
+ .career-step {
+
+ text-align: center;
+
+ min-width: 120px;
+
+ }
+
+ .career-step-icon {
+
+ width: 48px;
+
+ height: 48px;
+
+ border-radius: 50%;
+
+ background: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 20px;
+
+ margin: 0 auto 8px;
+
+ box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+ }
+
+ .career-step-title {
+
+ font-size: 13px;
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ }
+
+ .career-step-salary {
+
+ font-size: 12px;
+
+ color: #16a34a;
+
+ font-weight: 600;
+
+ }
+
+ .career-arrow {
+
+ color: #22c55e;
+
+ font-size: 24px;
+
+ }
+
+ .skill-tag-cloud {
+
+ display: flex;
+
+ flex-wrap: wrap;
+
+ gap: 10px;
+
+ margin: 16px 0;
+
+ }
+
+ .skill-tag {
+
+ padding: 8px 16px;
+
+ border-radius: 20px;
+
+ font-size: 13px;
+
+ font-weight: 500;
+
+ background: #f1f5f9;
+
+ color: var(--gray-700);
+
+ }
+
+ .skill-tag.required {
+
+ background: #fee2e2;
+
+ color: #991b1b;
+
+ }
+
+ .skill-tag.bonus {
+
+ background: #dbeafe;
+
+ color: #1e40af;
+
+ }
+
+ .insight-box {
+
+ background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+
+ border-left: 4px solid #f59e0b;
+
+ padding: 20px;
+
+ border-radius: 12px;
+
+ margin: 24px 0;
+
+ }
+
+ .insight-title {
+
+ font-weight: 600;
+
+ color: #92400e;
+
+ margin-bottom: 8px;
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 8px;
+
+ }
+
+ .insight-content {
+
+ color: #78350f;
+
+ font-size: 14px;
+
+ line-height: 1.6;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航 -->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景</a></li>
+ <li><a href="applications.html" class="active">应用领域</a></li>
+ <li><a href="../index.html#algorithms">经典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="applications.html">应用领域</a>
+ <span>/</span>
+ <span>行业深度解析</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">行业导航</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">薪酬对比</div>
+ <a href="#salary" class="algo-item">中美薪资对比</a>
+ <a href="#career-path" class="algo-item">职业发展路径</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">重点行业</div>
+ <a href="#ai" class="algo-item">人工智能/ML</a>
+ <a href="#finance" class="algo-item">量化金融</a>
+ <a href="#internet" class="algo-item">互联网大厂</a>
+ <a href="#autonomous" class="algo-item">自动驾驶</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">职位要求</div>
+ <a href="#requirements" class="algo-item">中美要求对比</a>
+ <a href="#skills" class="algo-item">核心技能栈</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容区 -->
+ <main class="content">
+ <!-- Hero -->
+ <div class="industry-hero">
+ <h1>算法行业应用深度解析</h1>
+ <p>从硅谷到中国，算法工程师正重塑世界。深入了解各行业的应用前景与职业路径，以中美两地的薪酬待遇与能力要求差异。</p>
+</div>
+ <!-- 薪酬对比 -->
+ <div class="card" id="salary">
+ <h2 class="card-title">中美算法工程师薪酬对比 (2025)</h2>
+ <p style="color: var(--gray-600); margin-bottom: 24px;">
+
+ 数据综合自 Glassdoor、Levels.fyi、脉脉、BOSS直聘等平台，包含基本工资、股票和奖金。
+</p>
+ <div class="salary-compare-grid">
+ <!-- 中 -->
+ <div class="salary-card china">
+ <div class="salary-header">
+ <span class="salary-flag"></span>
+ <div>
+ <div class="salary-title">中国市场</div>
+ <div class="salary-subtitle">一线城市 (北京/上海/深圳/)</div>
+</div>
+</div>
+ <div class="job-levels">
+ <div class="job-level">
+ <div class="job-level-title">初级工程师 (1-3年)</div>
+ <div class="job-level-info">阿里P5/P6 | 字节1-2/2-1 | 腾讯T5/T6</div>
+ <div class="salary-range">
+ <span class="salary-amount">30-60万</span>
+ <span class="salary-unit">/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">LeetCode 200+，熟悉基础算法</div>
+ <div class="requirement-item">掌握至少一种深度学习框架</div>
+ <div class="requirement-item">顶会论文( NeurIPS/ICML/CVPR )加分</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">中级工程师 (3-5年)</div>
+ <div class="job-level-info">阿里P7 | 字节2-2 | 腾讯T8/T9</div>
+ <div class="salary-range">
+ <span class="salary-amount">60-120万</span>
+ <span class="salary-unit">/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">负责模型设计</div>
+ <div class="requirement-item">AB测试与业务指标优化经验</div>
+ <div class="requirement-item">跨部门协作能力</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">高级工程师 (5-8年)</div>
+ <div class="job-level-info">阿里P8/P9 | 字节3-1/3-2 | 腾讯T10/T11</div>
+ <div class="salary-range">
+ <span class="salary-amount">120-250万</span>
+ <span class="salary-unit">/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">技术架构设计能力</div>
+ <div class="requirement-item">管理与人才培养</div>
+ <div class="requirement-item">业务战略与技术规划</div>
+</div>
+</div>
+</div>
+</div>
+ <!-- 美 -->
+ <div class="salary-card usa">
+ <div class="salary-header">
+ <span class="salary-flag"></span>
+ <div>
+ <div class="salary-title">美国市场</div>
+ <div class="salary-subtitle">湾区/西/纽约 (美元)</div>
+</div>
+</div>
+ <div class="job-levels">
+ <div class="job-level">
+ <div class="job-level-title">L3/E3 (0-2年)</div>
+ <div class="job-level-info">Google L3 | Meta E3 | Amazon SDE II</div>
+ <div class="salary-range">
+ <span class="salary-amount">$150-200K</span>
+ <span class="salary-unit">$/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">CS名校硕士或同级别验</div>
+ <div class="requirement-item">强系统编程与算法能力</div>
+ <div class="requirement-item">实习/开源项目经历</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">L4/L5/E4/E5 (3-6年)</div>
+ <div class="job-level-info">Google L4/L5 | Meta E4/E5 | Apple ICT3/ICT4</div>
+ <div class="salary-range">
+ <span class="salary-amount">$250-450K</span>
+ <span class="salary-unit">$/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">系统设计( System Design )能力强</div>
+ <div class="requirement-item">跨项主导验</div>
+ <div class="requirement-item">技术影响力力(演讲/博客/专利)</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">Staff/Principal (7年+)</div>
+ <div class="job-level-info">Google L6/L7 | Meta E6/E7 | Staff+ Engineer</div>
+ <div class="salary-range">
+ <span class="salary-amount">$500K-1M+</span>
+ <span class="salary-unit">$/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">跨组织技术战略制定</div>
+ <div class="requirement-item">大型系统架构决策策</div>
+ <div class="requirement-item">行业影响与吸引</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ <!-- AI/ML 行业深度解 -->
+ <div class="industry-section" id="ai">
+ <div class="industry-header">
+ <div class="industry-icon-large" style="background: #dbeafe;"></div>
+ <div class="industry-title-group">
+ <div class="industry-title">人工智能与机器学习</div>
+ <div class="industry-subtitle">当前最热门的技术领域，算法工程师最集中的行业</div>
+</div>
+</div>
+ <div class="insight-box">
+ <div class="insight-title">产品经理视角</div>
+ <div class="insight-content">
+
+ AI产品经理理解算法的边界和能力。例如，推荐系统的核心是多目标优化，在CTR、留存时长、多样性之间找到平衡。大模型产品则关注推理成本、延迟和幻觉问题。
+</div>
+</div>
+ <h3 style="margin: 24px 0 16px;">核心应用前景与案例</h3>
+ <div class="use-case-grid">
+ <div class="use-case-card">
+ <span class="use-case-company">字节跳动</span>
+ <div class="use-case-title">抖音推荐系统</div>
+ <div class="use-case-desc">
+
+ 日活超6亿，秒处理数百万次推荐请求。采用"召回+粗排+精排+重排"多级架构，
+
+ 精排使用多任务DCN-V2模型，同时优化点击率和留存时长。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">协同过滤</span>
+ <span class="algo-badge">深度学习</span>
+ <span class="algo-badge">向量检索</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">OpenAI</span>
+ <div class="use-case-title">ChatGPT/GPT-4</div>
+ <div class="use-case-desc">
+
+ 大语言模的标产，使用Decoder-only Transformer。核心优化包：
+
+ RLHF对齐投采样加KV缓存优化模化等。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">Transformer</span>
+ <span class="algo-badge">强化学习</span>
+ <span class="algo-badge">分布训练</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">特斯</span>
+ <div class="use-case-title">FSD自动驾驶</div>
+ <div class="use-case-desc">
+
+ HydraNet多任务网同时完成标检车线分割深度估计。采用BEV表示，
+
+ 将8个摄头数据一映射到3D空间，Occupancy Network行占用预。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">CNN/ViT</span>
+ <span class="algo-badge">BEV</span>
+ <span class="algo-badge">多任务学习</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">阿里巴巴</span>
+ <div class="use-case-title">淘索与广告</div>
+ <div class="use-case-desc">
+
+ 11间秒处理数百万次索。使用多标模同时优化CTRCVRGMV，
+
+ 引输入强化学习长价值建模，破收局限。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">索排</span>
+ <span class="algo-badge">CTR预估</span>
+ <span class="algo-badge">强化学习</span>
+</div>
+</div>
+</div>
+ <h3 style="margin: 32px 0 16px;">职位要求对比</h3>
+ <div class="compare-table-wrap">
+ <table class="compare-table">
+ <tr>
+ <th style="width: 100px;">维度</th>
+ <th style="width: 45%;">中国市场</th>
+ <th>美国市场</th>
+</tr>
+ <tr>
+ <td><strong>学历要求</strong></td>
+ <td class="cn-highlight">985/211硕士起步，博士优先<br>Top2或海外名校是硬通货</td>
+ <td class="us-highlight">Top CS院校 (MIT/Stanford/CMU等)<br>PhD研究岗位优势</td>
+</tr>
+ <tr>
+ <td><strong>算法面试</strong></td>
+ <td class="cn-highlight">LeetCode Hard为主<br>撕代码能力强<br>项目简历强调业务指标</td>
+ <td class="us-highlight">System Design占比高<br>注重问题解决过<br>Behavior Question很重</td>
+</tr>
+ <tr>
+ <td><strong>技栈</strong></td>
+ <td class="cn-highlight">PyTorch占对主导<br>自研框多 (Paddle/MindSpore)</td>
+ <td class="us-highlight">PyTorch/TensorFlow并用<br>JAX长快<br>重视工化工具链</td>
+</tr>
+ <tr>
+ <td><strong>工强度</strong></td>
+ <td class="cn-highlight">大厂普996/大周<br>迭代度快<br>A/B试密</td>
+ <td class="us-highlight">Work-Life Balance对较好<br>公普<br>研究岗位许长周探索</td>
+</tr>
+ <tr>
+ <td><strong>展路径</strong></td>
+ <td class="cn-highlight">管理线上升通道窄<br>35危存<br>业公会多</td>
+ <td class="us-highlight">IC路线走到很高 (Principal/Distinguished)<br>终身学习文化<br>跳槽涨薪是常</td>
+</tr>
+ </table>
+</div>
+ <h3 style="margin: 32px 0 16px;">核心技能要求</h3>
+ <div class="skill-tag-cloud">
+ <span class="skill-tag required">LeetCode 300+</span>
+ <span class="skill-tag required">PyTorch/TensorFlow</span>
+ <span class="skill-tag required">深度学习理论</span>
+ <span class="skill-tag required">概率计</span>
+ <span class="skill-tag bonus">CUDA编</span>
+ <span class="skill-tag bonus">分布训练</span>
+ <span class="skill-tag bonus">顶会论文</span>
+ <span class="skill-tag bonus">C++优化</span>
+ <span class="skill-tag bonus">模化</span>
+ <span class="skill-tag bonus">推理加</span>
+</div>
+</div>
+ <!-- 量化金融 -->
+ <div class="industry-section" id="finance">
+ <div class="industry-header">
+ <div class="industry-icon-large" style="background: #fef3c7;"></div>
+ <div class="industry-title-group">
+ <div class="industry-title">量化金融与高频交易</div>
+ <div class="industry-subtitle">算法与数学结合紧密的领域，薪资天花板高</div>
+</div>
+</div>
+ <div class="insight-box">
+ <div class="insight-title">行业专家视角</div>
+ <div class="insight-content">
+
+ 量化金融是算法工程师薪资的天花板。顶级对冲基金如文艺复兴科技 (Renaissance Technologies) 的Medallion基金，
+
+ 年化收超过60%。但这个门槛高，通常要求IMO/IOI奖牌或顶尖数学物理PhD。
+</div>
+</div>
+ <h3 style="margin: 24px 0 16px;">顶级量化公司</h3>
+ <div class="use-case-grid">
+ <div class="use-case-card">
+ <span class="use-case-company">Citadel</span>
+ <div class="use-case-title">高频交易策略</div>
+ <div class="use-case-desc">
+
+ 全球最大的做市商之一，使用机器学习预测订单方向，
+
+ 动调整买卖报价。系统延迟要求&lt;1微秒。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">时间列</span>
+ <span class="algo-badge">低延系</span>
+ <span class="algo-badge">计套利</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">Renaissance</span>
+ <div class="use-case-title">Medallion基金</div>
+ <div class="use-case-desc">
+
+ 年化收66% (1988-2018)，使用隐马尔夫模隐模等
+
+ 复计方法。策略命周，续研。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">HMM</span>
+ <span class="algo-badge">信处理</span>
+ <span class="algo-badge">模识别</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">Two Sigma</span>
+ <div class="use-case-title">多子选股</div>
+ <div class="use-case-desc">
+
+ 从海数据中现alpha子，使用深度学习行子挖掘和
+
+ 线性组合优化，仓周从天到不等。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">多子模</span>
+ <span class="algo-badge">深度学习</span>
+ <span class="algo-badge">NLP(新闻情)</span>
+</div>
+</div>
+ <div class="use-case-card">
+ <span class="use-case-company">Jane Street</span>
+ <div class="use-case-title">ETF套利</div>
+ <div class="use-case-desc">
+
+ 全球最大的ETF做市商，使用函数编程 (OCaml) 构建交易系统，
+
+ 强调数学建模和概率维。
+</div>
+ <div class="use-case-algo">
+ <span class="algo-badge">套利策略</span>
+ <span class="algo-badge">概率计</span>
+ <span class="algo-badge">函数编程程</span>
+</div>
+</div>
+</div>
+ <h3 style="margin: 32px 0 16px;">位与薪酬</h3>
+ <div class="salary-compare-grid">
+ <div class="salary-card china">
+ <div class="salary-header">
+ <span class="salary-flag"></span>
+ <div>
+ <div class="salary-title">内化</div>
+ <div class="salary-subtitle">幻方等头部</div>
+</div>
+</div>
+ <div class="job-levels">
+ <div class="job-level">
+ <div class="job-level-title">Quant Researcher</div>
+ <div class="job-level-info">应届博士 | 策略研</div>
+ <div class="salary-range">
+ <span class="salary-amount">50-100万</span>
+ <span class="salary-unit">/年 + 业绩分成</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">清北复交+理工科博士</div>
+ <div class="requirement-item">数学奥金牌优先</div>
+ <div class="requirement-item">顶级刊论文</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">Quant Developer</div>
+ <div class="job-level-info">系工 | 低延优化</div>
+ <div class="salary-range">
+ <span class="salary-amount">60-150万</span>
+ <span class="salary-unit">/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">ACM区银牌</div>
+ <div class="requirement-item">C++底层优化能力</div>
+ <div class="requirement-item">内核/网精通</div>
+</div>
+</div>
+</div>
+</div>
+ <div class="salary-card usa">
+ <div class="salary-header">
+ <span class="salary-flag"></span>
+ <div>
+ <div class="salary-title">美对冲基金</div>
+ <div class="salary-subtitle">Citadel/Two Sigma/Jane Street</div>
+</div>
+</div>
+ <div class="job-levels">
+ <div class="job-level">
+ <div class="job-level-title">Quant Researcher</div>
+ <div class="job-level-info">PhD | 策略研</div>
+ <div class="salary-range">
+ <span class="salary-amount">$250-400K</span>
+ <span class="salary-unit">$/年 + 奖金</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">Top 10 PhD (数学/物理/CS)</div>
+ <div class="requirement-item">IMO/IOI奖牌常</div>
+ <div class="requirement-item">深度数学底</div>
+</div>
+</div>
+ <div class="job-level">
+ <div class="job-level-title">Quant Developer</div>
+ <div class="job-level-info">低延系 | 础设施</div>
+ <div class="salary-range">
+ <span class="salary-amount">$300-500K</span>
+ <span class="salary-unit">$/年</span>
+</div>
+ <div class="requirements-list">
+ <div class="requirement-item">Top CS校</div>
+ <div class="requirement-item">系编强</div>
+ <div class="requirement-item">FPGA/DPDK验</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ <!-- 职业发展路径 -->
+ <div class="card" id="career-path">
+ <h2 class="card-title">算法工程师职业发展路径</h2>
+ <h3 style="margin: 24px 0 16px;">技路线 (Individual Contributor)</h3>
+ <div class="career-path">
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">初级工程师</div>
+ <div class="career-step-salary">30-60万</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">中级工程师</div>
+ <div class="career-step-salary">60-120万</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">高级工程师</div>
+ <div class="career-step-salary">120-200万</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon">⭐</div>
+ <div class="career-step-title">专家/Staff</div>
+ <div class="career-step-salary">200-400万</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">Principal/Fellow</div>
+ <div class="career-step-salary">400万+</div>
+</div>
+</div>
+ <h3 style="margin: 32px 0 16px;">管理路线 (Engineering Manager)</h3>
+ <div class="career-path">
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">Tech Lead</div>
+ <div class="career-step-salary">技责人</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">Engineering Manager</div>
+ <div class="career-step-salary">管理</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">Director</div>
+ <div class="career-step-salary">部门责人</div>
+</div>
+ <div class="career-arrow">→</div>
+ <div class="career-step">
+ <div class="career-step-icon"></div>
+ <div class="career-step-title">VP/CTO</div>
+ <div class="career-step-salary">技VP/CTO</div>
+</div>
+</div>
+ <div class="insight-box" style="margin-top: 32px;">
+ <div class="insight-title">业建议</div>
+ <div class="insight-content">
+ <strong>技路线适合：</strong>热爱技欢解决复问题希技深度的人。
+
+ 美，IC路线以走到很高 (Principal/Distinguished)，薪酬不逊于管理层。<br><br>
+ <strong>管理路线适合：</strong>擅长通欢调资源对业务深度理解的人。
+
+ 中，管理岗位通常味高的社会位和多资源。
+</div>
+</div>
+</div>
+ <!-- 核心技能栈 -->
+ <div class="card" id="skills">
+ <h2 class="card-title">算法工程师核心技能栈</h2>
+ <h3 style="margin: 24px 0 16px;">必备技能 (Must Have)</h3>
+ <div class="skill-tag-cloud">
+ <span class="skill-tag required">数据结构与算法 (LeetCode 300+)</span>
+ <span class="skill-tag required">Python/C++</span>
+ <span class="skill-tag required">机器学习础</span>
+ <span class="skill-tag required">深度学习框架 (PyTorch/TensorFlow)</span>
+ <span class="skill-tag required">概率计</span>
+ <span class="skill-tag required">线性代数</span>
+ <span class="skill-tag required">系统设计础</span>
+ <span class="skill-tag required">Git版控制</span>
+</div>
+ <h3 style="margin: 32px 0 16px;">加分技能 (Nice to Have)</h3>
+ <div class="skill-tag-cloud">
+ <span class="skill-tag bonus">CUDA编</span>
+ <span class="skill-tag bonus">分布训练 (Megatron/DeepSpeed)</span>
+ <span class="skill-tag bonus">模化与推理优化</span>
+ <span class="skill-tag bonus">强化学习</span>
+ <span class="skill-tag bonus">网</span>
+ <span class="skill-tag bonus">NLP/CV专业识</span>
+ <span class="skill-tag bonus">顶会论文 (NeurIPS/ICML/CVPR)</span>
+ <span class="skill-tag bonus">开源项贡献</span>
+ <span class="skill-tag bonus">技术写作/演讲</span>
+</div>
+ <h3 style="margin: 32px 0 16px;">软技能</h3>
+ <div class="skill-tag-cloud">
+ <span class="skill-tag bonus">业务理解能力</span>
+ <span class="skill-tag bonus">跨团队沟通</span>
+ <span class="skill-tag bonus">项目管理</span>
+ <span class="skill-tag bonus">数据驱动决策</span>
+ <span class="skill-tag bonus">快速学习能力</span>
+</div>
+</div>
+ </main>
+</div>
+ <footer style="background: var(--gray-900); color: var(--gray-400); padding: 40px 20px; text-align: center; margin-top: 60px;">
+ <p>2026 犀燃. 数据仅供参考，实际薪酬受多种因素影响。</p>
+ </footer>
+</body>
+</html>
+

@@ -1,0 +1,1294 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>KMP字符串匹配- 互动演示例 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .kmp-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 350px;
+
+ }
+
+ .string-display {
+
+ margin-bottom: 24px;
+
+ }
+
+ .string-label {
+
+ color: #9ca3af;
+
+ font-size: 12px;
+
+ margin-bottom: 8px;
+
+ text-transform: uppercase;
+
+ }
+
+ .string-row {
+
+ display: flex;
+
+ gap: 4px;
+
+ flex-wrap: wrap;
+
+ margin-bottom: 4px;
+
+ }
+
+ .char-cell {
+
+ width: 36px;
+
+ height: 36px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ border-radius: 6px;
+
+ font-size: 16px;
+
+ font-weight: 600;
+
+ transition: all 0.3s;
+
+ color: white;
+
+ }
+
+ .char-cell .index {
+
+ position: absolute;
+
+ bottom: -16px;
+
+ font-size: 10px;
+
+ color: #6b7280;
+
+ }
+
+ .char-default { background: #374151; }
+
+ .char-comparing { background: #f59e0b; }
+
+ .char-matched { background: #22c55e; }
+
+ .char-mismatch { background: #ef4444; }
+
+ .char-current { background: #8b5cf6; }
+
+ .pmt-section {
+
+ margin-top: 24px;
+
+ padding-top: 24px;
+
+ border-top: 1px solid #374151;
+
+ }
+
+ .pmt-title {
+
+ color: #e5e7eb;
+
+ font-size: 14px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .pmt-row {
+
+ display: flex;
+
+ gap: 4px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .pmt-cell {
+
+ width: 36px;
+
+ height: 36px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ border-radius: 6px;
+
+ font-size: 14px;
+
+ font-weight: 600;
+
+ background: #1f2937;
+
+ color: #e5e7eb;
+
+ transition: all 0.3s;
+
+ }
+
+ .pmt-cell.highlight {
+
+ background: #8b5cf6;
+
+ color: white;
+
+ }
+
+ .info-box {
+
+ background: rgba(59, 130, 246, 0.1);
+
+ border-left: 3px solid #3b82f6;
+
+ padding: 12px 16px;
+
+ margin-top: 16px;
+
+ border-radius: 0 8px 8px 0;
+
+ }
+
+ .info-box h4 {
+
+ color: #60a5fa;
+
+ font-size: 13px;
+
+ margin-bottom: 6px;
+
+ }
+
+ .info-box p {
+
+ color: #d1d5db;
+
+ font-size: 13px;
+
+ line-height: 1.5;
+
+ margin: 0;
+
+ }
+
+ .kmp-inputs {
+
+ display: flex;
+
+ gap: 16px;
+
+ flex-wrap: wrap;
+
+ margin-top: 16px;
+
+ }
+
+ .kmp-input-group {
+
+ flex: 1;
+
+ min-width: 250px;
+
+ }
+
+ .kmp-input-group label {
+
+ display: block;
+
+ font-size: 12px;
+
+ color: var(--gray-600);
+
+ margin-bottom: 6px;
+
+ }
+
+ .kmp-input-group input {
+
+ width: 100%;
+
+ padding: 10px 14px;
+
+ border: 1px solid var(--gray-300);
+
+ border-radius: 8px;
+
+ font-size: 14px;
+
+ }
+
+ .legend-kmp {
+
+ display: flex;
+
+ gap: 16px;
+
+ font-size: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .legend-item {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .legend-box {
+
+ width: 16px;
+
+ height: 16px;
+
+ border-radius: 4px;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">经经典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">经经典算法讲解</a>
+ <span>/</span>
+ <a href="domain.html">问题领域</a>
+ <span>/</span>
+ <span>KMP字符串匹配</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">排序算法</div>
+ <a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+ <a href="selection-sort.html" class="algo-item">选择排序</a>
+ <a href="insertion-sort.html" class="algo-item">插入排序</a>
+ <a href="quick-sort.html" class="algo-item">快速排序</a>
+ <a href="merge-sort.html" class="algo-item">归并排序</a>
+ <a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">算法应用</div>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ <a href="linear-search.html" class="algo-item">线性搜索</a>
+ <a href="kmp.html" class="algo-item active">KMP 字符串匹</a>
+ <a href="gcd.html" class="algo-item">欧几里得算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">KMP 字符串匹配算法</h1>
+ <p class="algo-subtitle">Knuth-Morris-Pratt 算法，线性时间字符串查找</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(m+n)</span>
+ <span class="badge badge-space">空间: O(m)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ KMP算法是一种改进的字符串匹配算法，由Donald KnuthVaughan Pratt和James Morris977年合表？
+
+ 算法的核心思想是利用匹配失败后的信息，尽可能减少模式串与主串的匹配次数以达到快速匹配的目的。
+
+ 通过预先计算部分匹配表（PMT，也称为前缀函数或next数组），KMP算法能在 O(m+n) 的时间复杂度内完成字符串匹配。
+
+ 其中 m 是模式串长度，n 是主串长度。
+</p>
+</div>
+ <!-- 可视化演示 -->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">交互式可视化演示</h2>
+ <div class="legend-kmp">
+ <div class="legend-item">
+ <div class="legend-box char-default"></div>
+ <span>匹</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-box char-current"></div>
+ <span>当前位置</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-box char-comparing"></div>
+ <span>比较</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-box char-matched"></div>
+ <span>匹配成功</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-box char-mismatch"></div>
+ <span>文本串指针不匹配</span>
+</div>
+</div>
+</div>
+ <div class="kmp-container">
+ <div class="string-display">
+ <div class="string-label">文？(Text)</div>
+ <div class="string-row" id="textRow"></div>
+</div>
+ <div class="string-display">
+ <div class="string-label">模？(Pattern)</div>
+ <div class="string-row" id="patternRow"></div>
+</div>
+ <div class="pmt-section" id="pmtSection" style="display: none;">
+ <div class="pmt-title">部分匹配表 (PMT/前缀函数)</div>
+ <div class="pmt-row" id="pmtRow"></div>
+ <div class="pmt-row" id="pmtIndicesRow" style="margin-top: 4px; font-size: 10px; color: #6b7280;"></div>
+</div>
+ <div class="info-box" id="infoBox" style="display: none;">
+ <h4>算法理</h4>
+ <p id="infoText"></p>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">输入文本串和模式串，点击"开始匹配进行演示</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂停">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="kmp-inputs">
+ <div class="kmp-input-group">
+ <label>文？(Text)</label>
+ <input type="text" id="textInput" placeholder="如: ABABDABACDABABCABAB" value="ABABDABACDABABCABAB">
+</div>
+ <div class="kmp-input-group">
+ <label>模？(Pattern)</label>
+ <input type="text" id="patternInput" placeholder="如: ABABCABAB" value="ABABCABAB">
+</div>
+</div>
+ <div class="input-row" style="margin-top: 16px;">
+ <button class="btn btn-secondary" id="btnExample">加载示例</button>
+ <button class="btn btn-primary" id="btnStart">▶ 开匹</button>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">kmp_search</span>(text, pattern):</div>
+ <div class="code-line"><span class="code-keyword">if</span> <span class="code-keyword">not</span> pattern:</div>
+ <div class="code-line"><span class="code-keyword">return</span> <span class="code-number">0</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 构建部分匹配表</span></div>
+ <div class="code-line">lps = [<span class="code-number">0</span>] * <span class="code-function">len</span>(pattern)</div>
+ <div class="code-line">j = <span class="code-number">0</span></div>
+ <div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-number">1</span>, <span class="code-function">len</span>(pattern)):</div>
+ <div class="code-line"><span class="code-keyword">while</span> j > <span class="code-number">0</span> <span class="code-keyword">and</span> pattern[i] != pattern[j]:</div>
+ <div class="code-line">j = lps[j - <span class="code-number">1</span>]</div>
+ <div class="code-line"><span class="code-keyword">if</span> pattern[i] == pattern[j]:</div>
+ <div class="code-line">j += <span class="code-number">1</span></div>
+ <div class="code-line">lps[i] = j</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 匹配过程</span></div>
+ <div class="code-line">j = <span class="code-number">0</span></div>
+ <div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(text)):</div>
+ <div class="code-line"><span class="code-keyword">while</span> j > <span class="code-number">0</span> <span class="code-keyword">and</span> text[i] != pattern[j]:</div>
+ <div class="code-line">j = lps[j - <span class="code-number">1</span>]</div>
+ <div class="code-line"><span class="code-keyword">if</span> text[i] == pattern[j]:</div>
+ <div class="code-line">j += <span class="code-number">1</span></div>
+ <div class="code-line"><span class="code-keyword">if</span> j == <span class="code-function">len</span>(pattern):</div>
+ <div class="code-line"><span class="code-keyword">return</span> i - j + <span class="code-number">1</span> <span class="code-comment"># 找到匹配</span></div>
+ <div class="code-line"><span class="code-keyword">return</span> -<span class="code-number">1</span></div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>算法核心思想</h3>
+ <p>KMP算法的核心是<strong>避免文本串指针不必要的比较</strong>。当模式串与主串匹配失败时，利用已匹配的部分信息，将模式串向右滑动尽可能多的距离，而不是让文本串指针简单滑动一位重新开始比较</p>
+ <h3>部分匹配表 (PMT / LPS数组)</h3>
+ <p>LPS (Longest Prefix Suffix) 数组记录了模式串中各个位置的最长相等前后缀长度</p>
+ <ul class="step-list">
+ <li><strong>前缀</strong>字符串的任意首部子串（不含最后一个字符）</li>
+ <li><strong>后缀</strong>字符串的任意尾部子串（不含第一个字符）</li>
+ <li><strong>LPS[i]</strong>表示子串 pattern[0..i] 的最长相等前后缀长度</li>
+ </ul>
+ <h3>匹配过程</h3>
+ <ol class="step-list">
+ <li>维护两个指针 i（文本串）和 j（模式串）</li>
+ <li>text[i] == pattern[j] 时，两个指针都前移</li>
+ <li>当不匹配且 j > 0 时，j = lps[j-1]，i 不移动</li>
+ <li>当不匹配且 j == 0 时，前移 i</li>
+ <li>j == len(pattern) 时，找到匹配</li>
+ </ol>
+ <h3>复杂度分析</h3>
+ <p><strong>时间复杂度：</strong>O(m + n)</p>
+ <p>构建LPS数组：O(m)，m为模式串长度</p>
+ <p>匹配过程：O(n)，n为文本串长度</p>
+ <p><strong>空间复杂度：</strong>O(m) - 存储LPS数组</p>
+ <h3>适用场景</h3>
+ <p>文本编辑器中的查找</p>
+ <p>DNA序列匹配</p>
+ <p>网络数据包过滤</p>
+ <p>任何需要高效字符串匹配的场景</p>
+</div>
+</div>
+ </main>
+</div>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">kmp_search</span>(text, pattern):</div>
+<div class="code-line"><span class="code-keyword">if</span> <span class="code-keyword">not</span> pattern:</div>
+<div class="code-line"><span class="code-keyword">return</span> <span class="code-number">0</span></div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment"># 构建部分匹配表</span></div>
+<div class="code-line">lps = [<span class="code-number">0</span>] * <span class="code-function">len</span>(pattern)</div>
+<div class="code-line">j = <span class="code-number">0</span></div>
+<div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-number">1</span>, <span class="code-function">len</span>(pattern)):</div>
+<div class="code-line"><span class="code-keyword">while</span> j > <span class="code-number">0</span> <span class="code-keyword">and</span> pattern[i] != pattern[j]:</div>
+<div class="code-line">j = lps[j - <span class="code-number">1</span>]</div>
+<div class="code-line"><span class="code-keyword">if</span> pattern[i] == pattern[j]:</div>
+<div class="code-line">j += <span class="code-number">1</span></div>
+<div class="code-line">lps[i] = j</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment"># 匹配过程</span></div>
+<div class="code-line">j = <span class="code-number">0</span></div>
+<div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(text)):</div>
+<div class="code-line"><span class="code-keyword">while</span> j > <span class="code-number">0</span> <span class="code-keyword">and</span> text[i] != pattern[j]:</div>
+<div class="code-line">j = lps[j - <span class="code-number">1</span>]</div>
+<div class="code-line"><span class="code-keyword">if</span> text[i] == pattern[j]:</div>
+<div class="code-line">j += <span class="code-number">1</span></div>
+<div class="code-line"><span class="code-keyword">if</span> j == <span class="code-function">len</span>(pattern):</div>
+<div class="code-line"><span class="code-keyword">return</span> i - j + <span class="code-number">1</span> <span class="code-comment"># 找到匹配</span></div>
+<div class="code-line"><span class="code-keyword">return</span> -<span class="code-number">1</span></div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">kmpSearch</span>(text, pattern) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!pattern) <span class="code-keyword">return</span> <span class="code-number">0</span>;</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment">// 构建部分匹配表</span></div>
+<div class="code-line"><span class="code-keyword">const</span> lps = <span class="code-keyword">new</span> Array(pattern.length).fill(<span class="code-number">0</span>);</div>
+<div class="code-line"><span class="code-keyword">let</span> j = <span class="code-number">0</span>;</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">1</span>; i < pattern.length; i++) {</div>
+<div class="code-line"><span class="code-keyword">while</span> (j > <span class="code-number">0</span> && pattern[i] !== pattern[j]) {</div>
+<div class="code-line">j = lps[j - <span class="code-number">1</span>];</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">if</span> (pattern[i] === pattern[j]) {</div>
+<div class="code-line">j++;</div>
+<div class="code-line">lps[i] = j;</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment">// 匹配过程</span></div>
+<div class="code-line">j = <span class="code-number">0</span>;</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">0</span>; i < text.length; i++) {</div>
+<div class="code-line"><span class="code-keyword">while</span> (j > <span class="code-number">0</span> && text[i] !== pattern[j]) {</div>
+<div class="code-line">j = lps[j - <span class="code-number">1</span>];</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">if</span> (text[i] === pattern[j]) j++;</div>
+<div class="code-line"><span class="code-keyword">if</span> (j === pattern.length) {</div>
+<div class="code-line"><span class="code-keyword">return</span> i - j + <span class="code-number">1</span>; <span class="code-comment">// 找到匹配</span></div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">return</span> -<span class="code-number">1</span>;</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // KMP 可视化类
+
+ class KMPVisualizer {
+
+ constructor() {
+
+ this.text = '';
+
+ this.pattern = '';
+
+ this.lps = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.timer = null;
+
+ this.speed = 500;
+
+ this.stepInfo = document.getElementById('stepInfo');
+
+ this.stepCounter = document.getElementById('stepCounter');
+
+ this.playIcon = document.getElementById('playIcon');
+
+ setTimeout(() => this.initialize(), 0);
+
+ }
+
+ initialize() {
+
+ this.bindEvents();
+
+ this.updateDisplay();
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnStart').addEventListener('click', () => this.start());
+
+ document.getElementById('btnExample').addEventListener('click', () => this.loadExample());
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - parseInt(e.target.value) * 100;
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ }
+
+ start() {
+
+ this.text = document.getElementById('textInput').value.toUpperCase();
+
+ this.pattern = document.getElementById('patternInput').value.toUpperCase();
+
+ if (!this.text || !this.pattern) {
+
+ alert('请输入文本串和模式串');
+
+ return;
+
+ }
+
+ if (this.pattern.length > this.text.length) {
+
+ alert('模式串长度不能大于文本串');
+
+ return;
+
+ }
+
+ this.generateSteps();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ document.getElementById('pmtSection').style.display = 'block';
+
+ document.getElementById('infoBox').style.display = 'block';
+
+ }
+
+ computeLPS() {
+
+ const m = this.pattern.length;
+
+ this.lps = new Array(m).fill(0);
+
+ let len = 0;
+
+ let i = 1;
+
+ this.steps.push({
+
+ type: 'lps-init',
+
+ description: '开始构建部分匹配表 (LPS数组)',
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ while (i < m) {
+
+ this.steps.push({
+
+ type: 'lps-compare',
+
+ i: i,
+
+ len: len,
+
+ description: `比较 pattern[${i}]=${this.pattern[i]} pattern[${len}]=${this.pattern[len]}`,
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ if (this.pattern[i] === this.pattern[len]) {
+
+ len++;
+
+ this.lps[i] = len;
+
+ this.steps.push({
+
+ type: 'lps-match',
+
+ i: i,
+
+ len: len,
+
+ description: `匹配成功，lps[${i}] = ${len}`,
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ i++;
+
+ } else {
+
+ if (len !== 0) {
+
+ this.steps.push({
+
+ type: 'lps-fallback',
+
+ i: i,
+
+ len: len,
+
+ description: `文本串指针不匹配，len = lps[${len-1}] = ${this.lps[len-1]}`,
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ len = this.lps[len - 1];
+
+ } else {
+
+ this.lps[i] = 0;
+
+ this.steps.push({
+
+ type: 'lps-zero',
+
+ i: i,
+
+ description: `len=0，lps[${i}] = 0`,
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ i++;
+
+ }
+
+ }
+
+ }
+
+ this.steps.push({
+
+ type: 'lps-done',
+
+ description: 'LPS数组构建完成',
+
+ lps: [...this.lps],
+
+ pattern: this.pattern
+
+ });
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ this.computeLPS();
+
+ // 匹配过程
+
+ this.steps.push({
+
+ type: 'match-init',
+
+ description: '开始KMP匹配过程',
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern
+
+ });
+
+ let j = 0;
+
+ for (let i = 0; i < this.text.length; i++) {
+
+ this.steps.push({
+
+ type: 'match-compare',
+
+ i: i,
+
+ j: j,
+
+ textPos: i - j,
+
+ description: `比较 text[${i}]=${this.text[i]} pattern[${j}]=${this.pattern[j]}`,
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern
+
+ });
+
+ while (j > 0 && this.text[i] !== this.pattern[j]) {
+
+ this.steps.push({
+
+ type: 'match-mismatch',
+
+ i: i,
+
+ j: j,
+
+ textPos: i - j,
+
+ description: `文本串指针不匹配，j = lps[${j-1}] = ${this.lps[j-1]}，模式串向右滑动`,
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern
+
+ });
+
+ j = this.lps[j - 1];
+
+ }
+
+ if (this.text[i] === this.pattern[j]) {
+
+ this.steps.push({
+
+ type: 'match-equal',
+
+ i: i,
+
+ j: j,
+
+ textPos: i - j,
+
+ description: `匹配成功，i++，j++`,
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern
+
+ });
+
+ j++;
+
+ }
+
+ if (j === this.pattern.length) {
+
+ this.steps.push({
+
+ type: 'match-found',
+
+ i: i,
+
+ j: j,
+
+ textPos: i - j + 1,
+
+ description: `找到匹配起始位置: ${i - j + 1}`,
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern,
+
+ found: true
+
+ });
+
+ j = this.lps[j - 1];
+
+ }
+
+ }
+
+ if (!this.steps.find(s => s.found)) {
+
+ this.steps.push({
+
+ type: 'match-notfound',
+
+ description: '未找到匹配',
+
+ lps: [...this.lps],
+
+ text: this.text,
+
+ pattern: this.pattern
+
+ });
+
+ }
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ this.renderTextRow(step);
+
+ this.renderPatternRow(step);
+
+ this.renderPMT(step);
+
+ this.renderInfo(step);
+
+ this.stepInfo.textContent = step.description;
+
+ this.stepCounter.textContent = `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ renderTextRow(step) {
+
+ const row = document.getElementById('textRow');
+
+ row.innerHTML = '';
+
+ const text = step.text || this.text;
+
+ for (let i = 0; i < text.length; i++) {
+
+ const cell = document.createElement('div');
+
+ cell.className = 'char-cell char-default';
+
+ cell.textContent = text[i];
+
+ if (step.type.startsWith('match-')) {
+
+ const patternStart = step.textPos || 0;
+
+ const patternEnd = patternStart + this.pattern.length;
+
+ if (i >= patternStart && i < patternEnd) {
+
+ const patternIdx = i - patternStart;
+
+ if (patternIdx === step.j) {
+
+ cell.className = 'char-cell char-current';
+
+ } else if (patternIdx < step.j) {
+
+ cell.className = 'char-cell char-matched';
+
+ }
+
+ }
+
+ }
+
+ row.appendChild(cell);
+
+ }
+
+ }
+
+ renderPatternRow(step) {
+
+ const row = document.getElementById('patternRow');
+
+ row.innerHTML = '';
+
+ if (!step.pattern) return;
+
+ const pattern = step.pattern;
+
+ const offset = step.textPos || 0;
+
+ // 添加空间白占位
+
+ for (let i = 0; i < offset; i++) {
+
+ const spacer = document.createElement('div');
+
+ spacer.className = 'char-cell';
+
+ spacer.style.visibility = 'hidden';
+
+ row.appendChild(spacer);
+
+ }
+
+ for (let i = 0; i < pattern.length; i++) {
+
+ const cell = document.createElement('div');
+
+ cell.className = 'char-cell char-default';
+
+ cell.textContent = pattern[i];
+
+ if (step.type.startsWith('match-')) {
+
+ if (i === step.j) {
+
+ if (step.type === 'match-mismatch') {
+
+ cell.className = 'char-cell char-mismatch';
+
+ } else if (step.type === 'match-equal' || step.type === 'match-found') {
+
+ cell.className = 'char-cell char-matched';
+
+ } else {
+
+ cell.className = 'char-cell char-current';
+
+ }
+
+ } else if (i < step.j) {
+
+ cell.className = 'char-cell char-matched';
+
+ }
+
+ }
+
+ row.appendChild(cell);
+
+ }
+
+ }
+
+ renderPMT(step) {
+
+ const pmtRow = document.getElementById('pmtRow');
+
+ const indicesRow = document.getElementById('pmtIndicesRow');
+
+ pmtRow.innerHTML = '';
+
+ indicesRow.innerHTML = '';
+
+ if (!step.lps) return;
+
+ for (let i = 0; i < step.lps.length; i++) {
+
+ const cell = document.createElement('div');
+
+ cell.className = 'pmt-cell';
+
+ cell.textContent = step.lps[i];
+
+ if (step.type.startsWith('lps-') && step.i === i) {
+
+ cell.classList.add('highlight');
+
+ }
+
+ pmtRow.appendChild(cell);
+
+ const idxCell = document.createElement('div');
+
+ idxCell.className = 'pmt-cell';
+
+ idxCell.style.background = 'transparent';
+
+ idxCell.textContent = step.pattern[i];
+
+ indicesRow.appendChild(idxCell);
+
+ }
+
+ }
+
+ renderInfo(step) {
+
+ const infoText = document.getElementById('infoText');
+
+ if (step.type.startsWith('lps-')) {
+
+ infoText.textContent = 'LPS[i] 表示子串 pattern[0..i] 的最长相等前后缀长度。当匹配失败时，LPS数组告诉我们模式串可以向右滑动多远。';
+
+ } else if (step.type.startsWith('match-')) {
+
+ infoText.textContent = '匹配过程中，当字符不匹配时，利用LPS数组跳过已匹配的字符，避免回溯文本串指针。这是KMP算法的核心优化优势。';
+
+ }
+
+ }
+
+ updateDisplay() {
+
+ this.render();
+
+ }
+
+ loadExample() {
+
+ const examples = [
+
+ { text: 'ABABDABACDABABCABAB', pattern: 'ABABCABAB' },
+
+ { text: 'AAAAABAAABA', pattern: 'AAAA' },
+
+ { text: 'ABCDE', pattern: 'CDE' },
+
+ { text: 'AABAACAADAABAABA', pattern: 'AABA' }
+
+ ];
+
+ const ex = examples[Math.floor(Math.random() * examples.length)];
+
+ document.getElementById('textInput').value = ex.text;
+
+ document.getElementById('patternInput').value = ex.pattern;
+
+ this.start();
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ }
+
+ const visualizer = new KMPVisualizer();
+ </script>
+</body>
+</html>
+

@@ -1,0 +1,550 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>数据结构驱动 - 算法与数据结构 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .structure-section {
+
+ margin-bottom: 48px;
+
+ }
+
+ .structure-header {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ margin-bottom: 24px;
+
+ padding-bottom: 16px;
+
+ border-bottom: 2px solid var(--gray-200);
+
+ }
+
+ .structure-icon {
+
+ width: 48px;
+
+ height: 48px;
+
+ border-radius: 12px;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 24px;
+
+ }
+
+ .structure-icon.linear { background: #dbeafe; }
+
+ .structure-icon.tree { background: #dcfce7; }
+
+ .structure-icon.graph { background: #f3e8ff; }
+
+ .structure-title {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: var(--gray-900);
+
+ }
+
+ .structure-desc {
+
+ color: var(--gray-600);
+
+ margin-top: 4px;
+
+ }
+
+ .algorithm-list {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+
+ gap: 16px;
+
+ }
+
+ .algorithm-item {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .algorithm-item:hover {
+
+ border-color: var(--primary);
+
+ box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+
+ }
+
+ .algorithm-name {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ display: flex;
+
+ justify-content: space-between;
+
+ align-items: center;
+
+ }
+
+ .complexity-badge {
+
+ font-size: 12px;
+
+ padding: 4px 8px;
+
+ border-radius: 4px;
+
+ background: var(--gray-200);
+
+ color: var(--gray-700);
+
+ font-family: monospace;
+
+ }
+
+ .algorithm-desc {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ line-height: 1.5;
+
+ }
+
+ .algorithm-tags {
+
+ display: flex;
+
+ gap: 8px;
+
+ margin-top: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .tag {
+
+ font-size: 12px;
+
+ padding: 4px 10px;
+
+ border-radius: 20px;
+
+ font-weight: 500;
+
+ }
+
+ .tag-available {
+
+ background: #dcfce7;
+
+ color: #166534;
+
+ }
+
+ .tag-coming {
+
+ background: var(--gray-200);
+
+ color: var(--gray-500);
+
+ }
+
+ .category-nav {
+
+ display: flex;
+
+ gap: 12px;
+
+ margin-bottom: 32px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .category-nav-item {
+
+ padding: 10px 20px;
+
+ border-radius: 8px;
+
+ background: white;
+
+ color: var(--gray-700);
+
+ text-decoration: none;
+
+ font-weight: 500;
+
+ border: 1px solid var(--gray-200);
+
+ transition: all 0.2s;
+
+ }
+
+ .category-nav-item:hover,
+
+ .category-nav-item.active {
+
+ background: var(--primary);
+
+ color: white;
+
+ border-color: var(--primary);
+
+ }
+
+ .data-structure-visual {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 24px;
+
+ margin: 16px 0;
+
+ color: white;
+
+ font-family: monospace;
+
+ font-size: 14px;
+
+ line-height: 1.6;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">典算法讲解</a>
+ <span>/</span>
+ <span>数据结构驱动</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法分类</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">数据结构驱动</div>
+ <a href="structure.html" class="algo-item active">数据结构概览</a>
+ <a href="#linear" class="algo-item">线性结构</a>
+ <a href="#tree" class="algo-item">树结构</a>
+ <a href="#graph" class="algo-item">图结构</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">问题领域</div>
+ <a href="domain.html" class="algo-item">问题领域概览</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">高级体系</div>
+ <a href="advanced.html" class="algo-item">高级体系概览</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 概述 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">数据结构驱动的算法</h1>
+ <p class="algo-subtitle">选择合适的数据结构是设计高效算法的关键</p>
+</div>
+</div>
+ <p class="algo-description">
+
+ 数据结构是算法的基础，不同的数据结构适用于不同类的问题。
+
+ 理解各种数据结构的特性，并能根据问题特点选择合适的结构。
+
+ 是设计高效算法的核心能力。页介绍线性结构、树结构和图的典型算法。
+</p>
+ <div class="category-nav">
+ <a href="#linear" class="category-nav-item">线性结构</a>
+ <a href="#tree" class="category-nav-item">树结构</a>
+ <a href="#graph" class="category-nav-item">图结构</a>
+</div>
+</div>
+ <!-- 线性结构-->
+ <div class="structure-section" id="linear">
+ <div class="structure-header">
+ <div class="structure-icon linear"></div>
+ <div>
+ <div class="structure-title">线性结构</div>
+ <div class="structure-desc">数组、链表等顺序存储结构及其算法技巧</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 指针技巧
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">使用两个指针遍历数组，常用于数组处理和链表操作</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 滑动窗口
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">维护一个动态子数组窗口，高效解决子串子数组问题</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 前缀和与差分数组
+ <span class="complexity-badge">O(1)查询</span>
+</div>
+ <div class="algorithm-desc">预处理数组实现区间查询和修改的常数时间复杂度</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 快慢指针
+ <span class="complexity-badge">O(n)</span>
+</div>
+ <div class="algorithm-desc">检测链表环寻找中点等问题的典型技巧</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+</div>
+</div>
+ <!-- 树结构-->
+ <div class="structure-section" id="tree">
+ <div class="structure-header">
+ <div class="structure-icon tree"></div>
+ <div>
+ <div class="structure-title">树结构</div>
+ <div class="structure-desc">层次化数据结构，高效支持搜索和动态集合操作</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <a href="bst.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 二叉搜索树BST
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">左子树小于根小于右子树，支持高效查找插入删除</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="heap-sort.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ 堆（优先队列）
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">完全二叉树结构，支持常数时间获取最值和堆排序</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 并查集Union-Find
+ <span class="complexity-badge">O(α(n))</span>
+</div>
+ <div class="algorithm-desc">近乎常数时间的集合合并与查询，用于连通性问题</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 线段树
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">支持区间查询和修改的平衡二树结构</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ Trie树（前缀树）
+ <span class="complexity-badge">O(m)</span>
+</div>
+ <div class="algorithm-desc">多叉树结构，高效存储和检索字符串集合</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 红黑树/ AVL树
+ <span class="complexity-badge">O(log n)</span>
+</div>
+ <div class="algorithm-desc">自平衡二叉搜索树，保证最坏情况的操作效率</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+</div>
+</div>
+ <!-- 图结构 -->
+ <div class="structure-section" id="graph">
+ <div class="structure-header">
+ <div class="structure-icon graph"></div>
+ <div>
+ <div class="structure-title">图结构</div>
+ <div class="structure-desc">表示多对多关系的数据结构及其经典算法</div>
+</div>
+</div>
+ <div class="algorithm-list">
+ <a href="bfs.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ BFS 广度优先搜索
+ <span class="complexity-badge">O(V+E)</span>
+</div>
+ <div class="algorithm-desc">逐层遍历，用于最短路径（无权）和连通性检测</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <a href="dfs.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ DFS 深度优先搜索
+ <span class="complexity-badge">O(V+E)</span>
+</div>
+ <div class="algorithm-desc">递归深入遍历，用于拓扑排序强连通分量等</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 拓拓扑排序
+ <span class="complexity-badge">O(V+E)</span>
+</div>
+ <div class="algorithm-desc">对有向无环图进行线性排序，使所有边从左指向右</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 强连通分量 Tarjan
+ <span class="complexity-badge">O(V+E)</span>
+</div>
+ <div class="algorithm-desc">使用DFS找出有向图中的所有强连通分量</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <div class="algorithm-item">
+ <div class="algorithm-name">
+
+ 网络流 Dinic
+ <span class="complexity-badge">O(VE)</span>
+</div>
+ <div class="algorithm-desc">高效的最大流算法，使用层次图和阻塞流</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-coming">即将上线</span>
+</div>
+</div>
+ <a href="dijkstra.html" class="algorithm-item">
+ <div class="algorithm-name">
+
+ Dijkstra最短路径
+ <span class="complexity-badge">O((V+E)log V)</span>
+</div>
+ <div class="algorithm-desc">单源最短路径算法，适用于非负权重图</div>
+ <div class="algorithm-tags">
+ <span class="tag tag-available">可视化</span>
+</div>
+</a>
+</div>
+</div>
+ </main>
+</div>
+ <footer style="background: var(--gray-900); color: var(--gray-400); padding: 40px 20px; text-align: center; margin-top: 60px;">
+ <p>&copy; 2026 犀燃. 让算法学习更简单</p>
+ </footer>
+</body>
+</html>
+

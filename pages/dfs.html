@@ -1,0 +1,1016 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>DFS深度优先搜索 - 互动演示 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .graph-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ min-height: 450px;
+
+ position: relative;
+
+ overflow: hidden;
+
+ }
+
+ #graphCanvas {
+
+ width: 100%;
+
+ height: 400px;
+
+ }
+
+ .stack-display {
+
+ background: rgba(255,255,255,0.1);
+
+ border-radius: 8px;
+
+ padding: 12px 16px;
+
+ margin-top: 16px;
+
+ }
+
+ .stack-label {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 8px;
+
+ }
+
+ .stack-items {
+
+ display: flex;
+
+ gap: 8px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .stack-item {
+
+ width: 32px;
+
+ height: 32px;
+
+ border-radius: 50%;
+
+ background: var(--primary);
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 14px;
+
+ font-weight: 600;
+
+ }
+
+ .stack-empty {
+
+ color: var(--gray-500);
+
+ font-style: italic;
+
+ }
+
+ .legend-graph {
+
+ display: flex;
+
+ gap: 16px;
+
+ flex-wrap: wrap;
+
+ font-size: 12px;
+
+ }
+
+ .legend-item-graph {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .legend-circle {
+
+ width: 16px;
+
+ height: 16px;
+
+ border-radius: 50%;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="structure.html">数据图结构构驱动</a>
+ <span>/</span>
+ <a href="structure.html#graph">图结构</a>
+ <span>/</span>
+ <span>DFS深度优先搜索</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">排序算法</div>
+ <a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+ <a href="selection-sort.html" class="algo-item">选择排序</a>
+ <a href="insertion-sort.html" class="algo-item">插入排序</a>
+ <a href="quick-sort.html" class="algo-item">快速排序</a>
+ <a href="merge-sort.html" class="algo-item">归并排序</a>
+ <a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">数据图结构构</div>
+ <a href="bst.html" class="algo-item">二叉搜索树</a>
+ <a href="bfs.html" class="algo-item">BFS 广度优先</a>
+ <a href="dfs.html" class="algo-item active">DFS 深度优先</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">算法应用</div>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ <a href="linear-search.html" class="algo-item">线性搜索</a>
+ <a href="kmp.html" class="algo-item">KMP 字符串匹</a>
+ <a href="gcd.html" class="algo-item">欧几里得算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">DFS 深度优先搜索</h1>
+ <p class="algo-subtitle">深度遍历图结构构，尽可能深地探索分支</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(V+E)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 深度优先搜索（Depth-First Search, DFS）是一种用于遍历或搜索树或图的算法？
+
+ 它从起始节点开始，沿一条路径尽可能深地探索，直到无法继续为止，然后回溯并探索其他分支？
+
+ DFS可以使用递归或栈实现。它常用于拓扑排序、检查环、寻找连通分量、解决迷宫问题等场景？
+
+ 与BFS不同，DFS会优先探索深度方向而非广度方向？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">交互式可视化演示</h2>
+ <div class="legend-graph">
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #3b82f6;"></div>
+ <span>访</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #f59e0b;"></div>
+ <span>递归栈中</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #22c55e;"></div>
+ <span>已访</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #ef4444;"></div>
+ <span>当前节点</span>
+</div>
+</div>
+</div>
+ <div class="graph-container">
+ <canvas id="graphCanvas"></canvas>
+ <div class="stack-display">
+ <div class="stack-label">递归栈（访问顺？</div>
+ <div class="stack-items" id="stackItems">
+ <span class="stack-empty"></span>
+</div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"开始演示DFS遍历过程</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂停">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="input-row">
+ <div class="input-group" style="flex: 1;">
+ <label class="input-label">起节点</label>
+ <select class="text-input" id="startNode" style="width: auto; min-width: 100px;">
+ <option value="0">节点 0</option>
+ <option value="1">节点 1</option>
+ <option value="2">节点 2</option>
+ <option value="3">节点 3</option>
+ <option value="4">节点 4</option>
+ <option value="5">节点 5</option>
+ <option value="6">节点 6</option>
+ <option value="7">节点 7</option>
+ </select>
+</div>
+ <button class="btn btn-secondary" id="btnRandom"></button>
+ <button class="btn btn-primary" id="btnGenerate">▶ 成演示</button>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ <button class="code-tab" data-lang="java">Java</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">dfs</span>(graph, start):</div>
+ <div class="code-line">visited = <span class="code-function">set</span>()</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">dfs_helper</span>(node):</div>
+ <div class="code-line">visited.add(node)</div>
+ <div class="code-line"><span class="code-function">print</span>(node, end=<span class="code-string">' '</span>)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> graph[node]:</div>
+ <div class="code-line"><span class="code-keyword">if</span> neighbor <span class="code-keyword">not in</span> visited:</div>
+ <div class="code-line">dfs_helper(neighbor)</div>
+ <div class="code-line"></div>
+ <div class="code-line">dfs_helper(start)</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>算法步骤（递归实现</h3>
+ <ol class="step-list">
+ <li>选择一个起始节点，标记为已访问</li>
+ <li>访问该节点（如打印处理等</li>
+ <li>遍历该节点的所有邻接节点</li>
+ <li>对于每个未访问的邻接节点，递归调用DFS</li>
+ <li>递归返回后，继续处理其他未访问的邻接节点</li>
+ <li>所有节点访问完成后，算法图结构</li>
+ </ol>
+ <h3>算法步骤（迭代实现）</h3>
+ <ol class="step-list">
+ <li>将起始节点压入栈</li>
+ <li>当栈不为空时，弹出栈顶节点</li>
+ <li>如该节点未访问，标记为已访问并处理</li>
+ <li>将该节点的所有未访问邻接节点压入</li>
+ <li>重复步骤2-4，直到栈为空</li>
+ </ol>
+ <h3>复杂度分析</h3>
+ <p><strong>时间复杂度：</strong>O(V + E)</p>
+ <p>V：顶点（节点）数</p>
+ <p>E：边的数量</p>
+ <p>每个节点和边最多被访问一次</p>
+ <p><strong>空间复杂度：</strong>O(V) - 递归栈或显式栈访问标记</p>
+ <h3>适用景</h3>
+ <p>拓扑排序（检查任务依赖关系）</p>
+ <p>检查图中的环</p>
+ <p>寻找连通分量</p>
+ <p>迷宫求解（找到一条路径即可）</p>
+ <p>回溯算法（如N皇后数）</p>
+ <p>生成树的遍历</p>
+ <h3>DFS vs BFS</h3>
+ <p><strong>DFS优点</strong>空间复杂度较低实现简单（递归）适合寻找任意路径</p>
+ <p><strong>DFS缺点</strong>不一定找到最短路径，可能陷入深层递归导致栈溢出</p>
+ <p><strong>BFS优点</strong>找到最短路径（无权图）、按层级遍历</p>
+ <p><strong>BFS缺点</strong>空间复杂度较</p>
+ <h3>际应用</h3>
+ <p>文件系统遍历</p>
+ <p>网页爬虫（深度优先策略）</p>
+ <p>编译器的语法分析</p>
+ <p>游戏中的AI寻路</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">dfs</span>(graph, start):</div>
+<div class="code-line">visited = <span class="code-function">set</span>()</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">dfs_helper</span>(node):</div>
+<div class="code-line">visited.add(node)</div>
+<div class="code-line"><span class="code-function">print</span>(node, end=<span class="code-string">' '</span>)</div>
+<div class="code-line"><span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> graph[node]:</div>
+<div class="code-line"><span class="code-keyword">if</span> neighbor <span class="code-keyword">not in</span> visited:</div>
+<div class="code-line">dfs_helper(neighbor)</div>
+<div class="code-line"></div>
+<div class="code-line">dfs_helper(start)</div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">dfs</span>(graph, start) {</div>
+<div class="code-line"><span class="code-keyword">const</span> visited = <span class="code-keyword">new</span> Set();</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">dfsHelper</span>(node) {</div>
+<div class="code-line">visited.add(node);</div>
+<div class="code-line">console.log(node);</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> neighbor <span class="code-keyword">of</span> graph[node]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!visited.has(neighbor)) {</div>
+<div class="code-line">dfsHelper(neighbor);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"></div>
+<div class="code-line">dfsHelper(start);</div>
+<div class="code-line">}</div>`,
+
+ java: `<div class="code-line"><span class="code-keyword">public static void</span> <span class="code-function">dfs</span>(List&lt;Integer&gt;[] graph, <span class="code-keyword">int</span> start) {</div>
+<div class="code-line"><span class="code-keyword">boolean</span>[] visited = <span class="code-keyword">new boolean</span>[graph.length];</div>
+<div class="code-line">dfsHelper(graph, start, visited);</div>
+<div class="code-line">}</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">private static void</span> <span class="code-function">dfsHelper</span>(List&lt;Integer&gt;[] graph,</div>
+<div class="code-line"><span class="code-keyword">int</span> node, <span class="code-keyword">boolean</span>[] visited) {</div>
+<div class="code-line">visited[node] = <span class="code-keyword">true</span>;</div>
+<div class="code-line">System.out.print(node + <span class="code-string">" "</span>);</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">int</span> neighbor : graph[node]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!visited[neighbor]) {</div>
+<div class="code-line">dfsHelper(graph, neighbor, visited);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // DFS可视化器
+
+ class DFSVisualizer {
+
+ constructor() {
+
+ this.canvas = document.getElementById('graphCanvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.nodes = [];
+
+ this.edges = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.speed = 500;
+
+ this.timer = null;
+
+ setTimeout(() => this.initialize(), 0);
+
+ }
+
+ initialize() {
+
+ this.initCanvas();
+
+ this.generateGraph();
+
+ this.generateSteps();
+
+ this.bindEvents();
+
+ this.render();
+
+ }
+
+ initCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth - 40;
+
+ this.canvas.height = 400;
+
+ }
+
+ generateGraph() {
+
+ const nodeCount = 8;
+
+ this.nodes = [];
+
+ this.edges = [];
+
+ const centerX = this.canvas.width / 2;
+
+ const centerY = this.canvas.height / 2 - 20;
+
+ const radius = Math.min(centerX, centerY) - 60;
+
+ for (let i = 0; i < nodeCount; i++) {
+
+ const angle = (i / nodeCount) * 2 * Math.PI - Math.PI / 2;
+
+ this.nodes.push({
+
+ id: i,
+
+ x: centerX + radius * Math.cos(angle),
+
+ y: centerY + radius * Math.sin(angle),
+
+ state: 'unvisited'
+
+ });
+
+ }
+
+ this.adjList = [
+
+ [1, 2],
+
+ [0, 3],
+
+ [0, 4],
+
+ [1, 5],
+
+ [2, 5, 6],
+
+ [3, 4, 7],
+
+ [4, 7],
+
+ [5, 6]
+
+ ];
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let j of this.adjList[i]) {
+
+ if (i < j) {
+
+ this.edges.push({ from: i, to: j });
+
+ }
+
+ }
+
+ }
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const startNode = parseInt(document.getElementById('startNode').value) || 0;
+
+ const visited = new Set();
+
+ const stack = [];
+
+ const dfs = (node, path) => {
+
+ // 访问节点
+
+ stack.push(node);
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: node,
+
+ description: `递归访问节点 ${node}`
+
+ });
+
+ visited.add(node);
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: node,
+
+ description: `标记节点 ${node} 为已访问`
+
+ });
+
+ // 遍历邻居
+
+ for (let neighbor of this.adjList[node]) {
+
+ if (!visited.has(neighbor)) {
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: node,
+
+ description: `节点 ${node} 的邻？${neighbor} 未访问，递归深入`
+
+ });
+
+ dfs(neighbor, [...path, neighbor]);
+
+ // 溯
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: node,
+
+ description: `从节点${neighbor} 回溯到节点${node}`
+
+ });
+
+ } else {
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: node,
+
+ description: `邻居 ${neighbor} 已访问，跳过`
+
+ });
+
+ }
+
+ }
+
+ stack.pop();
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [...stack],
+
+ current: null,
+
+ description: `节点 ${node} 处理完成，返回上层`
+
+ });
+
+ };
+
+ this.steps.push({
+
+ visited: new Set(),
+
+ stack: [],
+
+ current: null,
+
+ description: `开始DFS遍历，起始节点 ${startNode}`
+
+ });
+
+ dfs(startNode, [startNode]);
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ stack: [],
+
+ current: null,
+
+ description: `DFS遍历完成，共访问 ${visited.size} 个节点`
+
+ });
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ // 绘制？
+
+ this.ctx.strokeStyle = '#6b7280';
+
+ this.ctx.lineWidth = 2;
+
+ for (let edge of this.edges) {
+
+ const from = this.nodes[edge.from];
+
+ const to = this.nodes[edge.to];
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(from.x, from.y);
+
+ this.ctx.lineTo(to.x, to.y);
+
+ this.ctx.stroke();
+
+ }
+
+ // 绘制节点
+
+ for (let node of this.nodes) {
+
+ let color = '#3b82f6';
+
+ if (step.current === node.id) {
+
+ color = '#ef4444';
+
+ } else if (step.visited.has(node.id)) {
+
+ color = '#22c55e';
+
+ } else if (step.stack.includes(node.id)) {
+
+ color = '#f59e0b';
+
+ }
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(node.x, node.y, 25, 0, 2 * Math.PI);
+
+ this.ctx.fillStyle = color;
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 3;
+
+ this.ctx.stroke();
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = 'bold 16px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(node.id.toString(), node.x, node.y);
+
+ }
+
+ // 新栈显？
+
+ const stackDiv = document.getElementById('stackItems');
+
+ if (step.stack.length === 0) {
+
+ stackDiv.innerHTML = '<span class="stack-empty"></span>';
+
+ } else {
+
+ stackDiv.innerHTML = step.stack.map(id => 
+
+ `<div class="stack-item">${id}</div>`
+
+ ).join('');
+
+ }
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('btnGenerate').addEventListener('click', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('btnRandom').addEventListener('click', () => {
+
+ this.randomize();
+
+ });
+
+ document.getElementById('startNode').addEventListener('change', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - (parseInt(e.target.value) * 100);
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ window.addEventListener('resize', () => {
+
+ this.initCanvas();
+
+ this.generateGraph();
+
+ this.render();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ randomize() {
+
+ const nodeCount = 8;
+
+ this.adjList = Array(nodeCount).fill(null).map(() => []);
+
+ for (let i = 1; i < nodeCount; i++) {
+
+ const connectTo = Math.floor(Math.random() * i);
+
+ this.adjList[i].push(connectTo);
+
+ this.adjList[connectTo].push(i);
+
+ }
+
+ for (let i = 0; i < 3; i++) {
+
+ const a = Math.floor(Math.random() * nodeCount);
+
+ const b = Math.floor(Math.random() * nodeCount);
+
+ if (a !== b && !this.adjList[a].includes(b)) {
+
+ this.adjList[a].push(b);
+
+ this.adjList[b].push(a);
+
+ }
+
+ }
+
+ this.edges = [];
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let j of this.adjList[i]) {
+
+ if (i < j) {
+
+ this.edges.push({ from: i, to: j });
+
+ }
+
+ }
+
+ }
+
+ this.generateSteps();
+
+ this.reset();
+
+ }
+
+ }
+
+ const visualizer = new DFSVisualizer();
+ </script>
+</body>
+</html>
+

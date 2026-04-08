@@ -1,0 +1,1231 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>欧几里得算法 - 互动演示 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .gcd-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 30px;
+
+ min-height: 350px;
+
+ }
+
+ .numbers-display {
+
+ display: flex;
+
+ justify-content: center;
+
+ gap: 60px;
+
+ margin-bottom: 30px;
+
+ }
+
+ .number-box {
+
+ text-align: center;
+
+ }
+
+ .number-label {
+
+ color: #9ca3af;
+
+ font-size: 14px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .number-value {
+
+ width: 100px;
+
+ height: 100px;
+
+ border-radius: 50%;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 28px;
+
+ font-weight: bold;
+
+ color: white;
+
+ transition: all 0.4s;
+
+ }
+
+ .number-a { background: #3b82f6; }
+
+ .number-b { background: #8b5cf6; }
+
+ .number-highlight { background: #f59e0b; transform: scale(1.1); }
+
+ .number-result { background: #22c55e; transform: scale(1.15); }
+
+ .operation-display {
+
+ text-align: center;
+
+ margin: 30px 0;
+
+ }
+
+ .operation-formula {
+
+ font-size: 24px;
+
+ color: #e5e7eb;
+
+ font-family: 'Consolas', monospace;
+
+ margin-bottom: 16px;
+
+ }
+
+ .operation-formula .highlight {
+
+ color: #f59e0b;
+
+ font-weight: bold;
+
+ }
+
+ .visualization-area {
+
+ background: rgba(255, 255, 255, 0.05);
+
+ border-radius: 12px;
+
+ padding: 24px;
+
+ margin-top: 20px;
+
+ }
+
+ .blocks-container {
+
+ display: flex;
+
+ flex-direction: column;
+
+ gap: 20px;
+
+ align-items: center;
+
+ }
+
+ .block-row {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 16px;
+
+ }
+
+ .block-label {
+
+ color: #9ca3af;
+
+ font-size: 14px;
+
+ width: 60px;
+
+ text-align: right;
+
+ }
+
+ .blocks {
+
+ display: flex;
+
+ gap: 2px;
+
+ flex-wrap: wrap;
+
+ max-width: 500px;
+
+ }
+
+ .block {
+
+ width: 24px;
+
+ height: 24px;
+
+ border-radius: 4px;
+
+ transition: all 0.3s;
+
+ }
+
+ .block-a { background: #3b82f6; }
+
+ .block-b { background: #8b5cf6; }
+
+ .block-remainder { background: #f59e0b; }
+
+ .steps-history {
+
+ margin-top: 24px;
+
+ max-height: 150px;
+
+ overflow-y: auto;
+
+ }
+
+ .step-item {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ padding: 8px 12px;
+
+ border-radius: 6px;
+
+ margin-bottom: 6px;
+
+ font-size: 14px;
+
+ color: #d1d5db;
+
+ background: rgba(255, 255, 255, 0.05);
+
+ }
+
+ .step-item.current {
+
+ background: rgba(59, 130, 246, 0.2);
+
+ border-left: 3px solid #3b82f6;
+
+ }
+
+ .step-number {
+
+ width: 24px;
+
+ height: 24px;
+
+ border-radius: 50%;
+
+ background: #3b82f6;
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 12px;
+
+ font-weight: bold;
+
+ }
+
+ .gcd-inputs {
+
+ display: flex;
+
+ gap: 16px;
+
+ flex-wrap: wrap;
+
+ align-items: flex-end;
+
+ }
+
+ .gcd-input-group {
+
+ display: flex;
+
+ flex-direction: column;
+
+ gap: 6px;
+
+ }
+
+ .gcd-input-group label {
+
+ font-size: 12px;
+
+ color: var(--gray-600);
+
+ }
+
+ .gcd-input-group input {
+
+ width: 120px;
+
+ padding: 10px 14px;
+
+ border: 1px solid var(--gray-300);
+
+ border-radius: 8px;
+
+ font-size: 16px;
+
+ text-align: center;
+
+ }
+
+ .result-display {
+
+ background: linear-gradient(135deg, #22c55e, #16a34a);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ text-align: center;
+
+ margin-top: 20px;
+
+ display: none;
+
+ }
+
+ .result-display.show {
+
+ display: block;
+
+ animation: fadeIn 0.5s;
+
+ }
+
+ @keyframes fadeIn {
+
+ from { opacity: 0; transform: translateY(-10px); }
+
+ to { opacity: 1; transform: translateY(0); }
+
+ }
+
+ .result-label {
+
+ color: rgba(255, 255, 255, 0.8);
+
+ font-size: 14px;
+
+ margin-bottom: 8px;
+
+ }
+
+ .result-value {
+
+ color: white;
+
+ font-size: 36px;
+
+ font-weight: bold;
+
+ }
+
+ .legend-gcd {
+
+ display: flex;
+
+ gap: 16px;
+
+ font-size: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .legend-item {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .legend-circle {
+
+ width: 16px;
+
+ height: 16px;
+
+ border-radius: 50%;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">学习路径</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法讲解</a></li>
+ <li><a href="#">算法挑战</a></li>
+ <li><a href="#">个人中心</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="../index.html#algorithms">典算法讲解</a>
+ <span>/</span>
+ <a href="domain.html">问题领域</a>
+ <span>/</span>
+ <span>欧几里得算法</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">排算法</div>
+ <a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+ <a href="selection-sort.html" class="algo-item">选择排序</a>
+ <a href="insertion-sort.html" class="algo-item">插入排序</a>
+ <a href="quick-sort.html" class="algo-item">快速排序</a>
+ <a href="merge-sort.html" class="algo-item">归并排序</a>
+ <a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">算法应用</div>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ <a href="linear-search.html" class="algo-item">线性搜索</a>
+ <a href="kmp.html" class="algo-item">KMP 字符串匹</a>
+ <a href="gcd.html" class="algo-item active">欧几里得算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">欧几里得算法 (Euclidean Algorithm)</h1>
+ <p class="algo-subtitle">辗转相除法法求最大公约数</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(log min(a,b))</span>
+ <span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 欧几里得算法，称辗转相除法法，是求两个正整数最大公约数（GCD）的简单而高效的算法
+
+ 该算法基于一个关键性质：两个整数的最大公约数等于其中较小的数和两数相除余数的最大公约数，即 gcd(a, b) = gcd(b, a mod b)
+
+ 这个算法早出现公元？00年欧几里得的《几何原本》中，至今仍是计算机科学中基础常用的算法之一
+</p>
+</div>
+ <!-- 可视化演示-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">互动可视化演示</h2>
+ <div class="legend-gcd">
+ <div class="legend-item">
+ <div class="legend-circle" style="background: #3b82f6;"></div>
+ <span>被除？(a)</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-circle" style="background: #8b5cf6;"></div>
+ <span>除数 (b)</span>
+</div>
+ <div class="legend-item">
+ <div class="legend-circle" style="background: #f59e0b;"></div>
+ <span>余数 (r)</span>
+</div>
+</div>
+</div>
+ <div class="gcd-container">
+ <div class="numbers-display">
+ <div class="number-box">
+ <div class="number-label">a (被除？</div>
+ <div class="number-value number-a" id="numA">48</div>
+</div>
+ <div class="number-box">
+ <div class="number-label">b (除数)</div>
+ <div class="number-value number-b" id="numB">18</div>
+</div>
+</div>
+ <div class="operation-display">
+ <div class="operation-formula" id="formula">
+
+ gcd(48, 18) = gcd(18, 48 mod 18) = gcd(18, 12)
+</div>
+</div>
+ <div class="visualization-area">
+ <div class="blocks-container" id="blocksContainer">
+ <!-- 动态生成可视化 -->
+</div>
+</div>
+ <div class="steps-history" id="stepsHistory">
+ <!-- 步骤历史 -->
+</div>
+ <div class="result-display" id="resultDisplay">
+ <div class="result-label">最大公约数 (GCD)</div>
+ <div class="result-value" id="resultValue">6</div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"开始计算"演示欧几里得算法过程</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂停">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="gcd-inputs">
+ <div class="gcd-input-group">
+ <label>第一个数 (a)</label>
+ <input type="number" id="inputA" value="48" min="1" max="999">
+</div>
+ <div class="gcd-input-group">
+ <label>第二个数 (b)</label>
+ <input type="number" id="inputB" value="18" min="1" max="999">
+</div>
+</div>
+ <div class="input-row" style="margin-top: 16px;">
+ <button class="btn btn-secondary" id="btnExample">加载示例</button>
+ <button class="btn btn-primary" id="btnStart">▶ 开始计算</button>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-comment"># 欧几里得算法 - 辗转相除法</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">gcd</span>(a, b):</div>
+ <div class="code-line"><span class="code-keyword">while</span> b:</div>
+ <div class="code-line">a, b = b, a % b</div>
+ <div class="code-line"><span class="code-keyword">return</span> a</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 递归版</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">gcd_recursive</span>(a, b):</div>
+ <div class="code-line"><span class="code-keyword">if</span> b == <span class="code-number">0</span>:</div>
+ <div class="code-line"><span class="code-keyword">return</span> a</div>
+ <div class="code-line"><span class="code-keyword">return</span> <span class="code-function">gcd_recursive</span>(b, a % b)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># 扩展欧几里得算法</span></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">extended_gcd</span>(a, b):</div>
+ <div class="code-line"><span class="code-keyword">if</span> b == <span class="code-number">0</span>:</div>
+ <div class="code-line"><span class="code-keyword">return</span> (a, <span class="code-number">1</span>, <span class="code-number">0</span>)</div>
+ <div class="code-line">g, x1, y1 = <span class="code-function">extended_gcd</span>(b, a % b)</div>
+ <div class="code-line">x = y1</div>
+ <div class="code-line">y = x1 - (a // b) * y1</div>
+ <div class="code-line"><span class="code-keyword">return</span> (g, x, y)</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>算法理</h3>
+ <p>欧几里得算法于以数学定理</p>
+ <p style="background: #f3f4f6; padding: 12px; border-radius: 8px; font-family: monospace; margin: 12px 0;">
+
+ gcd(a, b) = gcd(b, a mod b)
+</p>
+ <p>其中 a mod b 表示例 a 除以 b 的余数。算法的核心想是：两个数的最大公约数等于其中较小的数和两数相除余数的最大公约数</p>
+ <h3>算法步骤</h3>
+ <ol class="step-list">
+ <li>给定两个正整？a b，确？a >= b</li>
+ <li>计算 a 除以 b 的余数 r</li>
+ <li>如 r = 0，则 b 就是最大公约数</li>
+ <li>否则，令 a = b，b = r，重要复复杂步？</li>
+ </ol>
+ <h3>正确性</h3>
+ <p>d = gcd(a, b)，则 d|a d|b。由？r = a - qb，所？d|r。d 是 b r 的公约数</p>
+ <p>， d' = gcd(b, r)，则 d'|b d'|r。由？a = qb + r，所？d'|a。d' 是 a b 的公约数</p>
+ <p>gcd(a, b) = gcd(b, r)</p>
+ <h3>复杂度分析</h3>
+ <p><strong>时间时间复杂度：</strong>O(log min(a, b))</p>
+ <p>次迭代代代至少将较大的数半（Lame定理</p>
+ <p>对于32位整数，最最多约 40 次迭代代</p>
+ <p><strong>空间时间复杂度：</strong>O(1) - 迭代代代版O(log min(a,b)) - 递归版</p>
+ <h3>扩展应用</h3>
+ <p><strong>扩展欧几里得算法</strong>不仅以求输出gcd(a,b)，还以找到整数x和y，使？ax + by = gcd(a,b)。这求解模线性方程计算模逆元等方重要应用</p>
+ <p><strong>应用景</strong></p>
+ <p>分数约分</p>
+ <p>求解线性丢番方</p>
+ <p>RSA加密算法中的密钥生成</p>
+ <p>计算公倍数 lcm(a,b) = a*b / gcd(a,b)</p>
+</div>
+</div>
+ </main>
+</div>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-comment"># 欧几里得算法 - 辗转相除法</span></div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">gcd</span>(a, b):</div>
+<div class="code-line"><span class="code-keyword">while</span> b:</div>
+<div class="code-line">a, b = b, a % b</div>
+<div class="code-line"><span class="code-keyword">return</span> a</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment"># 递归版</span></div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">gcd_recursive</span>(a, b):</div>
+<div class="code-line"><span class="code-keyword">if</span> b == <span class="code-number">0</span>:</div>
+<div class="code-line"><span class="code-keyword">return</span> a</div>
+<div class="code-line"><span class="code-keyword">return</span> <span class="code-function">gcd_recursive</span>(b, a % b)</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment"># 扩展欧几里得算法</span></div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">extended_gcd</span>(a, b):</div>
+<div class="code-line"><span class="code-keyword">if</span> b == <span class="code-number">0</span>:</div>
+<div class="code-line"><span class="code-keyword">return</span> (a, <span class="code-number">1</span>, <span class="code-number">0</span>)</div>
+<div class="code-line">g, x1, y1 = <span class="code-function">extended_gcd</span>(b, a % b)</div>
+<div class="code-line">x = y1</div>
+<div class="code-line">y = x1 - (a // b) * y1</div>
+<div class="code-line"><span class="code-keyword">return</span> (g, x, y)</div>`,
+
+ javascript: `<div class="code-line"><span class="code-comment">// 欧几里得算法 - 辗转相除法</span></div>
+<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">gcd</span>(a, b) {</div>
+<div class="code-line"><span class="code-keyword">while</span> (b !== <span class="code-number">0</span>) {</div>
+<div class="code-line">[a, b] = [b, a % b];</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">return</span> a;</div>
+<div class="code-line">}</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment">// 递归版</span></div>
+<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">gcdRecursive</span>(a, b) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (b === <span class="code-number">0</span>) <span class="code-keyword">return</span> a;</div>
+<div class="code-line"><span class="code-keyword">return</span> gcdRecursive(b, a % b);</div>
+<div class="code-line">}</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-comment">// 扩展欧几里得算法</span></div>
+<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">extendedGcd</span>(a, b) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (b === <span class="code-number">0</span>) <span class="code-keyword">return</span> [a, <span class="code-number">1</span>, <span class="code-number">0</span>];</div>
+<div class="code-line"><span class="code-keyword">const</span> [g, x1, y1] = extendedGcd(b, a % b);</div>
+<div class="code-line"><span class="code-keyword">const</span> x = y1;</div>
+<div class="code-line"><span class="code-keyword">const</span> y = x1 - Math.floor(a / b) * y1;</div>
+<div class="code-line"><span class="code-keyword">return</span> [g, x, y];</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // GCD 可视化类
+
+ class GCDVisualizer {
+
+ constructor() {
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.timer = null;
+
+ this.speed = 500;
+
+ this.numA = document.getElementById('numA');
+
+ this.numB = document.getElementById('numB');
+
+ this.formula = document.getElementById('formula');
+
+ this.blocksContainer = document.getElementById('blocksContainer');
+
+ this.stepsHistory = document.getElementById('stepsHistory');
+
+ this.resultDisplay = document.getElementById('resultDisplay');
+
+ this.resultValue = document.getElementById('resultValue');
+
+ this.stepInfo = document.getElementById('stepInfo');
+
+ this.stepCounter = document.getElementById('stepCounter');
+
+ this.playIcon = document.getElementById('playIcon');
+
+ setTimeout(() => this.initialize(), 0);
+
+ }
+
+ initialize() {
+
+ this.bindEvents();
+
+ this.generateSteps();
+
+ this.render();
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnStart').addEventListener('click', () => this.start());
+
+ document.getElementById('btnExample').addEventListener('click', () => this.loadExample());
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - parseInt(e.target.value) * 100;
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ }
+
+ start() {
+
+ this.generateSteps();
+
+ this.currentStep = 0;
+
+ this.resultDisplay.classList.remove('show');
+
+ this.render();
+
+ }
+
+ generateSteps() {
+
+ let a = parseInt(document.getElementById('inputA').value) || 48;
+
+ let b = parseInt(document.getElementById('inputB').value) || 18;
+
+ if (a < 1 || b < 1 || a > 999 || b > 999) {
+
+ alert('请输？1-999 间的正整数');
+
+ return;
+
+ }
+
+ // 确 a >= b
+
+ if (a < b) [a, b] = [b, a];
+
+ this.steps = [];
+
+ let stepNum = 1;
+
+ this.steps.push({
+
+ type: 'init',
+
+ a: a,
+
+ b: b,
+
+ description: `开始计算gcd(${a}, ${b})`,
+
+ stepNum: stepNum++
+
+ });
+
+ while (b !== 0) {
+
+ const r = a % b;
+
+ const quotient = Math.floor(a / b);
+
+ this.steps.push({
+
+ type: 'divide',
+
+ a: a,
+
+ b: b,
+
+ r: r,
+
+ quotient: quotient,
+
+ description: `${a} = ${b} × ${quotient} + ${r}，余数 r = ${r}`,
+
+ stepNum: stepNum++
+
+ });
+
+ if (r === 0) {
+
+ this.steps.push({
+
+ type: 'result',
+
+ a: b,
+
+ description: `余数0，最大公约数${b}`,
+
+ stepNum: stepNum++
+
+ });
+
+ break;
+
+ }
+
+ this.steps.push({
+
+ type: 'update',
+
+ a: b,
+
+ b: r,
+
+ description: `新: a = ${b}, b = ${r}，继续计算 gcd(${b}, ${r})`,
+
+ stepNum: stepNum++
+
+ });
+
+ a = b;
+
+ b = r;
+
+ }
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ // 新数字显示例
+
+ if (step.a !== undefined) {
+
+ this.numA.textContent = step.a;
+
+ this.numA.className = 'number-value number-a';
+
+ }
+
+ if (step.b !== undefined) {
+
+ this.numB.textContent = step.b;
+
+ this.numB.className = 'number-value number-b';
+
+ }
+
+ // 高亮当前操的数
+
+ if (step.type === 'divide') {
+
+ this.numA.classList.add('number-highlight');
+
+ }
+
+ // 新公
+
+ this.updateFormula(step);
+
+ // 新方视？
+
+ this.renderBlocks(step);
+
+ // 新步骤历史
+
+ this.renderHistory();
+
+ // 显示例结果
+
+ if (step.type === 'result') {
+
+ this.resultValue.textContent = step.a;
+
+ this.resultDisplay.classList.add('show');
+
+ this.numA.classList.add('number-result');
+
+ }
+
+ this.stepInfo.textContent = step.description;
+
+ this.stepCounter.textContent = `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ updateFormula(step) {
+
+ if (step.type === 'init') {
+
+ this.formula.innerHTML = `计算 gcd(<span class="highlight">${step.a}</span>, <span class="highlight">${step.b}</span>)`;
+
+ } else if (step.type === 'divide') {
+
+ this.formula.innerHTML = `${step.a} = ${step.b} × ${step.quotient} + <span class="highlight">${step.r}</span>`;
+
+ } else if (step.type === 'update') {
+
+ this.formula.innerHTML = `gcd(${step.a}, ${step.b}) = gcd(<span class="highlight">${step.a}</span>, <span class="highlight">${step.b}</span>)`;
+
+ } else if (step.type === 'result') {
+
+ this.formula.innerHTML = `gcd = <span class="highlight">${step.a}</span> `;
+
+ }
+
+ }
+
+ renderBlocks(step) {
+
+ this.blocksContainer.innerHTML = '';
+
+ let a = step.a || 0;
+
+ let b = step.b || 0;
+
+ let r = step.r;
+
+ if (a === 0) return;
+
+ // a 的方？
+
+ const rowA = document.createElement('div');
+
+ rowA.className = 'block-row';
+
+ rowA.innerHTML = `<div class="block-label">a = ${a}</div><div class="blocks" id="blocksA"></div>`;
+
+ this.blocksContainer.appendChild(rowA);
+
+ const blocksA = rowA.querySelector('#blocksA');
+
+ for (let i = 0; i < Math.min(a, 40); i++) {
+
+ const block = document.createElement('div');
+
+ block.className = 'block block-a';
+
+ blocksA.appendChild(block);
+
+ }
+
+ if (a > 40) {
+
+ const more = document.createElement('span');
+
+ more.textContent = `+${a - 40} more`;
+
+ more.style.color = '#9ca3af';
+
+ more.style.fontSize = '12px';
+
+ blocksA.appendChild(more);
+
+ }
+
+ if (b === 0) return;
+
+ // b 的方？
+
+ const rowB = document.createElement('div');
+
+ rowB.className = 'block-row';
+
+ rowB.innerHTML = `<div class="block-label">b = ${b}</div><div class="blocks" id="blocksB"></div>`;
+
+ this.blocksContainer.appendChild(rowB);
+
+ const blocksB = rowB.querySelector('#blocksB');
+
+ for (let i = 0; i < Math.min(b, 40); i++) {
+
+ const block = document.createElement('div');
+
+ block.className = 'block block-b';
+
+ blocksB.appendChild(block);
+
+ }
+
+ // 余数方
+
+ if (r !== undefined && r > 0) {
+
+ const rowR = document.createElement('div');
+
+ rowR.className = 'block-row';
+
+ rowR.innerHTML = `<div class="block-label">r = ${r}</div><div class="blocks" id="blocksR"></div>`;
+
+ this.blocksContainer.appendChild(rowR);
+
+ const blocksR = rowR.querySelector('#blocksR');
+
+ for (let i = 0; i < Math.min(r, 40); i++) {
+
+ const block = document.createElement('div');
+
+ block.className = 'block block-remainder';
+
+ blocksR.appendChild(block);
+
+ }
+
+ }
+
+ }
+
+ renderHistory() {
+
+ this.stepsHistory.innerHTML = '';
+
+ this.steps.forEach((step, index) => {
+
+ const item = document.createElement('div');
+
+ item.className = 'step-item';
+
+ if (index === this.currentStep) item.classList.add('current');
+
+ item.innerHTML = `
+ <div class="step-number">${step.stepNum}</div>
+ <div>${step.description}</div>
+
+ `;
+
+ this.stepsHistory.appendChild(item);
+
+ });
+
+ // 滚动到当前步？
+
+ const currentItem = this.stepsHistory.querySelector('.current');
+
+ if (currentItem) {
+
+ currentItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+ }
+
+ }
+
+ loadExample() {
+
+ const examples = [
+
+ { a: 48, b: 18 },
+
+ { a: 56, b: 98 },
+
+ { a: 1071, b: 462 },
+
+ { a: 100, b: 35 },
+
+ { a: 81, b: 27 }
+
+ ];
+
+ const ex = examples[Math.floor(Math.random() * examples.length)];
+
+ document.getElementById('inputA').value = ex.a;
+
+ document.getElementById('inputB').value = ex.b;
+
+ this.start();
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ this.resultDisplay.classList.remove('show');
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.resultDisplay.classList.remove('show');
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.resultDisplay.classList.remove('show');
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ }
+
+ const visualizer = new GCDVisualizer();
+ </script>
+</body>
+</html>
+

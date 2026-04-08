@@ -1,0 +1,1162 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Prim算法 - 最小生生成树 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .graph-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ min-height: 450px;
+
+ position: relative;
+
+ }
+
+ #graphCanvas {
+
+ width: 100%;
+
+ height: 400px;
+
+ }
+
+ .mst-panel {
+
+ background: rgba(255,255,255,0.1);
+
+ border-radius: 8px;
+
+ padding: 16px;
+
+ margin-top: 16px;
+
+ }
+
+ .mst-title {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ margin-bottom: 12px;
+
+ }
+
+ .mst-info {
+
+ display: flex;
+
+ gap: 24px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .mst-stat {
+
+ text-align: center;
+
+ }
+
+ .mst-label {
+
+ font-size: 12px;
+
+ color: var(--gray-500);
+
+ }
+
+ .mst-value {
+
+ font-size: 24px;
+
+ font-weight: bold;
+
+ color: #22c55e;
+
+ }
+
+ .cut-panel {
+
+ background: rgba(59, 130, 246, 0.1);
+
+ border: 1px solid rgba(59, 130, 246, 0.3);
+
+ border-radius: 8px;
+
+ padding: 12px 16px;
+
+ margin-top: 16px;
+
+ }
+
+ .cut-title {
+
+ color: #60a5fa;
+
+ font-size: 14px;
+
+ margin-bottom: 8px;
+
+ }
+
+ .cut-description {
+
+ color: #93c5fd;
+
+ font-size: 13px;
+
+ }
+
+ .legend-graph {
+
+ display: flex;
+
+ gap: 16px;
+
+ flex-wrap: wrap;
+
+ font-size: 12px;
+
+ }
+
+ .legend-item-graph {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .legend-circle {
+
+ width: 16px;
+
+ height: 16px;
+
+ border-radius: 50%;
+
+ }
+
+ .example-cards {
+
+ display: grid;
+
+ grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+ gap: 16px;
+
+ margin-top: 20px;
+
+ }
+
+ .example-card {
+
+ background: var(--gray-50);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ border: 1px solid var(--gray-200);
+
+ }
+
+ .example-title {
+
+ font-weight: 600;
+
+ color: var(--gray-900);
+
+ margin-bottom: 8px;
+
+ }
+
+ .example-content {
+
+ font-size: 14px;
+
+ color: var(--gray-600);
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="paradigm.html">设计范式</a>
+ <span>/</span>
+ <a href="paradigm.html#greedy">贪心算法</a>
+ <span>/</span>
+ <span>Prim生成树</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">设计范式</div>
+ <a href="paradigm.html" class="algo-item">设计范式概览</a>
+ <a href="paradigm.html#greedy" class="algo-item active">贪心算法</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">贪心算法</div>
+ <a href="prim.html" class="algo-item active">Prim算法</a>
+ <a href="kruskal.html" class="algo-item">Kruskal算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">Prim算法</h1>
+ <p class="algo-subtitle">求解生成树的贪心算法，从顶点开逐步扩展</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(E log V)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ Prim算法是求解加通生成树（MST）的典贪心算法。算法从一个起顶点开，
+
+ 次选接"已选顶点？选顶点？的重边，将新顶点加输入合，到所顶点都被包含？
+
+ 该算法适用于稠密，网设计电路布线等领广应用？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">生成树建过</h2>
+ <div class="legend-graph">
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #3b82f6;"></div>
+ <span>访</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #22c55e;"></div>
+ <span>已MST</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #f59e0b;"></div>
+ <span>候选边</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #ef4444;"></div>
+ <span>当前选</span>
+</div>
+</div>
+</div>
+ <div class="graph-container">
+ <canvas id="graphCanvas"></canvas>
+ <div class="cut-panel">
+ <div class="cut-title">切分定理（Cut Property</div>
+ <div class="cut-description" id="cutDescription">
+
+ 选接已选合和选合的重边，这边必然于生成树
+</div>
+</div>
+ <div class="mst-panel">
+ <div class="mst-title">生成树信</div>
+ <div class="mst-info">
+ <div class="mst-stat">
+ <div class="mst-label">已选顶</div>
+ <div class="mst-value" id="vertexCount">0</div>
+</div>
+ <div class="mst-stat">
+ <div class="mst-label">已选边</div>
+ <div class="mst-value" id="edgeCount">0</div>
+</div>
+ <div class="mst-stat">
+ <div class="mst-label">总</div>
+ <div class="mst-value" id="totalWeight">0</div>
+</div>
+</div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"开Prim算法演示</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一题">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="input-row">
+ <div class="input-group" style="flex: 1;">
+ <label class="input-label">起顶点</label>
+ <select class="text-input" id="startNode" style="width: auto; min-width: 100px;">
+ <option value="0">节点 0</option>
+ <option value="1">节点 1</option>
+ <option value="2">节点 2</option>
+ <option value="3">节点 3</option>
+ <option value="4">节点 4</option>
+ <option value="5">节点 5</option>
+ </select>
+</div>
+ <button class="btn btn-secondary" id="btnRandom"></button>
+ <button class="btn btn-primary" id="btnGenerate">▶ 成演示</button>
+</div>
+</div>
+</div>
+ <!-- 际应用 -->
+ <div class="card">
+ <h2 class="card-title">际应用景</h2>
+ <div class="example-cards">
+ <div class="example-card">
+ <div class="example-title">网设计</div>
+ <div class="example-content">
+
+ 设计低成的网接方案，接多个市的网节点，使得总铺设成？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title">电路布线</div>
+ <div class="example-content">
+
+ 电路上接多个元件，使用的导线长度，少信延和成？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title">路规划</div>
+ <div class="example-content">
+
+ 规划接多个庄的路网，使得总建设成低且所庄通？
+</div>
+</div>
+ <div class="example-card">
+ <div class="example-title">管系</div>
+ <div class="example-content">
+
+ 设计水或气管网，接所用户同时化管总长度？
+</div>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现（使用优先列）</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">import</span> heapq</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">prim</span>(graph, start):</div>
+ <div class="code-line">n = <span class="code-function">len</span>(graph)</div>
+ <div class="code-line">visited = [<span class="code-keyword">False</span>] * n</div>
+ <div class="code-line">mst = [] <span class="code-comment"># 存储MST的边</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-comment"># (重, 当前节点, 父节？</span></div>
+ <div class="code-line">pq = [(<span class="code-number">0</span>, start, -<span class="code-number">1</span>)]</div>
+ <div class="code-line">total = <span class="code-number">0</span></div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">while</span> pq:</div>
+ <div class="code-line">w, u, p = heapq.heappop(pq)</div>
+ <div class="code-line"><span class="code-keyword">if</span> visited[u]: <span class="code-keyword">continue</span></div>
+ <div class="code-line"></div>
+ <div class="code-line">visited[u] = <span class="code-keyword">True</span></div>
+ <div class="code-line">total += w</div>
+ <div class="code-line"><span class="code-keyword">if</span> p != -<span class="code-number">1</span>:</div>
+ <div class="code-line">mst.append((p, u, w))</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">for</span> v, w <span class="code-keyword">in</span> graph[u]:</div>
+ <div class="code-line"><span class="code-keyword">if</span> <span class="code-keyword">not</span> visited[v]:</div>
+ <div class="code-line">heapq.heappush(pq, (w, v, u))</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">return</span> mst, total</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>算法步骤</h3>
+ <ol class="step-list">
+ <li>选一个起顶点，标记为已访问</li>
+ <li>将所从已访问顶点输出的边加输入优先</li>
+ <li>输出重的边，如接的顶点访问，则加输入MST</li>
+ <li>将新顶点的所邻接边加输入优先列</li>
+ <li>重复步骤3-4，到所顶点都被访</li>
+ </ol>
+ <h3>切分定理（Cut Property</h3>
+ <p>对于的任切分（将顶点分为两个不交的合），横切边（接两个合的边）中重的边一定于生成树</p>
+ <p>Prim算法正是于这一定理，次选横切边中的边</p>
+ <h3>Prim vs Kruskal</h3>
+ <p><strong>Prim算法</strong>从顶点输出发，逐步扩展，适合稠密图</p>
+ <p><strong>Kruskal算法</strong>从边输出发，按权重排序选择，适合稀疏图</p>
+ <h3>时时间复杂度分析</h3>
+ <p>使用优先列（二堆）：O(E log V)</p>
+ <p>使用斐波那契堆：O(E + V log V) - 理论</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">import</span> heapq</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">prim</span>(graph, start):</div>
+<div class="code-line">n = <span class="code-function">len</span>(graph)</div>
+<div class="code-line">visited = [<span class="code-keyword">False</span>] * n</div>
+<div class="code-line">pq = [(<span class="code-number">0</span>, start, -<span class="code-number">1</span>)]</div>
+<div class="code-line">total = <span class="code-number">0</span></div>
+<div class="code-line"><span class="code-keyword">while</span> pq:</div>
+<div class="code-line">w, u, p = heapq.heappop(pq)</div>
+<div class="code-line"><span class="code-keyword">if</span> visited[u]: <span class="code-keyword">continue</span></div>
+<div class="code-line">visited[u] = <span class="code-keyword">True</span></div>
+<div class="code-line">total += w</div>
+<div class="code-line"><span class="code-keyword">for</span> v, w <span class="code-keyword">in</span> graph[u]:</div>
+<div class="code-line"><span class="code-keyword">if</span> <span class="code-keyword">not</span> visited[v]:</div>
+<div class="code-line">heapq.heappush(pq, (w, v, u))</div>
+<div class="code-line"><span class="code-keyword">return</span> total</div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">prim</span>(graph, start) {</div>
+<div class="code-line"><span class="code-keyword">const</span> n = graph.length;</div>
+<div class="code-line"><span class="code-keyword">const</span> visited = <span class="code-keyword">new</span> Array(n).fill(<span class="code-keyword">false</span>);</div>
+<div class="code-line"><span class="code-keyword">const</span> pq = [[<span class="code-number">0</span>, start, -<span class="code-number">1</span>]];</div>
+<div class="code-line"><span class="code-keyword">let</span> total = <span class="code-number">0</span>;</div>
+<div class="code-line"><span class="code-keyword">while</span> (pq.length > <span class="code-number">0</span>) {</div>
+<div class="code-line">pq.sort((a, b) => a[<span class="code-number">0</span>] - b[<span class="code-number">0</span>]);</div>
+<div class="code-line"><span class="code-keyword">const</span> [w, u, p] = pq.shift();</div>
+<div class="code-line"><span class="code-keyword">if</span> (visited[u]) <span class="code-keyword">continue</span>;</div>
+<div class="code-line">visited[u] = <span class="code-keyword">true</span>;</div>
+<div class="code-line">total += w;</div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> [v, w] <span class="code-keyword">of</span> graph[u]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!visited[v]) pq.push([w, v, u]);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line"><span class="code-keyword">return</span> total;</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // Prim算法可视化器
+
+ class PrimVisualizer {
+
+ constructor() {
+
+ this.canvas = document.getElementById('graphCanvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.nodes = [];
+
+ this.edges = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.speed = 500;
+
+ this.timer = null;
+
+ this.initCanvas();
+
+ this.generateGraph();
+
+ this.generateSteps();
+
+ this.bindEvents();
+
+ this.render();
+
+ }
+
+ initCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth - 40;
+
+ this.canvas.height = 400;
+
+ }
+
+ generateGraph() {
+
+ const nodeCount = 6;
+
+ this.nodes = [];
+
+ const positions = [
+
+ {x: 100, y: 100},
+
+ {x: 300, y: 80},
+
+ {x: 450, y: 150},
+
+ {x: 120, y: 280},
+
+ {x: 320, y: 300},
+
+ {x: 480, y: 280}
+
+ ];
+
+ for (let i = 0; i < nodeCount; i++) {
+
+ this.nodes.push({
+
+ id: i,
+
+ x: positions[i].x,
+
+ y: positions[i].y
+
+ });
+
+ }
+
+ // 邻接？
+
+ this.adjList = [
+
+ [[1, 4], [3, 2], [4, 8]], // 0
+
+ [[0, 4], [2, 3], [4, 6]], // 1
+
+ [[1, 3], [4, 5], [5, 7]], // 2
+
+ [[0, 2], [4, 9], [5, 10]], // 3
+
+ [[0, 8], [1, 6], [2, 5], [3, 9], [5, 1]], // 4
+
+ [[2, 7], [3, 10], [4, 1]] // 5
+
+ ];
+
+ this.edges = [];
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let [j, w] of this.adjList[i]) {
+
+ if (i < j) {
+
+ this.edges.push({ from: i, to: j, weight: w });
+
+ }
+
+ }
+
+ }
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const start = parseInt(document.getElementById('startNode').value) || 0;
+
+ const n = this.nodes.length;
+
+ const visited = new Array(n).fill(false);
+
+ const mstEdges = [];
+
+ let totalWeight = 0;
+
+ // 优先列: (重, 标节点, 源节？
+
+ const pq = [];
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [],
+
+ pq: [],
+
+ current: null,
+
+ totalWeight: 0,
+
+ description: `从顶？{start}开建生成树`
+
+ });
+
+ // 
+
+ visited[start] = true;
+
+ for (let [v, w] of this.adjList[start]) {
+
+ pq.push({w, v, u: start});
+
+ }
+
+ pq.sort((a, b) => a.w - b.w);
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [],
+
+ pq: [...pq],
+
+ current: start,
+
+ totalWeight: 0,
+
+ description: `将顶？{start}加输入MST，添加其邻接边到候选列`
+
+ });
+
+ while (pq.length > 0 && mstEdges.length < n - 1) {
+
+ const {w, v, u} = pq.shift();
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [...mstEdges],
+
+ pq: [...pq],
+
+ currentEdge: {u, v, w},
+
+ totalWeight,
+
+ description: `考虑？${u}-${v} (重${w})`
+
+ });
+
+ if (visited[v]) {
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [...mstEdges],
+
+ pq: [...pq],
+
+ currentEdge: null,
+
+ skipEdge: {u, v},
+
+ totalWeight,
+
+ description: `顶点${v}已MST中，跳过此边`
+
+ });
+
+ continue;
+
+ }
+
+ // 选这？
+
+ visited[v] = true;
+
+ mstEdges.push({u, v, w});
+
+ totalWeight += w;
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [...mstEdges],
+
+ pq: [...pq],
+
+ current: v,
+
+ totalWeight,
+
+ description: `选？${u}-${v} (重${w})，将顶点${v}加输入MST`
+
+ });
+
+ // 添加新顶点的？
+
+ for (let [nextV, nextW] of this.adjList[v]) {
+
+ if (!visited[nextV]) {
+
+ pq.push({w: nextW, v: nextV, u: v});
+
+ }
+
+ }
+
+ pq.sort((a, b) => a.w - b.w);
+
+ if (pq.length > 0 && mstEdges.length < n - 1) {
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [...mstEdges],
+
+ pq: [...pq],
+
+ current: v,
+
+ totalWeight,
+
+ description: `新候选边列，当前边重？{pq[0].w || 'N/A'}`
+
+ });
+
+ }
+
+ }
+
+ this.steps.push({
+
+ visited: [...visited],
+
+ mstEdges: [...mstEdges],
+
+ pq: [],
+
+ totalWeight,
+
+ description: `MST建完成总？${totalWeight}，包？{mstEdges.length}边`
+
+ });
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ // 绘制？
+
+ for (let edge of this.edges) {
+
+ const from = this.nodes[edge.from];
+
+ const to = this.nodes[edge.to];
+
+ let isMST = step.mstEdges.some(e => 
+
+ (e.u === edge.from && e.v === edge.to) || 
+
+ (e.u === edge.to && e.v === edge.from)
+
+ );
+
+ let isCurrent = step.currentEdge && 
+
+ ((step.currentEdge.u === edge.from && step.currentEdge.v === edge.to) ||
+
+ (step.currentEdge.u === edge.to && step.currentEdge.v === edge.from));
+
+ let isSkip = step.skipEdge &&
+
+ ((step.skipEdge.u === edge.from && step.skipEdge.v === edge.to) ||
+
+ (step.skipEdge.u === edge.to && step.skipEdge.v === edge.from));
+
+ this.ctx.lineWidth = isMST 4 : 2;
+
+ this.ctx.strokeStyle = isMST '#22c55e' : 
+
+ isCurrent '#ef4444' : 
+
+ isSkip '#6b7280' : '#6b7280';
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(from.x, from.y);
+
+ this.ctx.lineTo(to.x, to.y);
+
+ this.ctx.stroke();
+
+ // 重标签
+
+ const midX = (from.x + to.x) / 2;
+
+ const midY = (from.y + to.y) / 2;
+
+ this.ctx.fillStyle = '#1f2937';
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(midX, midY, 14, 0, 2 * Math.PI);
+
+ this.ctx.fill();
+
+ this.ctx.fillStyle = isMST '#22c55e' : '#fff';
+
+ this.ctx.font = 'bold 12px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(edge.weight.toString(), midX, midY);
+
+ }
+
+ // 绘制节点
+
+ for (let node of this.nodes) {
+
+ let color = step.visited[node.id] '#22c55e' : '#3b82f6';
+
+ if (step.current === node.id) color = '#ef4444';
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(node.x, node.y, 25, 0, 2 * Math.PI);
+
+ this.ctx.fillStyle = color;
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 3;
+
+ this.ctx.stroke();
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = 'bold 16px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(node.id.toString(), node.x, node.y);
+
+ }
+
+ // 新信
+
+ document.getElementById('vertexCount').textContent = 
+
+ step.visited.filter(v => v).length;
+
+ document.getElementById('edgeCount').textContent = step.mstEdges.length;
+
+ document.getElementById('totalWeight').textContent = step.totalWeight;
+
+ // 新切分述
+
+ if (step.mstEdges.length > 0 && step.mstEdges.length < this.nodes.length - 1) {
+
+ const inMST = step.visited.map((v, i) => v i : -1).filter(i => i !== -1);
+
+ const notInMST = step.visited.map((v, i) => !v i : -1).filter(i => i !== -1);
+
+ document.getElementById('cutDescription').textContent = 
+
+ `已选？ {${inMST.join(',')}}，选？ {${notInMST.join(',')}} | 选横切边中重的边`;
+
+ } else if (step.mstEdges.length === this.nodes.length - 1) {
+
+ document.getElementById('cutDescription').textContent = 'MST建完成所顶点已通？;
+
+ }
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('btnGenerate').addEventListener('click', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('btnRandom').addEventListener('click', () => {
+
+ this.randomize();
+
+ });
+
+ document.getElementById('startNode').addEventListener('change', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - (parseInt(e.target.value) * 100);
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ window.addEventListener('resize', () => {
+
+ this.initCanvas();
+
+ this.render();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ randomize() {
+
+ // 调整边？
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let j = 0; j < this.adjList[i].length; j++) {
+
+ this.adjList[i][j][1] = Math.floor(Math.random() * 15) + 1;
+
+ }
+
+ }
+
+ this.edges = [];
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let [j, w] of this.adjList[i]) {
+
+ if (i < j) {
+
+ this.edges.push({ from: i, to: j, weight: w });
+
+ }
+
+ }
+
+ }
+
+ this.generateSteps();
+
+ this.reset();
+
+ }
+
+ }
+
+ const visualizer = new PrimVisualizer();
+ </script>
+</body>
+</html>
+

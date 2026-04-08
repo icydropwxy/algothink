@@ -1,0 +1,524 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哈夫曼编码 - 最优前缀码 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.huffman-container { background: var(--gray-900); border-radius: 12px; padding: 30px; min-height: 450px; }
+.freq-input-panel { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+.freq-title { color: var(--gray-400); font-size: 14px; margin-bottom: 16px; }
+.freq-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.freq-item { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px; }
+.freq-char { width: 36px; height: 36px; background: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: white; }
+.freq-value { font-size: 14px; color: var(--gray-300); min-width: 30px; text-align: center; }
+.tree-container { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; min-height: 350px; margin: 20px 0; overflow-x: auto; position: relative; }
+.tree-svg { width: 100%; height: 350px; }
+.node-circle { fill: #3b82f6; stroke: #1f2937; stroke-width: 2; }
+.node-circle.leaf { fill: #22c55e; }
+.node-circle.merging { fill: #f59e0b; animation: pulse 1s infinite; }
+.node-text { fill: white; font-size: 12px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+.edge-line { stroke: #6b7280; stroke-width: 2; }
+.edge-label { fill: #f59e0b; font-size: 11px; font-weight: bold; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.merge-info { background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; margin-top: 16px; text-align: center; }
+.merge-text { font-size: 14px; color: #d1d5db; }
+.code-table { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-top: 24px; }
+.code-table-title { color: var(--gray-400); font-size: 14px; margin-bottom: 16px; }
+.code-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+.code-item { background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; text-align: center; transition: all 0.3s; }
+.code-item.highlight { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; }
+.code-char { font-size: 20px; font-weight: bold; color: white; margin-bottom: 4px; }
+.code-binary { font-family: monospace; font-size: 14px; color: #22c55e; letter-spacing: 2px; }
+.stats-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.stat-box { background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; text-align: center; }
+.stat-value { font-size: 24px; font-weight: bold; color: #22c55e; }
+.stat-label { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-color { width: 20px; height: 20px; border-radius: 4px; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+.input-text { width: 100%; padding: 12px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="paradigm.html">设计范式</a><span>/</span>
+<a href="paradigm.html#greedy">贪心算法</a><span>/</span>
+<span>哈夫曼编码</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item active">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">哈夫曼编码 (Huffman Coding)</h1>
+<p class="algo-subtitle">构建最优前缀编码树，广泛应用于数据压缩</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n log n)</span>
+<span class="badge badge-space">空间: O(n)</span>
+</div>
+</div>
+<p class="algo-description">
+哈夫曼编码是一种贪心算法，用于构建最优前缀编码树。通过给出现频率高的字符分配较短的编码，
+给出现频率低的字符分配较长的编码，从而实现数据压缩。编码满足前缀性质，即任何字符的编码都不是其他字符编码的前缀。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">哈夫曼树构建过程</h2>
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background: #22c55e;"></div><span>叶子节点</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>合并节点</span></div>
+<div class="legend-item"><div class="legend-color" style="background: #3b82f6;"></div><span>当前操作</span></div>
+</div>
+</div>
+
+<div class="huffman-container">
+<div class="freq-input-panel">
+<div class="freq-title">字符频率</div>
+<div class="freq-grid" id="freqGrid"></div>
+</div>
+
+<div class="tree-container" id="treeContainer">
+<svg class="tree-svg" id="treeSvg" viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
+</svg>
+</div>
+
+<div class="merge-info" id="mergeInfo">
+<div class="merge-text">点击"播放"开始构建哈夫曼树</div>
+</div>
+
+<div class="code-table">
+<div class="code-table-title">哈夫曼编码表</div>
+<div class="code-list" id="codeList"></div>
+</div>
+
+<div class="stats-panel">
+<div class="stat-box">
+<div class="stat-value" id="totalBits">0</div>
+<div class="stat-label">编码总位数</div>
+</div>
+<div class="stat-box">
+<div class="stat-value" id="avgLength">0</div>
+<div class="stat-label">平均编码长度</div>
+</div>
+<div class="stat-box">
+<div class="stat-value" id="compressionRatio">0%</div>
+<div class="stat-label">压缩率</div>
+</div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"开始构建哈夫曼树</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<label class="input-label">输入文本（用于统计字符频率）</label>
+<input type="text" class="input-text" id="inputText" value="hello world" maxlength="50">
+<button class="btn btn-primary" id="btnGenerate" style="margin-top: 8px;">生成哈夫曼树</button>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+import heapq
+
+def huffman_coding(freq):
+    heap = [[weight, [char, ""]] for char, weight in freq.items()]
+    heapq.heapify(heap)
+    
+    while len(heap) > 1:
+        lo = heapq.heappop(heap)
+        hi = heapq.heappop(heap)
+        for pair in lo[1:]: pair[1] = '0' + pair[1]
+        for pair in hi[1:]: pair[1] = '1' + pair[1]
+        heapq.heappush(heap, [lo[0] + hi[0]] + lo[1:] + hi[1:])
+    
+    return sorted(heap[0][1:], key=lambda p: (len(p[-1]), p))
+</pre>
+</div>
+</main>
+</div>
+
+<script>
+class HuffmanVisualizer {
+    constructor() {
+        this.text = 'hello world';
+        this.freq = {};
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 800;
+        this.timer = null;
+        this.codes = {};
+        this.svg = document.getElementById('treeSvg');
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.freqGrid = document.getElementById('freqGrid');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+        this.inputText = document.getElementById('inputText');
+        this.mergeInfo = document.getElementById('mergeInfo');
+        this.codeList = document.getElementById('codeList');
+        this.totalBits = document.getElementById('totalBits');
+        this.avgLength = document.getElementById('avgLength');
+        this.compressionRatio = document.getElementById('compressionRatio');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        document.getElementById('btnGenerate').addEventListener('click', () => this.generate());
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) { this.stop(); this.play(); }
+        });
+    }
+
+    initialize() {
+        this.calculateFreq();
+        this.generateSteps();
+        this.renderFreq();
+        this.renderCodes();
+        this.render();
+    }
+
+    calculateFreq() {
+        this.freq = {};
+        for (let char of this.text) {
+            if (char !== ' ') this.freq[char] = (this.freq[char] || 0) + 1;
+        }
+    }
+
+    generate() {
+        this.text = this.inputText.value || 'hello';
+        this.stop();
+        this.currentStep = 0;
+        this.codes = {};
+        this.calculateFreq();
+        this.generateSteps();
+        this.renderFreq();
+        this.renderCodes();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        let nodes = Object.entries(this.freq).map(([char, weight], idx) => ({
+            char, weight, id: `leaf_${char}_${idx}`, isLeaf: true
+        }));
+        
+        this.steps.push({
+            nodes: JSON.parse(JSON.stringify(nodes)),
+            action: 'init',
+            description: '初始化：为每个字符创建叶子节点'
+        });
+        
+        let mergeCount = 0;
+        while (nodes.length > 1) {
+            nodes.sort((a, b) => a.weight - b.weight);
+            
+            const left = nodes[0];
+            const right = nodes[1];
+            
+            this.steps.push({
+                nodes: JSON.parse(JSON.stringify(nodes)),
+                action: 'select',
+                leftId: left.id,
+                rightId: right.id,
+                description: `选择频率最小的：'${left.char || '节点'}'(${left.weight}) 和 '${right.char || '节点'}'(${right.weight})`
+            });
+            
+            const parent = {
+                weight: left.weight + right.weight,
+                left, right,
+                id: `node_${mergeCount++}`,
+                char: (left.char || '') + (right.char || ''),
+                isLeaf: false
+            };
+            
+            nodes = nodes.slice(2);
+            nodes.push(parent);
+            
+            this.steps.push({
+                nodes: JSON.parse(JSON.stringify(nodes)),
+                action: 'merge',
+                mergedNode: JSON.parse(JSON.stringify(parent)),
+                description: `合并为新节点，权重=${parent.weight}`
+            });
+        }
+        
+        if (nodes.length === 1) {
+            this.root = nodes[0];
+            this.generateCodes(this.root, '');
+            this.steps.push({
+                nodes: [this.root],
+                action: 'complete',
+                description: '哈夫曼树构建完成！'
+            });
+        }
+    }
+
+    generateCodes(node, code) {
+        if (!node) return;
+        if (node.isLeaf) {
+            this.codes[node.char] = code || '0';
+            node.code = code || '0';
+            return;
+        }
+        if (node.left) this.generateCodes(node.left, code + '0');
+        if (node.right) this.generateCodes(node.right, code + '1');
+    }
+
+    renderFreq() {
+        this.freqGrid.innerHTML = '';
+        Object.entries(this.freq).forEach(([char, count]) => {
+            const item = document.createElement('div');
+            item.className = 'freq-item';
+            item.innerHTML = `<div class="freq-char">${char}</div><div class="freq-value">${count}</div>`;
+            this.freqGrid.appendChild(item);
+        });
+    }
+
+    renderCodes() {
+        this.codeList.innerHTML = '';
+        let totalBits = 0, totalChars = 0;
+        
+        Object.entries(this.codes).forEach(([char, code]) => {
+            const count = this.freq[char];
+            totalBits += count * code.length;
+            totalChars += count;
+            
+            const item = document.createElement('div');
+            item.className = 'code-item';
+            item.id = `code-${char}`;
+            item.innerHTML = `<div class="code-char">${char}</div><div class="code-binary">${code}</div>`;
+            this.codeList.appendChild(item);
+        });
+        
+        const avgLen = totalChars > 0 ? (totalBits / totalChars).toFixed(2) : 0;
+        const originalBits = totalChars * 8;
+        const ratio = originalBits > 0 ? ((1 - totalBits / originalBits) * 100).toFixed(1) : 0;
+        
+        this.totalBits.textContent = totalBits;
+        this.avgLength.textContent = avgLen;
+        this.compressionRatio.textContent = ratio + '%';
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        if (this.stepInfo) this.stepInfo.textContent = step.description;
+        if (this.stepCounter) this.stepCounter.textContent = `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+        if (this.mergeInfo) this.mergeInfo.querySelector('.merge-text').textContent = step.description;
+        
+        // 渲染树
+        this.svg.innerHTML = '';
+        if (step.nodes && step.nodes.length > 0) {
+            this.drawTree(step.nodes[step.nodes.length - 1], 400, 40, 180, step);
+        }
+        
+        // 高亮当前编码
+        document.querySelectorAll('.code-item').forEach(item => item.classList.remove('highlight'));
+    }
+
+    drawTree(node, x, y, offset, step) {
+        if (!node) return;
+        
+        const radius = 22;
+        const isMerging = (step.action === 'select' || step.action === 'merge') && 
+                         (node.id === step.leftId || node.id === step.rightId || 
+                          (step.mergedNode && node.id === step.mergedNode.id));
+        
+        // 绘制子节点连线
+        if (node.left) {
+            this.drawLine(x, y + radius, x - offset, y + 60 - radius, '0');
+            this.drawTree(node.left, x - offset, y + 60, offset / 2, step);
+        }
+        if (node.right) {
+            this.drawLine(x, y + radius, x + offset, y + 60 - radius, '1');
+            this.drawTree(node.right, x + offset, y + 60, offset / 2, step);
+        }
+        
+        // 绘制节点
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', radius);
+        circle.setAttribute('class', `node-circle ${node.isLeaf ? 'leaf' : ''} ${isMerging ? 'merging' : ''}`);
+        this.svg.appendChild(circle);
+        
+        // 节点文字
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', x);
+        text.setAttribute('y', y - 3);
+        text.setAttribute('class', 'node-text');
+        text.textContent = node.isLeaf ? node.char : (node.weight > 99 ? '...' : node.weight);
+        this.svg.appendChild(text);
+        
+        // 权重文字
+        if (!node.isLeaf || node.weight > 1) {
+            const weightText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            weightText.setAttribute('x', x);
+            weightText.setAttribute('y', y + 10);
+            weightText.setAttribute('class', 'node-text');
+            weightText.setAttribute('font-size', '10');
+            weightText.textContent = node.weight;
+            this.svg.appendChild(weightText);
+        }
+    }
+
+    drawLine(x1, y1, x2, y2, label) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('class', 'edge-line');
+        this.svg.appendChild(line);
+        
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', (x1 + x2) / 2);
+        text.setAttribute('y', (y1 + y2) / 2 - 5);
+        text.setAttribute('class', 'edge-label');
+        text.textContent = label;
+        this.svg.appendChild(text);
+    }
+
+    togglePlay() {
+        if (this.isPlaying) this.stop();
+        else this.play();
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        if (this.currentStep >= this.steps.length - 1) this.currentStep = 0;
+        
+        this.timer = setInterval(() => {
+            if (this.currentStep < this.steps.length - 1) {
+                this.currentStep++;
+                this.render();
+            } else {
+                this.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new HuffmanVisualizer();
+</script>
+</body>
+</html>

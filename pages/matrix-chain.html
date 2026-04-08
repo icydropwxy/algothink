@@ -1,0 +1,596 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>矩阵链乘法 - 动态规划 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.matrix-container { background: var(--gray-900); border-radius: 12px; padding: 24px; min-height: 500px; }
+.matrix-input { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; padding: 16px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 20px; }
+.matrix-item { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 12px 20px; border-radius: 8px; font-weight: 600; }
+.matrix-arrow { color: var(--gray-500); font-size: 20px; }
+.dimensions-display { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.dim-box { background: rgba(245, 158, 11, 0.2); border: 2px solid #f59e0b; color: #fbbf24; padding: 12px 16px; border-radius: 8px; font-weight: bold; font-size: 16px; }
+.dp-table-container { overflow-x: auto; margin: 20px 0; }
+.dp-table { border-collapse: collapse; margin: 0 auto; }
+.dp-table th, .dp-table td { width: 60px; height: 50px; border: 1px solid #374151; text-align: center; font-size: 14px; }
+.dp-table th { background: #374151; color: white; font-weight: bold; }
+.dp-table td { background: #1f2937; color: #d1d5db; transition: all 0.3s; }
+.dp-table td.computed { background: #22c55e; color: white; }
+.dp-table td.current { background: #3b82f6; color: white; animation: pulse 0.5s; }
+.dp-table td.diagonal { background: #6b7280; color: white; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.legend { display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; margin-bottom: 16px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-box { width: 20px; height: 20px; border-radius: 4px; }
+.legend-box.computed { background: #22c55e; }
+.legend-box.current { background: #3b82f6; }
+.legend-box.diagonal { background: #6b7280; }
+.calculation-detail { background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; margin-top: 20px; }
+.calc-formula { font-family: monospace; color: #60a5fa; font-size: 16px; margin-bottom: 12px; }
+.k-values { display: flex; gap: 12px; flex-wrap: wrap; }
+.k-value { background: rgba(59, 130, 246, 0.2); padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+.parenthesis-display { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center; }
+.parenthesis-result { font-size: 20px; color: #22c55e; font-weight: bold; }
+.controls { display: flex; gap: 16px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.control-group { display: flex; gap: 8px; }
+.control-btn { padding: 10px 16px; background: var(--gray-100); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.control-btn:hover { background: var(--gray-200); }
+.control-btn.primary { background: #3b82f6; color: white; }
+.control-btn.primary:hover { background: #2563eb; }
+.speed-control { display: flex; align-items: center; gap: 8px; }
+.speed-slider { width: 100px; }
+.step-counter { margin-left: auto; font-size: 14px; color: var(--gray-600); }
+.input-section { margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="../index.html#algorithms" class="active">经经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="paradigm.html">设计范式</a><span>/</span>
+<a href="paradigm.html#dp">动态规划</a><span>/</span>
+<span>矩阵链乘法</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item active">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">矩阵链乘法 (Matrix Chain Multiplication)</h1>
+<p class="algo-subtitle">优化计算顺序 - 经典动态规划优化问题</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n³)</span>
+<span class="badge badge-space">空间: O(n²)</span>
+</div>
+</div>
+<p class="algo-description">
+矩阵链乘法问题是：给定n个矩阵的链(A₁,A₂,...,Aₙ)，矩阵Aᵢ的维度为pᵢ₋₁×pᵢ，
+求完全括号化方案，使得计算矩阵乘积A₁A₂...Aₙ所需的标量乘法次数最少。
+矩阵乘法满足结合律，不同的计算顺序计算代价差异巨大，例如矩阵维度[10,100,5,50]时，
+(A₁A₂)A₃需要7500次乘法，而A₁(A₂A₃)需要25000次乘法。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">优化方案可视化</h2>
+</div>
+
+<div class="input-section">
+<div class="input-row">
+<label>矩阵链维度（如 10,30,5,60 表示3个矩阵：10×30, 30×5, 5×60）</label>
+<input type="text" class="text-input" id="dimensionsInput" value="10,30,5,60" placeholder="例如: 10,30,5,60">
+<button class="btn btn-primary" id="btnStart" style="margin-top: 8px;">开始计算</button>
+</div>
+</div>
+
+<div class="matrix-container">
+<div class="matrix-input" id="matrixChainDisplay"></div>
+<div class="dimensions-display" id="dimensionsDisplay"></div>
+
+<div class="legend">
+<div class="legend-item">
+<div class="legend-box computed"></div>
+<span>已计算</span>
+</div>
+<div class="legend-item">
+<div class="legend-box current"></div>
+<span>当前计算</span>
+</div>
+<div class="legend-item">
+<div class="legend-box diagonal"></div>
+<span>无需计算(对角线)</span>
+</div>
+</div>
+
+<div class="dp-table-container">
+<table class="dp-table" id="dpTable"></table>
+</div>
+
+<div class="calculation-detail" id="calcDetail" style="display: none;">
+<h4 style="color: #60a5fa; margin-bottom: 12px;">当前计算详情</h4>
+<div class="calc-formula" id="calcFormula"></div>
+<div class="k-values" id="kValues"></div>
+</div>
+
+<div class="parenthesis-display" id="resultDisplay" style="display: none;">
+<div style="color: #9ca3af; font-size: 14px; margin-bottom: 8px;">最优加括号方案</div>
+<div class="parenthesis-result" id="parenthesisResult"></div>
+<div style="color: #4ade80; font-size: 20px; margin-top: 12px;">
+最少乘法次数: <span id="minCost"></span>
+</div>
+</div>
+</div>
+
+<div class="step-info" id="stepInfo">输入矩阵链维度（如10,30,5,60表示3个矩阵：10×30, 30×5, 5×60）</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def matrix_chain_order(p):
+    n = len(p) - 1  # 矩阵个数
+    m = [[0] * (n + 1) for _ in range(n + 1)]
+    s = [[0] * (n + 1) for _ in range(n + 1)]
+    
+    for chain_len in range(2, n + 1):
+        for i in range(1, n - chain_len + 2):
+            j = i + chain_len - 1
+            m[i][j] = float('inf')
+            for k in range(i, j):
+                cost = m[i][k] + m[k+1][j] + p[i-1]*p[k]*p[j]
+                if cost < m[i][j]:
+                    m[i][j] = cost
+                    s[i][j] = k
+    
+    return m, s
+</pre>
+</div>
+
+<div class="card">
+<h2 class="card-title">动态规划思路</h2>
+<div class="explanation-content">
+<h3>状态定义</h3>
+<p>
+设m[i][j]为计算矩阵链Aᵢ...Aⱼ所需的最少乘法次数<br>
+设s[i][j]为计算m[i][j]时的最优分割点k
+</p>
+<h3>递推关系</h3>
+<div style="background: var(--gray-100); padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace;">
+m[i][j] = min{m[i][k] + m[k+1][j] + pᵢ₋₁×pₖ×pⱼ}，其中 i ≤ k < j<br><br>
+当 i = j 时，m[i][i] = 0（单个矩阵无需乘法）
+</div>
+<h3>算法步骤</h3>
+<ol class="step-list">
+<li>按链长度从小到大计算（从2个矩阵到n个矩阵）</li>
+<li>对于每个起始位置i，计算结束位置j = i + chain_len - 1</li>
+<li>枚举所有可能的分割点k，计算代价并取最小值</li>
+<li>记录最优分割点s[i][j]</li>
+<li>通过s表重构最优括号化方案</li>
+</ol>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def matrix_chain_order(p):
+    n = len(p) - 1
+    m = [[0] * (n + 1) for _ in range(n + 1)]
+    s = [[0] * (n + 1) for _ in range(n + 1)]
+    
+    for chain_len in range(2, n + 1):
+        for i in range(1, n - chain_len + 2):
+            j = i + chain_len - 1
+            m[i][j] = float('inf')
+            for k in range(i, j):
+                cost = m[i][k] + m[k+1][j] + p[i-1]*p[k]*p[j]
+                if cost < m[i][j]:
+                    m[i][j] = cost
+                    s[i][j] = k
+    
+    return m, s`;
+        } else {
+            block.textContent = `function matrixChainOrder(p) {
+    const n = p.length - 1;
+    const m = Array(n + 1).fill(null).map(() => Array(n + 1).fill(0));
+    const s = Array(n + 1).fill(null).map(() => Array(n + 1).fill(0));
+    
+    for (let chainLen = 2; chainLen <= n; chainLen++) {
+        for (let i = 1; i <= n - chainLen + 1; i++) {
+            const j = i + chainLen - 1;
+            m[i][j] = Infinity;
+            for (let k = i; k < j; k++) {
+                const cost = m[i][k] + m[k+1][j] + p[i-1]*p[k]*p[j];
+                if (cost < m[i][j]) {
+                    m[i][j] = cost;
+                    s[i][j] = k;
+                }
+            }
+        }
+    }
+    return { m, s };
+}`;
+        }
+    });
+});
+
+class MatrixChainVisualizer {
+    constructor() {
+        this.dimensions = [10, 30, 5, 60];
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 600;
+        this.timer = null;
+        this.m = [];
+        this.s = [];
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.matrixChainDisplay = document.getElementById('matrixChainDisplay');
+        this.dimensionsDisplay = document.getElementById('dimensionsDisplay');
+        this.dpTable = document.getElementById('dpTable');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+        this.calcDetail = document.getElementById('calcDetail');
+        this.calcFormula = document.getElementById('calcFormula');
+        this.kValues = document.getElementById('kValues');
+        this.resultDisplay = document.getElementById('resultDisplay');
+        this.parenthesisResult = document.getElementById('parenthesisResult');
+        this.minCost = document.getElementById('minCost');
+        this.dimensionsInput = document.getElementById('dimensionsInput');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        document.getElementById('btnStart').addEventListener('click', () => this.generate());
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) {
+                this.stop();
+                this.play();
+            }
+        });
+    }
+
+    initialize() {
+        this.renderMatrixChain();
+        this.generateSteps();
+        this.render();
+    }
+
+    generate() {
+        const input = this.dimensionsInput.value;
+        const dims = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x) && x > 0);
+        
+        if (dims.length < 2) {
+            alert('请输入至少2个维度');
+            return;
+        }
+        if (dims.length > 10) {
+            alert('最多支持9个矩阵（10个维度）');
+            return;
+        }
+        
+        this.dimensions = dims;
+        this.stop();
+        this.currentStep = 0;
+        this.renderMatrixChain();
+        this.generateSteps();
+        this.render();
+    }
+
+    renderMatrixChain() {
+        // 渲染矩阵链
+        this.matrixChainDisplay.innerHTML = '';
+        this.dimensionsDisplay.innerHTML = '';
+        
+        const n = this.dimensions.length - 1;
+        
+        for (let i = 0; i < n; i++) {
+            const matrixItem = document.createElement('div');
+            matrixItem.className = 'matrix-item';
+            matrixItem.textContent = `A${i+1}`;
+            this.matrixChainDisplay.appendChild(matrixItem);
+            
+            if (i < n - 1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'matrix-arrow';
+                arrow.textContent = '×';
+                this.matrixChainDisplay.appendChild(arrow);
+            }
+        }
+        
+        // 渲染维度
+        this.dimensions.forEach((dim, i) => {
+            const dimBox = document.createElement('div');
+            dimBox.className = 'dim-box';
+            dimBox.textContent = dim;
+            this.dimensionsDisplay.appendChild(dimBox);
+            
+            if (i < this.dimensions.length - 1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'matrix-arrow';
+                arrow.textContent = '→';
+                this.dimensionsDisplay.appendChild(arrow);
+            }
+        });
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const n = this.dimensions.length - 1;
+        const p = this.dimensions;
+        
+        this.m = Array(n + 1).fill(null).map(() => Array(n + 1).fill(0));
+        this.s = Array(n + 1).fill(null).map(() => Array(n + 1).fill(0));
+        
+        this.steps.push({
+            m: this.m.map(row => [...row]),
+            s: this.s.map(row => [...row]),
+            action: 'init',
+            description: '初始化DP表，对角线m[i][i] = 0'
+        });
+        
+        for (let chainLen = 2; chainLen <= n; chainLen++) {
+            for (let i = 1; i <= n - chainLen + 1; i++) {
+                const j = i + chainLen - 1;
+                this.m[i][j] = Infinity;
+                
+                const kValues = [];
+                
+                for (let k = i; k < j; k++) {
+                    const cost = this.m[i][k] + this.m[k+1][j] + p[i-1] * p[k] * p[j];
+                    kValues.push({ k, cost });
+                    
+                    if (cost < this.m[i][j]) {
+                        this.m[i][j] = cost;
+                        this.s[i][j] = k;
+                    }
+                }
+                
+                this.steps.push({
+                    m: this.m.map(row => [...row]),
+                    s: this.s.map(row => [...row]),
+                    action: 'compute',
+                    i, j,
+                    kValues,
+                    bestK: this.s[i][j],
+                    description: `计算m[${i}][${j}]，链长度=${chainLen}，最优分割点k=${this.s[i][j]}，代价=${this.m[i][j]}`
+                });
+            }
+        }
+        
+        this.steps.push({
+            m: this.m.map(row => [...row]),
+            s: this.s.map(row => [...row]),
+            action: 'complete',
+            description: `计算完成！最少乘法次数=${this.m[1][n]}`
+        });
+    }
+
+    getOptimalParens(i, j) {
+        if (i === j) return `A${i}`;
+        const k = this.s[i][j];
+        const left = this.getOptimalParens(i, k);
+        const right = this.getOptimalParens(k + 1, j);
+        return `(${left} × ${right})`;
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        const n = this.dimensions.length - 1;
+        
+        // 渲染DP表
+        this.dpTable.innerHTML = '';
+        
+        // 表头
+        const headerRow = document.createElement('tr');
+        headerRow.appendChild(document.createElement('th'));
+        for (let j = 1; j <= n; j++) {
+            const th = document.createElement('th');
+            th.textContent = j;
+            headerRow.appendChild(th);
+        }
+        this.dpTable.appendChild(headerRow);
+        
+        // 数据行
+        for (let i = 1; i <= n; i++) {
+            const row = document.createElement('tr');
+            const th = document.createElement('th');
+            th.textContent = i;
+            row.appendChild(th);
+            
+            for (let j = 1; j <= n; j++) {
+                const td = document.createElement('td');
+                td.textContent = step.m[i][j] || '';
+                
+                if (i === j) {
+                    td.classList.add('diagonal');
+                } else if (step.action === 'compute' && step.i === i && step.j === j) {
+                    td.classList.add('current');
+                } else if (step.m[i][j] > 0) {
+                    td.classList.add('computed');
+                }
+                
+                row.appendChild(td);
+            }
+            this.dpTable.appendChild(row);
+        }
+        
+        // 显示计算详情
+        if (step.action === 'compute') {
+            this.calcDetail.style.display = 'block';
+            const p = this.dimensions;
+            this.calcFormula.textContent = `m[${step.i}][${step.j}] = min{m[${step.i}][k] + m[k+1][${step.j}] + p${step.i-1}×p_k×p${step.j}}`;
+            
+            this.kValues.innerHTML = '';
+            step.kValues.forEach(({ k, cost }) => {
+                const kDiv = document.createElement('div');
+                kDiv.className = 'k-value';
+                kDiv.style.background = k === step.bestK ? 'rgba(34, 197, 94, 0.3)' : 'rgba(59, 130, 246, 0.2)';
+                kDiv.textContent = `k=${k}: ${cost} ${k === step.bestK ? '(最优)' : ''}`;
+                this.kValues.appendChild(kDiv);
+            });
+        } else {
+            this.calcDetail.style.display = 'none';
+        }
+        
+        // 显示结果
+        if (step.action === 'complete') {
+            this.resultDisplay.style.display = 'block';
+            this.parenthesisResult.textContent = this.getOptimalParens(1, n);
+            this.minCost.textContent = this.m[1][n];
+        } else {
+            this.resultDisplay.style.display = 'none';
+        }
+        
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description;
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new MatrixChainVisualizer();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设计范式 - 算法设计方法 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.paradigm-section { margin-bottom: 48px; }
+.paradigm-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--gray-200); }
+.paradigm-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.paradigm-icon.divide { background: #dbeafe; }
+.paradigm-icon.dp { background: #f3e8ff; }
+.paradigm-icon.greedy { background: #dcfce7; }
+.paradigm-icon.backtrack { background: #fee2e2; }
+.paradigm-title { font-size: 24px; font-weight: bold; color: var(--gray-900); }
+.paradigm-desc { color: var(--gray-600); margin-top: 4px; }
+.algorithm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.algorithm-item { background: var(--gray-50); border-radius: 12px; padding: 20px; border: 1px solid var(--gray-200); transition: all 0.2s; text-decoration: none; color: inherit; }
+.algorithm-item:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1); transform: translateY(-2px); }
+.algorithm-name { font-weight: 600; color: var(--gray-900); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.complexity-badge { font-size: 12px; padding: 4px 8px; border-radius: 4px; background: var(--gray-200); color: var(--gray-700); font-family: monospace; }
+.algorithm-desc { font-size: 14px; color: var(--gray-600); line-height: 1.5; }
+.algorithm-tags { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+.tag-available { background: #dcfce7; color: #166534; }
+.tag-coming { background: var(--gray-200); color: var(--gray-500); }
+.category-nav { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+.category-nav-item { padding: 10px 20px; border-radius: 8px; background: white; color: var(--gray-700); text-decoration: none; font-weight: 500; border: 1px solid var(--gray-200); transition: all 0.2s; }
+.category-nav-item:hover, .category-nav-item.active { background: var(--primary); color: white; border-color: var(--primary); }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">首页</a></li>
+<li><a href="algorithm-map.html">算法全景图</a></li>
+<li><a href="applications.html">应用领域</a></li>
+<li><a href="../index.html#algorithms" class="active">经典算法</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../index.html#algorithms">经典算法讲解</a><span>/</span>
+<span>设计范式</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法分类</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">设计范式</div>
+<a href="paradigm.html" class="algo-item active">设计范式概览</a>
+<a href="#divide" class="algo-item">递归与分治</a>
+<a href="#dp" class="algo-item">动态规划</a>
+<a href="#greedy" class="algo-item">贪心算法</a>
+<a href="#backtrack" class="algo-item">回溯与分支限界</a>
+</li>
+<li class="algo-category">
+<div class="category-name">数据结构驱动</div>
+<a href="structure.html" class="algo-item">数据结构概览</a>
+</li>
+<li class="algo-category">
+<div class="category-name">问题领域</div>
+<a href="domain.html" class="algo-item">问题领域概览</a>
+</li>
+<li class="algo-category">
+<div class="category-name">高级体系</div>
+<a href="advanced.html" class="algo-item">高级体系概览</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">算法设计范式</h1>
+<p class="algo-subtitle">解决计算问题的通用策略与方法论</p>
+</div>
+</div>
+<p class="algo-description">
+算法设计范式是解决问题的高层次策略，它定义了如何组织和构建算法以高效解决特定类别的问题。
+掌握这些范式是成为优秀算法工程师的关键，它们为解决复杂问题提供了系统化的思考框架。
+</p>
+<div class="category-nav">
+<a href="#divide" class="category-nav-item">递归与分治</a>
+<a href="#dp" class="category-nav-item">动态规划</a>
+<a href="#greedy" class="category-nav-item">贪心算法</a>
+<a href="#backtrack" class="category-nav-item">回溯与分支限界</a>
+</div>
+</div>
+
+<!-- 递归与分治 -->
+<div class="paradigm-section" id="divide">
+<div class="paradigm-header">
+<div class="paradigm-icon divide">🔄</div>
+<div>
+<div class="paradigm-title">递归与分治</div>
+<div class="paradigm-desc">将问题分解为相似的子问题，递归求解后合并结果</div>
+</div>
+</div>
+<div class="algorithm-list">
+<a href="quick-sort.html" class="algorithm-item">
+<div class="algorithm-name">快速排序<span class="complexity-badge">O(n log n)</span></div>
+<div class="algorithm-desc">通过基准元素将数组分区，递归排序子数组</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="merge-sort.html" class="algorithm-item">
+<div class="algorithm-name">归并排序<span class="complexity-badge">Θ(n log n)</span></div>
+<div class="algorithm-desc">将数组二分递归排序，然后合并有序子数组</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="binary-search.html" class="algorithm-item">
+<div class="algorithm-name">二分查找<span class="complexity-badge">O(log n)</span></div>
+<div class="algorithm-desc">在有序数组中通过折半快速定位目标元素</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="hanoi.html" class="algorithm-item">
+<div class="algorithm-name">汉诺塔问题<span class="complexity-badge">O(2^n)</span></div>
+<div class="algorithm-desc">经典递归问题，展示递归思维的典型案例</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+</div>
+</div>
+
+<!-- 动态规划 -->
+<div class="paradigm-section" id="dp">
+<div class="paradigm-header">
+<div class="paradigm-icon dp">📊</div>
+<div>
+<div class="paradigm-title">动态规划</div>
+<div class="paradigm-desc">将复杂问题分解为重叠子问题，存储子问题解避免重复计算</div>
+</div>
+</div>
+<div class="algorithm-list">
+<a href="fibonacci.html" class="algorithm-item">
+<div class="algorithm-name">斐波那契优化<span class="complexity-badge">O(n)</span></div>
+<div class="algorithm-desc">使用记忆化或迭代方法优化斐波那契数列计算</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="knapsack.html" class="algorithm-item">
+<div class="algorithm-name">0/1背包问题<span class="complexity-badge">O(nW)</span></div>
+<div class="algorithm-desc">经典的组合优化问题，容量限制下选最优物品组合</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="lcs.html" class="algorithm-item">
+<div class="algorithm-name">最长公共子序列 LCS<span class="complexity-badge">O(mn)</span></div>
+<div class="algorithm-desc">计算两个序列的最长公共子序列长度</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="edit-distance.html" class="algorithm-item">
+<div class="algorithm-name">编辑距离<span class="complexity-badge">O(mn)</span></div>
+<div class="algorithm-desc">计算两个字符串互相转换的最少操作次数</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="matrix-chain.html" class="algorithm-item">
+<div class="algorithm-name">矩阵链乘法<span class="complexity-badge">O(n³)</span></div>
+<div class="algorithm-desc">寻找最优的矩阵相乘顺序，最小化计算代价</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+</div>
+</div>
+
+<!-- 贪心算法 -->
+<div class="paradigm-section" id="greedy">
+<div class="paradigm-header">
+<div class="paradigm-icon greedy">💎</div>
+<div>
+<div class="paradigm-title">贪心算法</div>
+<div class="paradigm-desc">每步选择局部最优解，期望得到全局最优解</div>
+</div>
+</div>
+<div class="algorithm-list">
+<a href="activity-selection.html" class="algorithm-item">
+<div class="algorithm-name">活动选择问题<span class="complexity-badge">O(n log n)</span></div>
+<div class="algorithm-desc">选择最大数量的互不重叠活动</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="huffman.html" class="algorithm-item">
+<div class="algorithm-name">哈夫曼编码<span class="complexity-badge">最优前缀码</span></div>
+<div class="algorithm-desc">构建最优前缀编码树，用于数据压缩</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="prim.html" class="algorithm-item">
+<div class="algorithm-name">Prim算法<span class="complexity-badge">O(E log V)</span></div>
+<div class="algorithm-desc">求解最小生成树的贪心算法，从顶点开始扩展</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="kruskal.html" class="algorithm-item">
+<div class="algorithm-name">Kruskal算法<span class="complexity-badge">O(E log E)</span></div>
+<div class="algorithm-desc">求解最小生成树的贪心算法，按边权排序选择</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+</div>
+</div>
+
+<!-- 回溯与分支限界 -->
+<div class="paradigm-section" id="backtrack">
+<div class="paradigm-header">
+<div class="paradigm-icon backtrack">🔍</div>
+<div>
+<div class="paradigm-title">回溯与分支限界</div>
+<div class="paradigm-desc">通过深度优先搜索探索解空间，剪枝避免无效搜索</div>
+</div>
+</div>
+<div class="algorithm-list">
+<a href="n-queens.html" class="algorithm-item">
+<div class="algorithm-name">N皇后问题<span class="complexity-badge">O(n!)</span></div>
+<div class="algorithm-desc">在n×n棋盘上放置n个皇后，使其互不攻击</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+<a href="sudoku.html" class="algorithm-item">
+<div class="algorithm-name">数独求解<span class="complexity-badge">O(9^m)</span></div>
+<div class="algorithm-desc">使用回溯法填充数独格子，寻找有效解</div>
+<div class="algorithm-tags"><span class="tag tag-available">可视化</span></div>
+</a>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

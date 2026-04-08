@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斐波那契数列 - 动态规划 | 犀燃</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+.dp-table-container { background: var(--gray-900); border-radius: 12px; padding: 30px; min-height: 300px; overflow-x: auto; }
+.dp-table { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.dp-cell { width: 70px; height: 70px; background: #1f2937; border: 2px solid #374151; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.3s; position: relative; }
+.dp-cell.active { background: #3b82f6; border-color: #60a5fa; transform: scale(1.1); }
+.dp-cell.calculated { background: #22c55e; border-color: #4ade80; }
+.dp-cell.dependency { background: #f59e0b; border-color: #fbbf24; }
+.cell-index { font-size: 11px; color: #9ca3af; position: absolute; top: 4px; left: 6px; }
+.cell-value { font-size: 20px; font-weight: bold; color: white; }
+.formula-box { background: var(--gray-900); border-radius: 12px; padding: 20px; margin-bottom: 20px; text-align: center; }
+.formula { font-size: 18px; color: #e5e7eb; font-family: 'Courier New', monospace; }
+.legend-dp { display: flex; gap: 20px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+.legend-item-dp { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend-box { width: 24px; height: 24px; border-radius: 6px; }
+.compare-section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.compare-card { background: var(--gray-50); border-radius: 12px; padding: 20px; border: 2px solid transparent; cursor: pointer; transition: all 0.3s; }
+.compare-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.compare-card.active { border-color: #3b82f6; background: #eff6ff; }
+.compare-title { font-weight: 600; margin-bottom: 8px; }
+.compare-complexity { font-size: 13px; color: var(--gray-600); }
+@media (max-width: 768px) { .compare-section { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a href="../index.html" class="logo"><span>犀燃</span></a>
+<ul class="nav-links">
+<li><a href="../index.html">学习路径</a></li>
+<li><a href="../index.html#algorithms" class="active">经经典算法讲解</a></li>
+</ul>
+</div>
+</nav>
+<div class="breadcrumb">
+<a href="../index.html">首页</a><span>/</span>
+<a href="../paradigm.html">算法设计范式</a><span>/</span>
+<a href="../paradigm.html#dp">动态规划</a><span>/</span>
+<span>斐波那契数列</span>
+</div>
+<div class="main-container">
+<aside class="sidebar">
+<div class="sidebar-title">算法目录</div>
+<ul class="algo-list">
+<li class="algo-category">
+<div class="category-name">动态规划</div>
+<a href="fibonacci.html" class="algo-item active">斐波那契数列</a>
+<a href="knapsack.html" class="algo-item">0/1背包问题</a>
+<a href="lcs.html" class="algo-item">最长公共子序列</a>
+<a href="edit-distance.html" class="algo-item">编辑距离</a>
+<a href="matrix-chain.html" class="algo-item">矩阵链乘法</a>
+</li>
+<li class="algo-category">
+<div class="category-name">贪心算法</div>
+<a href="activity-selection.html" class="algo-item">活动选择问题</a>
+<a href="huffman.html" class="algo-item">哈夫曼编码</a>
+</li>
+<li class="algo-category">
+<div class="category-name">回溯法</div>
+<a href="n-queens.html" class="algo-item">N皇后问题</a>
+<a href="sudoku.html" class="algo-item">数独求解</a>
+</li>
+</ul>
+</aside>
+<main class="content">
+<div class="card">
+<div class="algo-header">
+<div>
+<h1 class="algo-title">斐波那契数列 (Fibonacci)</h1>
+<p class="algo-subtitle">经典的动态规划入门问题，展示重叠子问题和最优子结构</p>
+</div>
+<div class="complexity-badges">
+<span class="badge badge-time">时间: O(n)</span>
+<span class="badge badge-space">空间: O(1)</span>
+</div>
+</div>
+<p class="algo-description">
+斐波那契数列是动态规划的经典入门问题。第n个斐波那契数等于前两个数之和：F(n) = F(n-1) + F(n-2)。
+通过动态规划，我们可以将时间复杂度从递归的O(2^n)优化到O(n)，并进一步通过滚动数组将空间复杂度优化到O(1)。
+</p>
+</div>
+
+<div class="card">
+<div class="card-header">
+<h2 class="card-title">动态规划填表过程</h2>
+<div class="formula-box">
+<div class="formula">F(n) = F(n-1) + F(n-2)，其中 F(0) = 0, F(1) = 1</div>
+</div>
+<div class="legend-dp">
+<div class="legend-item-dp"><div class="legend-box" style="background: #3b82f6;"></div><span>正在计算</span></div>
+<div class="legend-item-dp"><div class="legend-box" style="background: #f59e0b;"></div><span>依赖项</span></div>
+<div class="legend-item-dp"><div class="legend-box" style="background: #22c55e;"></div><span>已完成</span></div>
+</div>
+</div>
+
+<div class="dp-table-container">
+<div class="dp-table" id="dpTable"></div>
+</div>
+
+<div class="step-info" id="stepInfo">点击"播放"观看动态规划填表过程</div>
+
+<div class="controls">
+<div class="control-group">
+<button class="control-btn" id="btnReset" title="重置">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+</button>
+<button class="control-btn" id="btnPrev" title="上一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+</button>
+<button class="control-btn primary" id="btnPlay" title="播放/暂停">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+</button>
+<button class="control-btn" id="btnNext" title="下一步">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+</button>
+</div>
+<div class="control-group">
+<div class="speed-control">
+<span>慢</span>
+<input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+<span>快</span>
+</div>
+</div>
+<div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+
+<div class="input-section">
+<div class="input-row">
+<div class="input-group" style="flex: 1;">
+<label class="input-label">计算 F(n)，n = <span id="nValue">10</span></label>
+<input type="range" class="size-slider" id="nSlider" min="5" max="20" value="10">
+</div>
+<button class="btn btn-primary" id="btnGenerate">生成演示</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">三种解法对比</h2>
+<div class="compare-section">
+<div class="compare-card" id="cardRecursive">
+<div class="compare-title">朴素递归</div>
+<div class="compare-complexity">时间: O(2^n)<br>空间: O(n)</div>
+<div style="margin-top: 12px; font-size: 13px; color: var(--gray-600);">
+大量重复计算<br>F(5)计算15次
+</div>
+</div>
+<div class="compare-card" id="cardMemo">
+<div class="compare-title">记忆化搜索</div>
+<div class="compare-complexity">时间: O(n)<br>空间: O(n)</div>
+<div style="margin-top: 12px; font-size: 13px; color: var(--gray-600);">
+自顶向下<br>存储已计算结果
+</div>
+</div>
+<div class="compare-card active" id="cardDP">
+<div class="compare-title">动态规划</div>
+<div class="compare-complexity">时间: O(n)<br>空间: O(1)</div>
+<div style="margin-top: 12px; font-size: 13px; color: var(--gray-600);">
+自底向上填表<br>滚动数组优化
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="card-title">代码实现（滚动数组优化）</h2>
+<div class="code-tabs">
+<button class="code-tab active" data-lang="python">Python</button>
+<button class="code-tab" data-lang="javascript">JavaScript</button>
+</div>
+<pre class="code-block" id="codeBlock">
+def fibonacci(n):
+    if n <= 1:
+        return n
+    prev2, prev1 = 0, 1
+    for i in range(2, n + 1):
+        current = prev1 + prev2
+        prev2 = prev1
+        prev1 = current
+    return prev1
+</pre>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const block = document.getElementById('codeBlock');
+        if (tab.dataset.lang === 'python') {
+            block.textContent = `def fibonacci(n):
+    if n <= 1:
+        return n
+    prev2, prev1 = 0, 1
+    for i in range(2, n + 1):
+        current = prev1 + prev2
+        prev2 = prev1
+        prev1 = current
+    return prev1`;
+        } else {
+            block.textContent = `function fibonacci(n) {
+    if (n <= 1) return n;
+    let prev2 = 0, prev1 = 1;
+    for (let i = 2; i <= n; i++) {
+        const current = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = current;
+    }
+    return prev1;
+}`;
+        }
+    });
+});
+
+class FibonacciVisualizer {
+    constructor() {
+        this.n = 10;
+        this.steps = [];
+        this.currentStep = 0;
+        this.isPlaying = false;
+        this.speed = 500;
+        this.timer = null;
+        this.initElements();
+        this.bindEvents();
+        setTimeout(() => this.initialize(), 0);
+    }
+
+    initElements() {
+        this.tableContainer = document.getElementById('dpTable');
+        this.stepInfo = document.getElementById('stepInfo');
+        this.stepCounter = document.getElementById('stepCounter');
+        this.playIcon = document.getElementById('playIcon');
+        this.nSlider = document.getElementById('nSlider');
+        this.nValue = document.getElementById('nValue');
+    }
+
+    bindEvents() {
+        document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btnReset').addEventListener('click', () => this.reset());
+        document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+        document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+        document.getElementById('btnGenerate').addEventListener('click', () => this.generate());
+        
+        this.nSlider.addEventListener('input', (e) => {
+            this.n = parseInt(e.target.value);
+            this.nValue.textContent = this.n;
+            this.generate();
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            this.speed = 1050 - parseInt(e.target.value) * 100;
+            if (this.isPlaying) {
+                this.stop();
+                this.play();
+            }
+        });
+    }
+
+    initialize() {
+        this.generateSteps();
+        this.render();
+    }
+
+    generate() {
+        this.stop();
+        this.currentStep = 0;
+        this.generateSteps();
+        this.render();
+    }
+
+    generateSteps() {
+        this.steps = [];
+        const n = this.n;
+        const dp = new Array(n + 1).fill(0);
+        dp[1] = 1;
+
+        this.steps.push({
+            dp: [...dp],
+            active: -1,
+            dependencies: [],
+            description: '初始化：F(0) = 0, F(1) = 1'
+        });
+
+        for (let i = 2; i <= n; i++) {
+            this.steps.push({
+                dp: [...dp],
+                active: i,
+                dependencies: [i-1, i-2],
+                description: '计算 F(' + i + ') = F(' + (i-1) + ') + F(' + (i-2) + ') = ' + dp[i-1] + ' + ' + dp[i-2]
+            });
+
+            dp[i] = dp[i-1] + dp[i-2];
+
+            this.steps.push({
+                dp: [...dp],
+                active: i,
+                dependencies: [],
+                description: 'F(' + i + ') = ' + dp[i]
+            });
+        }
+
+        this.steps.push({
+            dp: [...dp],
+            active: -1,
+            dependencies: [],
+            description: '计算完成！F(' + n + ') = ' + dp[n]
+        });
+    }
+
+    render() {
+        if (!this.steps.length) return;
+        const step = this.steps[this.currentStep];
+        
+        this.tableContainer.innerHTML = '';
+        step.dp.forEach((value, index) => {
+            const cell = document.createElement('div');
+            cell.className = 'dp-cell';
+            if (index === step.active) {
+                cell.classList.add('active');
+            } else if (step.dependencies.includes(index)) {
+                cell.classList.add('dependency');
+            } else if (value > 0 || index === 0) {
+                cell.classList.add('calculated');
+            }
+            cell.innerHTML = '<span class="cell-index">' + index + '</span><span class="cell-value">' + value + '</span>';
+            this.tableContainer.appendChild(cell);
+        });
+
+        if (this.stepInfo) {
+            this.stepInfo.textContent = step.description;
+        }
+        if (this.stepCounter) {
+            this.stepCounter.textContent = '步骤: ' + this.currentStep + ' / ' + (this.steps.length - 1);
+        }
+    }
+
+    togglePlay() {
+        if (this.isPlaying) {
+            this.stop();
+        } else {
+            this.play();
+        }
+    }
+
+    play() {
+        this.isPlaying = true;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+        if (this.currentStep >= this.steps.length - 1) {
+            this.currentStep = 0;
+        }
+        const self = this;
+        this.timer = setInterval(function() {
+            if (self.currentStep < self.steps.length - 1) {
+                self.currentStep++;
+                self.render();
+            } else {
+                self.stop();
+            }
+        }, this.speed);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.playIcon) {
+            this.playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        clearInterval(this.timer);
+    }
+
+    reset() {
+        this.stop();
+        this.currentStep = 0;
+        this.render();
+    }
+
+    prevStep() {
+        this.stop();
+        if (this.currentStep > 0) {
+            this.currentStep--;
+            this.render();
+        }
+    }
+
+    nextStep() {
+        this.stop();
+        if (this.currentStep < this.steps.length - 1) {
+            this.currentStep++;
+            this.render();
+        }
+    }
+}
+
+const visualizer = new FibonacciVisualizer();
+</script>
+</body>
+</html>

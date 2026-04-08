@@ -1,0 +1,1018 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>BFS广度优先搜索 - 互动演示 | 犀燃</title>
+ <link rel="stylesheet" href="../css/common.css">
+ <style>
+
+ .graph-container {
+
+ background: var(--gray-900);
+
+ border-radius: 12px;
+
+ padding: 20px;
+
+ min-height: 450px;
+
+ position: relative;
+
+ overflow: hidden;
+
+ }
+
+ #graphCanvas {
+
+ width: 100%;
+
+ height: 400px;
+
+ }
+
+ .queue-display {
+
+ background: rgba(255,255,255,0.1);
+
+ border-radius: 8px;
+
+ padding: 12px 16px;
+
+ margin-top: 16px;
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 12px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .queue-label {
+
+ color: var(--gray-400);
+
+ font-size: 14px;
+
+ }
+
+ .queue-items {
+
+ display: flex;
+
+ gap: 8px;
+
+ flex-wrap: wrap;
+
+ }
+
+ .queue-item {
+
+ width: 32px;
+
+ height: 32px;
+
+ border-radius: 50%;
+
+ background: var(--primary);
+
+ color: white;
+
+ display: flex;
+
+ align-items: center;
+
+ justify-content: center;
+
+ font-size: 14px;
+
+ font-weight: 600;
+
+ }
+
+ .queue-empty {
+
+ color: var(--gray-500);
+
+ font-style: italic;
+
+ }
+
+ .legend-graph {
+
+ display: flex;
+
+ gap: 16px;
+
+ flex-wrap: wrap;
+
+ font-size: 12px;
+
+ }
+
+ .legend-item-graph {
+
+ display: flex;
+
+ align-items: center;
+
+ gap: 6px;
+
+ }
+
+ .legend-circle {
+
+ width: 16px;
+
+ height: 16px;
+
+ border-radius: 50%;
+
+ }
+ </style>
+</head>
+<body>
+ <!-- 导航-->
+ <nav class="navbar">
+ <div class="nav-container">
+ <a href="../index.html" class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <img src="../generated/xiran_logo_white_bg.png" alt="犀燃" style="height: 52px; width: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.3);">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 24px; color: #1e293b; line-height: 1;">犀燃</span>
+                    <span style="font-size: 11px; color: #64748b; letter-spacing: 3px; margin-top: 2px;">XIRAN</span>
+               </div>
+           </a>
+ <ul class="nav-links">
+ <li><a href="../index.html">首页</a></li>
+ <li><a href="algorithm-map.html">算法全景图</a></li>
+ <li><a href="applications.html">应用领域</a></li>
+ <li><a href="../index.html#algorithms" class="active">经典算法</a></li>
+ </ul>
+</div>
+ </nav>
+ <!-- 面包屑 -->
+ <div class="breadcrumb">
+ <a href="../index.html">首页</a>
+ <span>/</span>
+ <a href="structure.html">数据图结构构驱动</a>
+ <span>/</span>
+ <a href="structure.html#graph">图结构</a>
+ <span>/</span>
+ <span>BFS广度优先搜索</span>
+</div>
+ <!-- 主内容 -->
+ <div class="main-container">
+ <!-- 侧边栏 -->
+ <aside class="sidebar">
+ <div class="sidebar-title">算法目录</div>
+ <ul class="algo-list">
+ <li class="algo-category">
+ <div class="category-name">排序算法</div>
+ <a href="bubble-sort.html" class="algo-item">冒泡排序</a>
+ <a href="selection-sort.html" class="algo-item">选择排序</a>
+ <a href="insertion-sort.html" class="algo-item">插入排序</a>
+ <a href="quick-sort.html" class="algo-item">快速排序</a>
+ <a href="merge-sort.html" class="algo-item">归并排序</a>
+ <a href="heap-sort.html" class="algo-item">堆排序</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">数据图结构构</div>
+ <a href="bst.html" class="algo-item">二叉搜索树</a>
+ <a href="bfs.html" class="algo-item active">BFS 广度优先</a>
+ <a href="dfs.html" class="algo-item">DFS 深度优先</a>
+</li>
+ <li class="algo-category">
+ <div class="category-name">算法应用</div>
+ <a href="binary-search.html" class="algo-item">二分查找</a>
+ <a href="linear-search.html" class="algo-item">线性搜索</a>
+ <a href="kmp.html" class="algo-item">KMP 字符串匹</a>
+ <a href="gcd.html" class="algo-item">欧几里得算法</a>
+</li>
+ </ul>
+ </aside>
+ <!-- 内容-->
+ <main class="content">
+ <!-- 算法概览 -->
+ <div class="card">
+ <div class="algo-header">
+ <div>
+ <h1 class="algo-title">BFS 广度优先搜索</h1>
+ <p class="algo-subtitle">层次遍历图结构构，逐层探索节点</p>
+</div>
+ <div class="complexity-badges">
+ <span class="badge badge-time">时间: O(V+E)</span>
+ <span class="badge badge-space">空间: O(V)</span>
+</div>
+</div>
+ <p class="algo-description">
+
+ 广度优先搜索（Breadth-First Search, BFS）是一种用于遍历或搜索树或图的算法？
+
+ 它从根节点（或任意起始节点）开始，先未访问问所有邻接节点，然后再次未访问问这些邻接节点的邻接节点？
+
+ 以此类推，直到未访问问完所有可达节点。BFS使用队队列实现，实现先被发现的节点先被未访问问？
+
+ BFS可以用于寻找最短路径（无权图）、连连通性检查查、层级遍历等场景？
+</p>
+</div>
+ <!-- 可视化演-->
+ <div class="card">
+ <div class="card-header">
+ <h2 class="card-title">交互式可视化演示</h2>
+ <div class="legend-graph">
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #3b82f6;"></div>
+ <span>未访问</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #f59e0b;"></div>
+ <span>队列</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #22c55e;"></div>
+ <span>已未访问</span>
+</div>
+ <div class="legend-item-graph">
+ <div class="legend-circle" style="background: #ef4444;"></div>
+ <span>当前节点</span>
+</div>
+</div>
+</div>
+ <div class="graph-container">
+ <canvas id="graphCanvas"></canvas>
+ <div class="queue-display">
+ <span class="queue-label">队列:</span>
+ <div class="queue-items" id="queueItems">
+ <span class="queue-empty"></span>
+</div>
+</div>
+</div>
+ <div class="step-info" id="stepInfo">点击"播放"开始演示BFS遍历过程</div>
+ <div class="controls">
+ <div class="control-group">
+ <button class="control-btn" id="btnReset" title="重置">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="23 4 23 10 17 10"></polyline>
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+ </svg>
+</button>
+ <button class="control-btn" id="btnPrev" title="上一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="19 20 9 12 19 4 19 20"></polygon>
+ <line x1="5" y1="19" x2="5" y2="5"></line>
+ </svg>
+</button>
+ <button class="control-btn primary" id="btnPlay" title="播放/暂停">
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playIcon">
+ <polygon points="5 3 19 12 5 21 5 3"></polygon>
+ </svg>
+</button>
+ <button class="control-btn" id="btnNext" title="下一步">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="5 4 15 12 5 20 5 4"></polygon>
+ <line x1="19" y1="5" x2="19" y2="19"></line>
+ </svg>
+</button>
+</div>
+ <div class="control-group">
+ <div class="speed-control">
+ <span></span>
+ <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+ <span></span>
+</div>
+</div>
+ <div class="step-counter" id="stepCounter">步骤: 0 / 0</div>
+</div>
+ <div class="input-section">
+ <div class="input-row">
+ <div class="input-group" style="flex: 1;">
+ <label class="input-label">起始节点</label>
+ <select class="text-input" id="startNode" style="width: auto; min-width: 100px;">
+ <option value="0">节点 0</option>
+ <option value="1">节点 1</option>
+ <option value="2">节点 2</option>
+ <option value="3">节点 3</option>
+ <option value="4">节点 4</option>
+ <option value="5">节点 5</option>
+ <option value="6">节点 6</option>
+ <option value="7">节点 7</option>
+ </select>
+</div>
+ <button class="btn btn-secondary" id="btnRandom"></button>
+ <button class="btn btn-primary" id="btnGenerate">▶ 成演示</button>
+</div>
+</div>
+</div>
+ <!-- 代码实现 -->
+ <div class="card">
+ <h2 class="card-title">代码实现</h2>
+ <div class="code-tabs">
+ <button class="code-tab active" data-lang="python">Python</button>
+ <button class="code-tab" data-lang="javascript">JavaScript</button>
+ <button class="code-tab" data-lang="java">Java</button>
+</div>
+ <div class="code-block" id="codeBlock">
+ <div class="code-line"><span class="code-keyword">from</span> collections <span class="code-keyword">import</span> deque</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">def</span> <span class="code-function">bfs</span>(graph, start):</div>
+ <div class="code-line">visited = <span class="code-function">set</span>()</div>
+ <div class="code-line">queue = deque([start])</div>
+ <div class="code-line">visited.add(start)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">while</span> queue:</div>
+ <div class="code-line">node = queue.popleft()</div>
+ <div class="code-line"><span class="code-function">print</span>(node, end=<span class="code-string">' '</span>)</div>
+ <div class="code-line"></div>
+ <div class="code-line"><span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> graph[node]:</div>
+ <div class="code-line"><span class="code-keyword">if</span> neighbor <span class="code-keyword">not in</span> visited:</div>
+ <div class="code-line">visited.add(neighbor)</div>
+ <div class="code-line">queue.append(neighbor)</div>
+</div>
+</div>
+ <!-- 算法讲解 -->
+ <div class="card">
+ <h2 class="card-title">算法详解</h2>
+ <div class="explanation-content">
+ <h3>算法步骤</h3>
+ <ol class="step-list">
+ <li>选一个起始节点，标记为已未访问问，加输入</li>
+ <li>当队列不为空时，取出队首节点</li>
+ <li>未访问问该节点（如打印处理等</li>
+ <li>遍历该节点的所有邻接节点</li>
+ <li>对于个未访问问的邻接节点，标记为已未访问问，加输入队列</li>
+ <li>重复步骤2-5，到队列为</li>
+ </ol>
+ <h3>复杂度分析</h3>
+ <p><strong>时间复杂度：</strong>O(V + E)</p>
+ <p>V：顶点（节点）数</p>
+ <p>E：边的数量</p>
+ <p>个节点和边多被未访问问一</p>
+ <p><strong>空间复杂度：</strong>O(V) - 队列和未访问问标记数</p>
+ <h3>适用景</h3>
+ <p>无权图的最短路径</p>
+ <p>层级遍历（如树的层历</p>
+ <p>连通性检查</p>
+ <p>迷宫求解（最短路径）</p>
+ <p>社交网络中的好友推荐（一度二度关系）</p>
+ <h3>BFS vs DFS</h3>
+ <p><strong>BFS优点</strong>找到最短路径（无）适合寻找最近解</p>
+ <p><strong>BFS缺点</strong>空间复杂度较高，存储整层节点</p>
+ <p><strong>DFS优点</strong>空间复杂度低实现简单（递归</p>
+ <p><strong>DFS缺点</strong>不一定找到最短路径能陷输入深层递归</p>
+</div>
+</div>
+ </main>
+</div>
+ <script src="../js/visualizer-core.js"></script>
+ <script>
+
+ const codeExamples = {
+
+ python: `<div class="code-line"><span class="code-keyword">from</span> collections <span class="code-keyword">import</span> deque</div>
+<div class="code-line"><span class="code-keyword">def</span> <span class="code-function">bfs</span>(graph, start):</div>
+<div class="code-line">visited = <span class="code-function">set</span>()</div>
+<div class="code-line">queue = deque([start])</div>
+<div class="code-line">visited.add(start)</div>
+<div class="code-line"><span class="code-keyword">while</span> queue:</div>
+<div class="code-line">node = queue.popleft()</div>
+<div class="code-line"><span class="code-function">print</span>(node, end=<span class="code-string">' '</span>)</div>
+<div class="code-line"><span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> graph[node]:</div>
+<div class="code-line"><span class="code-keyword">if</span> neighbor <span class="code-keyword">not in</span> visited:</div>
+<div class="code-line">visited.add(neighbor)</div>
+<div class="code-line">queue.append(neighbor)</div>`,
+
+ javascript: `<div class="code-line"><span class="code-keyword">function</span> <span class="code-function">bfs</span>(graph, start) {</div>
+<div class="code-line"><span class="code-keyword">const</span> visited = <span class="code-keyword">new</span> Set([start]);</div>
+<div class="code-line"><span class="code-keyword">const</span> queue = [start];</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">while</span> (queue.length > <span class="code-number">0</span>) {</div>
+<div class="code-line"><span class="code-keyword">const</span> node = queue.shift();</div>
+<div class="code-line">console.log(node);</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">const</span> neighbor <span class="code-keyword">of</span> graph[node]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!visited.has(neighbor)) {</div>
+<div class="code-line">visited.add(neighbor);</div>
+<div class="code-line">queue.push(neighbor);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>`,
+
+ java: `<div class="code-line"><span class="code-keyword">public static void</span> <span class="code-function">bfs</span>(List&lt;Integer&gt;[] graph, <span class="code-keyword">int</span> start) {</div>
+<div class="code-line"><span class="code-keyword">boolean</span>[] visited = <span class="code-keyword">new boolean</span>[graph.length];</div>
+<div class="code-line">Queue&lt;Integer&gt; queue = <span class="code-keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="code-line"></div>
+<div class="code-line">visited[start] = <span class="code-keyword">true</span>;</div>
+<div class="code-line">queue.offer(start);</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">while</span> (!queue.isEmpty()) {</div>
+<div class="code-line"><span class="code-keyword">int</span> node = queue.poll();</div>
+<div class="code-line">System.out.print(node + <span class="code-string">" "</span>);</div>
+<div class="code-line"></div>
+<div class="code-line"><span class="code-keyword">for</span> (<span class="code-keyword">int</span> neighbor : graph[node]) {</div>
+<div class="code-line"><span class="code-keyword">if</span> (!visited[neighbor]) {</div>
+<div class="code-line">visited[neighbor] = <span class="code-keyword">true</span>;</div>
+<div class="code-line">queue.offer(neighbor);</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>
+<div class="code-line">}</div>`
+
+ };
+
+ document.querySelectorAll('.code-tab').forEach(tab => {
+
+ tab.addEventListener('click', () => {
+
+ document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+
+ tab.classList.add('active');
+
+ document.getElementById('codeBlock').innerHTML = codeExamples[tab.dataset.lang];
+
+ });
+
+ });
+
+ // BFS可视化器
+
+ class BFSVisualizer {
+
+ constructor() {
+
+ this.canvas = document.getElementById('graphCanvas');
+
+ this.ctx = this.canvas.getContext('2d');
+
+ this.nodes = [];
+
+ this.edges = [];
+
+ this.steps = [];
+
+ this.currentStep = 0;
+
+ this.isPlaying = false;
+
+ this.speed = 500;
+
+ this.timer = null;
+
+ setTimeout(() => this.initialize(), 0);
+
+ }
+
+ initialize() {
+
+ this.initCanvas();
+
+ this.generateGraph();
+
+ this.generateSteps();
+
+ this.bindEvents();
+
+ this.render();
+
+ }
+
+ initCanvas() {
+
+ const container = this.canvas.parentElement;
+
+ this.canvas.width = container.clientWidth - 40;
+
+ this.canvas.height = 400;
+
+ }
+
+ generateGraph() {
+
+ // 生成8个节点的图
+
+ const nodeCount = 8;
+
+ this.nodes = [];
+
+ this.edges = [];
+
+ // 节点位置（圆形布局）
+
+ const centerX = this.canvas.width / 2;
+
+ const centerY = this.canvas.height / 2 - 20;
+
+ const radius = Math.min(centerX, centerY) - 60;
+
+ for (let i = 0; i < nodeCount; i++) {
+
+ const angle = (i / nodeCount) * 2 * Math.PI - Math.PI / 2;
+
+ this.nodes.push({
+
+ id: i,
+
+ x: centerX + radius * Math.cos(angle),
+
+ y: centerY + radius * Math.sin(angle),
+
+ state: 'unvisited' // unvisited, queue, visited, current
+
+ });
+
+ }
+
+ // 生成边（邻接表表示）
+
+ this.adjList = [
+
+ [1, 2], // 0
+
+ [0, 2, 3], // 1
+
+ [0, 1, 4], // 2
+
+ [1, 5], // 3
+
+ [2, 5, 6], // 4
+
+ [3, 4, 7], // 5
+
+ [4, 7], // 6
+
+ [5, 6] // 7
+
+ ];
+
+ // 创建边数组
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let j of this.adjList[i]) {
+
+ if (i < j) { // 避免重复边
+
+ this.edges.push({ from: i, to: j });
+
+ }
+
+ }
+
+ }
+
+ }
+
+ generateSteps() {
+
+ this.steps = [];
+
+ const startNode = parseInt(document.getElementById('startNode').value) || 0;
+
+ const visited = new Set();
+
+ const queue = [startNode];
+
+ visited.add(startNode);
+
+ // 初始状态
+
+ this.steps.push({
+
+ visited: new Set(),
+
+ queue: [...queue],
+
+ current: null,
+
+ description: `初始化：将起始节点${startNode} 加输入队列`
+
+ });
+
+ this.steps.push({
+
+ visited: new Set([startNode]),
+
+ queue: [...queue],
+
+ current: null,
+
+ description: `标记节点 ${startNode} 为已未访问问`
+
+ });
+
+ while (queue.length > 0) {
+
+ const node = queue.shift();
+
+ // 输出节点
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ queue: [...queue],
+
+ current: node,
+
+ description: `从队列输出节？${node} 进行处理`
+
+ });
+
+ // 未访问问邻居
+
+ for (let neighbor of this.adjList[node]) {
+
+ if (!visited.has(neighbor)) {
+
+ visited.add(neighbor);
+
+ queue.push(neighbor);
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ queue: [...queue],
+
+ current: node,
+
+ description: `发现邻居节点 ${neighbor}，标记为已未访问问并加输入队列`
+
+ });
+
+ }
+
+ }
+
+ // 完成当前节点
+
+ if (queue.length > 0) {
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ queue: [...queue],
+
+ current: null,
+
+ description: `节点 ${node} 处理完成，继续处理队列中的节点`
+
+ });
+
+ }
+
+ }
+
+ this.steps.push({
+
+ visited: new Set(visited),
+
+ queue: [],
+
+ current: null,
+
+ description: `BFS历完成共未访问问 ${visited.size} 个节点`
+
+ });
+
+ document.getElementById('stepCounter').textContent = `步骤: 0 / ${this.steps.length - 1}`;
+
+ }
+
+ render() {
+
+ const step = this.steps[this.currentStep];
+
+ if (!step) return;
+
+ // 清空画布
+
+ this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+ // 绘制边
+
+ this.ctx.strokeStyle = '#6b7280';
+
+ this.ctx.lineWidth = 2;
+
+ for (let edge of this.edges) {
+
+ const from = this.nodes[edge.from];
+
+ const to = this.nodes[edge.to];
+
+ this.ctx.beginPath();
+
+ this.ctx.moveTo(from.x, from.y);
+
+ this.ctx.lineTo(to.x, to.y);
+
+ this.ctx.stroke();
+
+ }
+
+ // 绘制节点
+
+ for (let node of this.nodes) {
+
+ let color = '#3b82f6'; // 默认色 - 未访问？
+
+ if (step.current === node.id) {
+
+ color = '#ef4444'; // 红色 - 当前处理
+
+ } else if (step.visited.has(node.id)) {
+
+ color = '#22c55e'; // 绿色 - 已未访问？
+
+ } else if (step.queue.includes(node.id)) {
+
+ color = '#f59e0b'; // 黄色 - 队列？
+
+ }
+
+ // 绘制节点？
+
+ this.ctx.beginPath();
+
+ this.ctx.arc(node.x, node.y, 25, 0, 2 * Math.PI);
+
+ this.ctx.fillStyle = color;
+
+ this.ctx.fill();
+
+ this.ctx.strokeStyle = '#fff';
+
+ this.ctx.lineWidth = 3;
+
+ this.ctx.stroke();
+
+ // 绘制节点标签
+
+ this.ctx.fillStyle = '#fff';
+
+ this.ctx.font = 'bold 16px sans-serif';
+
+ this.ctx.textAlign = 'center';
+
+ this.ctx.textBaseline = 'middle';
+
+ this.ctx.fillText(node.id.toString(), node.x, node.y);
+
+ }
+
+ // 新队列显示
+
+ const queueDiv = document.getElementById('queueItems');
+
+ if (step.queue.length === 0) {
+
+ queueDiv.innerHTML = '<span class="queue-empty"></span>';
+
+ } else {
+
+ queueDiv.innerHTML = step.queue.map(id => 
+
+ `<div class="queue-item">${id}</div>`
+
+ ).join('');
+
+ }
+
+ // 更新步骤信息
+
+ document.getElementById('stepInfo').textContent = step.description;
+
+ document.getElementById('stepCounter').textContent = 
+
+ `步骤: ${this.currentStep} / ${this.steps.length - 1}`;
+
+ }
+
+ bindEvents() {
+
+ document.getElementById('btnPlay').addEventListener('click', () => this.togglePlay());
+
+ document.getElementById('btnReset').addEventListener('click', () => this.reset());
+
+ document.getElementById('btnPrev').addEventListener('click', () => this.prevStep());
+
+ document.getElementById('btnNext').addEventListener('click', () => this.nextStep());
+
+ document.getElementById('btnGenerate').addEventListener('click', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('btnRandom').addEventListener('click', () => {
+
+ this.randomize();
+
+ });
+
+ document.getElementById('startNode').addEventListener('change', () => {
+
+ this.generateSteps();
+
+ this.reset();
+
+ });
+
+ document.getElementById('speedSlider').addEventListener('input', (e) => {
+
+ this.speed = 1050 - (parseInt(e.target.value) * 100);
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ this.play();
+
+ }
+
+ });
+
+ window.addEventListener('resize', () => {
+
+ this.initCanvas();
+
+ this.generateGraph();
+
+ this.render();
+
+ });
+
+ }
+
+ togglePlay() {
+
+ if (this.isPlaying) {
+
+ this.stop();
+
+ } else {
+
+ this.play();
+
+ }
+
+ }
+
+ play() {
+
+ this.isPlaying = true;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+ if (this.currentStep >= this.steps.length - 1) {
+
+ this.currentStep = 0;
+
+ }
+
+ this.timer = setInterval(() => {
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ } else {
+
+ this.stop();
+
+ }
+
+ }, this.speed);
+
+ }
+
+ stop() {
+
+ this.isPlaying = false;
+
+ document.getElementById('playIcon').innerHTML = 
+
+ '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+
+ clearInterval(this.timer);
+
+ }
+
+ reset() {
+
+ this.stop();
+
+ this.currentStep = 0;
+
+ this.render();
+
+ }
+
+ prevStep() {
+
+ this.stop();
+
+ if (this.currentStep > 0) {
+
+ this.currentStep--;
+
+ this.render();
+
+ }
+
+ }
+
+ nextStep() {
+
+ this.stop();
+
+ if (this.currentStep < this.steps.length - 1) {
+
+ this.currentStep++;
+
+ this.render();
+
+ }
+
+ }
+
+ randomize() {
+
+ // 成不同的图结构
+
+ const nodeCount = 8;
+
+ this.adjList = Array(nodeCount).fill(null).map(() => []);
+
+ // 生成边，确保连通
+
+ for (let i = 1; i < nodeCount; i++) {
+
+ const connectTo = Math.floor(Math.random() * i);
+
+ this.adjList[i].push(connectTo);
+
+ this.adjList[connectTo].push(i);
+
+ }
+
+ // 添加一些额外的边
+
+ for (let i = 0; i < 3; i++) {
+
+ const a = Math.floor(Math.random() * nodeCount);
+
+ const b = Math.floor(Math.random() * nodeCount);
+
+ if (a !== b && !this.adjList[a].includes(b)) {
+
+ this.adjList[a].push(b);
+
+ this.adjList[b].push(a);
+
+ }
+
+ }
+
+ // 更新边数组
+
+ this.edges = [];
+
+ for (let i = 0; i < this.adjList.length; i++) {
+
+ for (let j of this.adjList[i]) {
+
+ if (i < j) {
+
+ this.edges.push({ from: i, to: j });
+
+ }
+
+ }
+
+ }
+
+ this.generateSteps();
+
+ this.reset();
+
+ }
+
+ }
+
+ const visualizer = new BFSVisualizer();
+ </script>
+</body>
+</html>
+

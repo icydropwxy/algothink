@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题目详情 - 犀燃闯关</title>
+    <link rel="stylesheet" href="../../css/challenge/challenge.css">
+    <style>
+        .problem-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 100px);
+        }
+        .problem-desc-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .problem-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .problem-title-large {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .problem-meta-bar {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .desc-section {
+            margin-bottom: 24px;
+        }
+        .desc-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--xp-gold);
+        }
+        .desc-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        .example-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            font-family: 'Fira Code', monospace;
+        }
+        .example-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .example-code {
+            color: var(--text-primary);
+        }
+        .code-editor-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .editor-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-radius: 12px;
+        }
+        .toolbar-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .language-select {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .editor-container {
+            flex: 1;
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .code-textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            padding: 20px;
+            color: var(--text-primary);
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+        .editor-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .result-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .result-title {
+            font-weight: 600;
+        }
+        .result-summary {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .test-case {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+        }
+        .test-case.passed {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+        .test-case.failed {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .test-case.running {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .test-case-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .test-status-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .test-case.passed .test-status-icon {
+            background: var(--success-green);
+        }
+        .test-case.failed .test-status-icon {
+            background: var(--boss-red);
+        }
+        .test-case.running .test-status-icon {
+            background: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .test-details {
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .test-detail-row {
+            margin: 4px 0;
+        }
+        .test-detail-label {
+            color: var(--text-secondary);
+        }
+        .hint-box {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .hint-title {
+            color: var(--xp-gold);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .hint-content {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .success-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .success-modal {
+            text-align: center;
+            padding: 60px;
+            background: linear-gradient(135deg, var(--bg-card), #1e3a2f);
+            border-radius: 30px;
+            border: 2px solid var(--success-green);
+            transform: scale(0.8);
+            transition: transform 0.5s;
+        }
+        .success-overlay.active .success-modal {
+            transform: scale(1);
+        }
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.5s ease infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+        .success-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--success-green);
+            margin-bottom: 16px;
+        }
+        .success-xp {
+            font-size: 24px;
+            color: var(--xp-gold);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏-->
+    <nav class="challenge-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">犀燃闯关</span>
+           </a>
+            <div class="nav-center">
+                <a href="index.html" class="nav-link">🎮 首页</a>
+                <a href="level-map.html" class="nav-link">🗺️ 关卡地图</a>
+                <a href="problems.html" class="nav-link active">📋 题库</a>
+                <a href="leaderboard.html" class="nav-link">🏆 排行</a>
+                <a href="daily.html" class="nav-link">📅 日常</a>
+           </div>
+            <div class="nav-stats">
+                <div class="stat-item xp">
+                    <span>💎</span>
+                    <span class="nav-xp">0</span>
+               </div>
+                <div class="stat-item streak">
+                    <span>🔥</span>
+                    <span class="nav-streak">0</span>
+               </div>
+                <div class="user-avatar" onclick="location.href='profile.html'">
+                    <span id="navAvatar">👤</span>
+               </div>
+           </div>
+       </div>
+    </nav>
+    <!-- 主内容区 -->
+    <div class="challenge-container">
+        <div class="problem-layout">
+            <!-- 左侧：题目描述-->
+            <div class="problem-desc-panel">
+                <div class="problem-header-bar">
+                    <div class="problem-title-large" id="problemTitle">加载中...</div>
+                    <div class="problem-meta-bar">
+                        <span class="difficulty" id="problemDifficulty">-</span>
+                        <span style="color: var(--xp-gold); font-weight: 600;">+<span id="problemXP">0</span> XP</span>
+                   </div>
+               </div>
+                <div class="desc-section">
+                    <div class="desc-section-title">📋 题目描述</div>
+                    <div class="desc-content" id="problemDescription">
+                        加载中...
+                   </div>
+               </div>
+                <div class="desc-section">
+                    <div class="desc-section-title">💡 示例</div>
+                    <div id="problemExamples">
+                        <!-- 动态生成-->
+                   </div>
+               </div>
+                <div class="desc-section">
+                    <div class="desc-section-title">🏷️ 标签</div>
+                    <div class="problem-tags" id="problemTags">
+                        <!-- 动态生成-->
+                   </div>
+               </div>
+                <div class="hint-box" id="hintBox" style="display: none;">
+                    <div class="hint-title">💡 提示</div>
+                    <div class="hint-content" id="hintContent"></div>
+               </div>
+           </div>
+            <!-- 右侧：代码编辑器 -->
+            <div class="code-editor-panel">
+                <div class="editor-toolbar">
+                    <div class="toolbar-left">
+                        <select class="language-select" id="languageSelect" onchange="changeLanguage()">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="cpp">C++</option>
+                            <option value="java">Java</option>
+                        </select>
+                   </div>
+                    <div class="editor-actions">
+                        <button class="btn btn-outline" onclick="resetCode()">🔄 重置</button>
+                        <button class="btn btn-primary" onclick="runTest()">▶️ 运行测试</button>
+                        <button class="btn btn-success" onclick="submitCode()">✓ 提交</button>
+                   </div>
+               </div>
+                <div class="editor-container">
+                    <textarea class="code-textarea" id="codeEditor" placeholder="// 在这里编写你的代码..."></textarea>
+               </div>
+                <div class="result-panel" id="resultPanel" style="display: none;">
+                    <div class="result-header">
+                        <div class="result-title">📊 运行结果</div>
+                        <div class="result-summary" id="resultSummary"></div>
+                   </div>
+                    <div id="testCasesResult">
+                        <!-- 动态生成-->
+                   </div>
+               </div>
+           </div>
+       </div>
+   </div>
+    <!-- 成功弹窗 -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-modal">
+            <div class="success-icon">🎉</div>
+            <div class="success-title">挑战成功!</div>
+            <div class="success-xp">+<span id="successXP">0</span> XP</div>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button class="btn btn-primary" onclick="nextProblem()">下一题</button>
+                <button class="btn btn-outline" onclick="closeSuccess()">返回列表</button>
+           </div>
+       </div>
+   </div>
+    <script src="../../js/challenge/user-system.js"></script>
+    <script src="../../js/challenge/judge-engine.js"></script>
+    <script src="../../data/problems.js"></script>
+    <script src="../../data/poj_problems.js"></script>
+    <script src="../../data/poj_problems_extended.js"></script>
+    <script src="../../js/challenge/merge-poj.js"></script>
+    <script>
+        let currentProblem = null;
+        let currentLanguage = 'javascript';
+        let isSolved = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟执行以确保POJ数据加载完成
+            setTimeout(() => {
+                initProblemPage();
+            }, 200);
+        });
+
+        function initProblemPage() {
+            // 获取题目ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const problemId = urlParams.get('id');
+            if (!problemId) {
+                alert('题目ID不存在');
+                window.location.href = 'problems.html';
+                return;
+            }
+            // 加载题目
+            currentProblem = getProblemById(problemId);
+            if (!currentProblem) {
+                alert('题目不存在');
+                window.location.href = 'problems.html';
+                return;
+            }
+            // 检查是否已解决
+            isSolved = userSystem.hasSolved(problemId);
+            // 渲染题目
+            renderProblem();
+            // 初始化代码编辑器
+            initCodeEditor();
+            // 更新导航显示
+            userSystem.updateNavDisplay();
+        }
+
+        function renderProblem() {
+            document.getElementById('problemTitle').textContent = currentProblem.title;
+            document.getElementById('problemDifficulty').textContent = getDifficultyText(currentProblem.difficulty);
+            document.getElementById('problemDifficulty').className = 'difficulty ' + currentProblem.difficulty;
+            document.getElementById('problemXP').textContent = currentProblem.xp;
+            document.getElementById('problemDescription').innerHTML = currentProblem.description.replace(/\n/g, '<br>');
+            // 渲染示例
+            const examplesContainer = document.getElementById('problemExamples');
+            examplesContainer.innerHTML = currentProblem.examples.map((ex, i) => `
+                <div class="example-box">
+                    <div class="example-label">示例 ${i + 1}:</div>
+                    <div class="test-details">
+                        <div class="test-detail-row"><span class="test-detail-label">输入:</span> ${ex.input}</div>
+                        <div class="test-detail-row"><span class="test-detail-label">输出:</span> ${ex.output}</div>
+                        ${ex.explanation ? `<div class="test-detail-row"><span class="test-detail-label">解释:</span> ${ex.explanation}</div>` : ''}
+                   </div>
+               </div>
+            `).join('');
+            // 渲染标签
+            document.getElementById('problemTags').innerHTML = currentProblem.tags.map(t => 
+                `<span class="tag">${t}</span>`
+            ).join('');
+            // 渲染提示
+            if (currentProblem.hints && currentProblem.hints.length > 0) {
+                document.getElementById('hintBox').style.display = 'block';
+                document.getElementById('hintContent').innerHTML = currentProblem.hints.map((h, i) => 
+                    `<div style="margin: 8px 0;">${i + 1}. ${h}</div>`
+                ).join('');
+            }
+        }
+
+        function initCodeEditor() {
+            // 先尝试加载草稿
+            const draftKey = `code_draft_${currentProblem.id}_${currentLanguage}`;
+            const draft = localStorage.getItem(draftKey);
+            const starterCode = currentProblem.starterCode[currentLanguage];
+            document.getElementById('codeEditor').value = draft || starterCode;
+        }
+
+        function changeLanguage() {
+            currentLanguage = document.getElementById('languageSelect').value;
+            const starterCode = currentProblem.starterCode[currentLanguage];
+            document.getElementById('codeEditor').value = starterCode;
+        }
+
+        function resetCode() {
+            if (confirm('确定要重置代码吗？')) {
+                const starterCode = currentProblem.starterCode[currentLanguage];
+                document.getElementById('codeEditor').value = starterCode;
+                document.getElementById('resultPanel').style.display = 'none';
+            }
+        }
+
+        async function runTest() {
+            const code = document.getElementById('codeEditor').value;
+            // 显示结果面板
+            const resultPanel = document.getElementById('resultPanel');
+            resultPanel.style.display = 'block';
+            // 初始化测试用例显示
+            const container = document.getElementById('testCasesResult');
+            container.innerHTML = currentProblem.testCases.map((tc, i) => `
+                <div class="test-case running" id="test-${i}">
+                    <div class="test-case-header">
+                        <div class="test-status-icon">⏳</div>
+                        <span>测试用例 ${i + 1}</span>
+                   </div>
+                    <div class="test-details">
+                        <div class="test-detail-row">运行中...</div>
+                   </div>
+               </div>
+            `).join('');
+            // 逐个运行测试
+            let passedCount = 0;
+            for (let i = 0; i < currentProblem.testCases.length; i++) {
+                const tc = currentProblem.testCases[i];
+                const result = await judgeEngine.runSingleTest(code, currentLanguage, tc, i);
+                const testEl = document.getElementById(`test-${i}`);
+                testEl.className = 'test-case ' + (result.passed ? 'passed' : 'failed');
+                testEl.innerHTML = `
+                    <div class="test-case-header">
+                        <div class="test-status-icon">${result.passed ? '✓' : '✗'}</div>
+                        <span>测试用例 ${i + 1}</span>
+                        <span style="margin-left: auto; color: var(--text-secondary); font-size: 12px;">${Math.round(result.time)}ms</span>
+                   </div>
+                    <div class="test-details">
+                        <div class="test-detail-row"><span class="test-detail-label">输入:</span> ${tc.input}</div>
+                        <div class="test-detail-row"><span class="test-detail-label">期望:</span> ${tc.expected}</div>
+                        <div class="test-detail-row"><span class="test-detail-label">实际:</span> ${result.actual || result.error}</div>
+                   </div>
+                `;
+                if (result.passed) passedCount++;
+            }
+            // 更新摘要
+            document.getElementById('resultSummary').innerHTML = `
+                <span style="color: ${passedCount === currentProblem.testCases.length ? 'var(--success-green)' : 'var(--boss-red)'}">
+                    ${passedCount}/${currentProblem.testCases.length} 通过
+               </span>
+                <span>总用时 ${Math.round(performance.now())}ms</span>
+            `;
+        }
+
+        async function submitCode() {
+            const code = document.getElementById('codeEditor').value;
+            // 先运行测试
+            await runTest();
+            // 检查结果
+            const passedCount = document.querySelectorAll('.test-case.passed').length;
+            const totalCount = currentProblem.testCases.length;
+            if (passedCount === totalCount) {
+                // 全部通过
+                if (!isSolved) {
+                    // 首次解决
+                    userSystem.recordSolve(currentProblem.id, currentProblem.difficulty, true);
+                    document.getElementById('successXP').textContent = currentProblem.xp;
+                } else {
+                    document.getElementById('successXP').textContent = '3 (复习奖励)';
+                }
+                document.getElementById('successOverlay').classList.add('active');
+            } else {
+                alert(`测试未全部通过 (${passedCount}/${totalCount})，请检查代码后重试。`);
+            }
+        }
+
+        function closeSuccess() {
+            document.getElementById('successOverlay').classList.remove('active');
+            window.location.href = 'problems.html';
+        }
+
+        function nextProblem() {
+            document.getElementById('successOverlay').classList.remove('active');
+            // 获取下一题
+            const allProblems = getAllProblems();
+            const currentIndex = allProblems.findIndex(p => p.id === currentProblem.id);
+            const nextProblem = allProblems[currentIndex + 1];
+            if (nextProblem) {
+                window.location.href = `problem.html?id=${nextProblem.id}`;
+            } else {
+                alert('你已完成所有题目！');
+                window.location.href = 'problems.html';
+            }
+        }
+
+        function getDifficultyText(difficulty) {
+            const map = {
+                'easy': '简单',
+                'medium': '中等',
+                'hard': '困难',
+                'expert': '专家'
+            };
+            return map[difficulty] || difficulty;
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitCode();
+                } else if (e.key === 's') {
+                    e.preventDefault();
+                    saveCodeDraft();
+                }
+            }
+        });
+
+        // 代码自动保存
+        let autoSaveTimer = null;
+        document.getElementById('codeEditor').addEventListener('input', () => {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveCodeDraft();
+            }, 3000); // 3秒自动保存
+        });
+
+        function saveCodeDraft() {
+            const code = document.getElementById('codeEditor').value;
+            const key = `code_draft_${currentProblem.id}_${currentLanguage}`;
+            localStorage.setItem(key, code);
+            showToast('代码已自动保存');
+        }
+
+        function loadCodeDraft() {
+            const key = `code_draft_${currentProblem.id}_${currentLanguage}`;
+            const draft = localStorage.getItem(key);
+            if (draft) {
+                document.getElementById('codeEditor').value = draft;
+                showToast('已恢复上次编辑的代码');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: var(--bg-card);
+                color: var(--text-primary);
+                padding: 12px 20px;
+                border-radius: 8px;
+                border: 1px solid var(--border-color);
+                z-index: 9999;
+                animation: fadeIn 0.3s;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
